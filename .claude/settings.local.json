@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install *)",
+      "Bash(npm run *)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://localhost:3000/)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://localhost:3000/docs/intro)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://localhost:3000/docs/options-microstructure)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://localhost:3000/search-index.json)",
+      "Bash(curl -s http://localhost:3000/docs/options-microstructure)",
+      "Bash(curl -s http://localhost:3000/docs/honest-verdicts)",
+      "Bash(curl -s http://localhost:3000/)"
+    ]
+  }
+}

@@ -1,0 +1,401 @@
+---
+slug: options-microstructure
+title: Options market microstructure
+description: Greeks rigorously through charm, vanna, volga, speed, color. Dealer inventory and gamma exposure. The math behind charm/vanna mechanical flows. 0DTE post-2022. Pinning, max-pain, and the gulf between vendor narrative and academic evidence. Skew, term structure, and variance risk premium.
+order: 3
+group: Options & dealers
+reading_minutes: 55
+---
+
+This is the long one. Options market microstructure is where the bulk of *useful* mechanical signal lives for a swing trader. Dealer hedging is a real flow, the math is tractable, and the regime shifts (gamma flips, vanna/charm acceleration into expiry, vol-shock unwinds) are large enough to see at daily-to-weekly horizon.
+
+It is also where the ratio of *correctly understood* to *vendor-narrative* mechanism is worst. Cem Karsan, SpotGamma, Kris Sidial, Benn Eifert each have legitimate insights. They also operate in a media ecosystem where every flow gets dramatized into a narrative. **This chapter tries to give you the math first, then the framing the practitioners use, then an honest verdict on what the academic and tape evidence supports.**
+
+We use Black-Scholes throughout for tractability. Real markets have skew and term structure (covered later in this module), so plug numerical surfaces into the formulas when you implement.
+
+## First-order greeks (review)
+
+Quick refresher. For a European call $C(S, K, \tau, \sigma, r, q)$ under Black-Scholes, define
+
+$$ d_1 = \frac{\ln(S/K) + (r - q + \tfrac{1}{2}\sigma^2)\tau}{\sigma \sqrt{\tau}}, \qquad d_2 = d_1 - \sigma\sqrt{\tau} $$
+
+Then:
+
+$$
+\begin{aligned}
+\Delta_C &= e^{-q\tau} N(d_1) \\
+\Gamma   &= \frac{e^{-q\tau} \phi(d_1)}{S \sigma \sqrt{\tau}} \\
+\mathcal{V} &= S e^{-q\tau} \phi(d_1) \sqrt{\tau} \\
+\Theta_C  &= -\frac{S e^{-q\tau} \phi(d_1) \sigma}{2\sqrt{\tau}} - r K e^{-r\tau} N(d_2) + q S e^{-q\tau} N(d_1) \\
+\rho_C    &= K \tau e^{-r\tau} N(d_2)
+\end{aligned}
+$$
+
+For puts, use put-call parity: $\Delta_P = \Delta_C - e^{-q\tau}$, etc. **Gamma and vega are the same for puts and calls** of identical strike and expiry.
+
+What you should already know: $\Delta$ measures spot-sensitivity; $\Gamma$ measures convexity; $\mathcal{V}$ measures vol-sensitivity; $\Theta$ measures time-decay.
+
+What you need now: how greeks of greeks (the second-order set) drive **dealer hedging flows** that move spot.
+
+<GammaChart />
+
+## Second-order greeks — the ones that matter
+
+The second-order greeks describe how the first-order greeks change when underlying state changes. For dealer flows, four of them are critical.
+
+### Charm — $\partial \Delta / \partial t$
+
+How an option's delta changes as time passes (at constant spot, vol). Expressed as **delta-decay per day**:
+
+$$ \text{Charm}_C = -\frac{\partial \Delta_C}{\partial \tau} = -e^{-q\tau} \phi(d_1) \cdot \frac{2(r-q)\tau - d_2 \sigma \sqrt{\tau}}{2\tau \sigma \sqrt{\tau}} - q e^{-q\tau} N(d_1) $$
+
+Approximate intuition: an OTM call has small delta now; if it stays OTM, its delta decays toward zero as expiry nears. An ITM call has delta near 1; if it stays ITM, delta tends to 1. **Both directions of decay create dealer-hedging flow.**
+
+For an OTM call the dealer is short, the dealer's *short delta* shrinks as expiry approaches — dealer needs to **buy spot** to keep delta-flat (their hedge was previously long spot to offset their short call delta; less short-delta means less long-spot-needed, which means *sell* spot... wait, let me be careful here).
+
+Concretely: suppose a dealer has sold an OTM call with $\Delta = 0.3$. To hedge, dealer is long $0.3$ spot per contract. Time passes; the call drifts further OTM and now has $\Delta = 0.15$. Dealer's short-call delta is now $-0.15$ (was $-0.3$). Dealer's hedge needs to be long $0.15$ spot (was $0.3$). **Dealer sells $0.15$ spot.**
+
+For an OTM put the dealer is short, similar logic but opposite sign. As expiry approaches, OTM put delta shrinks toward zero (in absolute value), so dealer reduces their short-spot hedge — dealer **buys spot**.
+
+### Vanna — $\partial \Delta / \partial \sigma$ (or equivalently $\partial \mathcal{V} / \partial S$)
+
+How delta moves when implied vol changes (at constant spot, time):
+
+$$ \text{Vanna} = \frac{\partial \Delta}{\partial \sigma} = -e^{-q\tau} \phi(d_1) \cdot \frac{d_2}{\sigma} $$
+
+Sign: vanna is **negative for OTM calls** and **positive for OTM puts** (in standard sign conventions for calls; OTM puts have positive vanna when expressed as $\partial \Delta_P / \partial \sigma$).
+
+Practical intuition: when vol *falls*, OTM call deltas *fall* (the option becomes less likely to finish ITM); OTM put deltas *rise toward zero* (their $|\Delta|$ falls; less likely to finish ITM). When vol *rises*, OTM call deltas rise.
+
+The dealer-flow consequence: when vol falls and dealers are net short OTM calls (typical, since retail and CTAs sell OTM puts and buy OTM calls), their short-call delta falls in magnitude — they **sell spot** to keep hedged. When vol falls and dealers are net long OTM puts (because retail is short index puts), the dealer's long-put delta falls toward zero — dealer **buys spot**.
+
+For a typical SPX positioning regime (dealers long puts, short calls) **vol-down is supportive of spot** through the vanna channel. This is one of the cleanest mechanical effects in the market.
+
+### Volga / vomma — $\partial \mathcal{V} / \partial \sigma$
+
+How vega changes when vol changes:
+
+$$ \text{Volga} = \mathcal{V} \cdot \frac{d_1 d_2}{\sigma} = S e^{-q\tau} \phi(d_1) \sqrt{\tau} \cdot \frac{d_1 d_2}{\sigma} $$
+
+Volga is positive for OTM options (calls and puts) and negative for very-deep ITM. It captures the **convexity of vega in vol** — long-vol-of-vol is achieved by being long OTM wings.
+
+Trader use: traders who want to be long volatility-of-volatility (long VVIX, in spirit) buy OTM options, often via a strangle. Long-volga positions profit from vol regime shifts more than they lose from theta in steady-state.
+
+### Speed and color (third-order)
+
+- **Speed** $= \partial \Gamma / \partial S$. How gamma changes with spot. Important to dealers because as a name moves, their gamma profile shifts.
+- **Color** $= \partial \Gamma / \partial t$. How gamma changes with time. Drives the OPEX-week phenomenon: gamma concentrates near ATM and intensifies as expiry approaches.
+
+For a swing trader, speed and color are the math behind statements like "as expiry nears, gamma sharpens" — they explain the *why*. You don't compute them directly.
+
+<Callout variant="note" title="Greeks-of-greeks: which to track in practice">
+For a discretionary swing trader, the practical hierarchy is:
+1. **Gamma**: where it is (ATM region) and how big it is (drives realized-vol structure).
+2. **Vanna**: in calm regimes, drives the systematic vol-down-bid-spot-up melt.
+3. **Charm**: drives the OPEX-week dynamics. Most relevant in the 5 days before a quarterly OPEX.
+4. **Volga**: trade implication only — buy OTM wings if you want vol-of-vol exposure.
+You don't need closed-form formulas in your head. You do need to be able to look at an SPX dashboard, see "GEX = +\$5B, charm acceleration = high, vanna negative on the put side" and interpret it.
+</Callout>
+
+## Dealer inventory model
+
+The mental model that drives most flow narratives is approximately this:
+
+- **Retail and risk-off institutions** sell put protection to harvest premium *(systematic put writers like JEPI, QYLD, NUSI, plus structured-product issuers)* and *buy* call protection on individual names they own.
+- **Levered funds and tactical traders** buy puts as macro hedges and sell calls as covered-write yield.
+- **Dealers (Goldman, Morgan Stanley, Citadel Securities, SIG, optiver)** are the residual counterparty. They earn the bid-ask, run a delta-flat book by hedging with spot, and carry a residual gamma exposure.
+
+The aggregate sign of dealer inventory varies by venue, by underlying, and by regime. Two operating assumptions widely used in the practitioner literature:
+
+1. **Retail tends to be net short puts and net long calls on individual large-cap stocks.** Therefore *dealers tend to be net long puts and net short calls* on those names.
+2. **Index options (SPX, NDX, VIX) flow is more two-sided** — institutions hedge with index puts, and dealers run a net-long-put-net-short-call inventory at the index level too, but with smaller magnitude per dollar of underlying.
+
+These are *priors*, not facts. The actual sign of dealer inventory at any moment depends on flow over recent expirations, hedging by structured-product issuers, and 0DTE participant mix. The biggest source of error in retail GEX feeds is **assuming the sign**. We'll come back to this.
+
+## Gamma exposure (GEX) — the math
+
+Define dealer gamma exposure at strike $K$ for a single underlying as:
+
+$$ \text{GEX}(K) = \sum_{\text{contracts}} \text{multiplier} \cdot S^2 \cdot 0.01 \cdot \Gamma(S, K, \tau_i, \sigma_i) \cdot \text{OI}_i \cdot \text{sign}_i $$
+
+where $\text{sign}_i = +1$ if dealers are long the contract, $-1$ if short. Aggregate GEX is the sum over all strikes:
+
+$$ \text{GEX}_{\text{total}} = \sum_K \text{GEX}(K) $$
+
+Units: dollars-of-delta per 1% move in spot. So GEX = +\$5B means a 1% rally creates an additional \$5B of long-delta in dealer books, which they sell to remain hedged.
+
+The **sign of GEX** drives the regime:
+
+- $\text{GEX} > 0$ (positive dealer gamma): dealers are *long* gamma. They sell into rallies and buy into dips — this **suppresses realized volatility**. Spot bounces around in tighter range.
+- $\text{GEX} < 0$ (negative dealer gamma): dealers are *short* gamma. They buy into rallies and sell into dips — this **amplifies realized volatility**. Trends extend; tail moves accelerate.
+
+The transition is the **gamma flip strike** — the spot level at which $\text{GEX}$ crosses zero. Below the flip, dealers are short gamma and the regime is amplifying; above the flip, suppressing.
+
+<GexProfileChart />
+
+### Computing GEX in practice
+
+The single hardest input is the sign assumption. Two approaches:
+
+1. **Naive sign assumption**: assume dealers are long all puts and short all calls. This is the SpotGamma-school baseline. It's wrong sometimes, but it's a coherent prior and the resulting GEX series is still informative as a *relative* indicator.
+2. **Inferred sign from order flow**: track aggressor side on options trades (was the trade hitting the bid or lifting the offer?). Bid-hits suggest customer selling, offer-lifts suggest customer buying. Reverse for dealer side. This requires options trade-and-quote data, available via Cboe DataShop or third-party (ORATS, Cboe Hanweck, IVolatility).
+
+For most retail-tier GEX feeds (SpotGamma, MenthorQ), they use approach 1 with refinements. The SqueezeMetrics DIX feed similarly uses lit-vs-dark print analysis as a proxy.
+
+<Callout variant="warning" title="What public GEX feeds get wrong">
+Two known biases: **(a)** they typically use simple sign rules (dealer long puts, short calls) that misfire when structured-product issuers shift the dealer position, especially around quarterly resets. **(b)** they ignore 0DTE positioning entirely or roll it into the same model, which understates the regime when 0DTE flow is dealer-net-short-gamma. Treat the *level* of public GEX as a noisy signal; treat the *sign and direction* as more reliable.
+</Callout>
+
+### Gamma flip and realized-vol regime
+
+The strongest empirical claim about GEX, and the one most worth taking seriously: **realized volatility of SPX is structurally lower above the gamma flip than below it.** This is the cleanest mechanical effect.
+
+Garleanu, Pedersen & Poteshman (2009) provide academic foundations: net dealer demand for options affects implied volatility through their hedging activity. The empirical extensions (Barbon & Buraschi 2021, others) extend to realized vol.
+
+For a swing trader, the practical implication is:
+
+- **Above flip + positive GEX**: SPX moves are mean-reverting at intraday scale. Selling premium on day-of works. Buying weekly straddles loses.
+- **Below flip + negative GEX**: SPX moves trend at intraday scale. The 1% gap-down has a 60%+ probability of becoming a 1.5% by close. Premium-selling is dangerous.
+
+This is a **regime classifier**, not a directional signal. Knowing GEX sign tells you the *vol structure to choose*, not which way to bet.
+
+## Charm/vanna mechanical flows — the math
+
+The cleanest mechanical edge in the options module is the systematic flow created by charm and vanna acceleration.
+
+### The charm mechanism (OPEX-week)
+
+In the week before a major monthly OPEX (3rd Friday, US standard expiries), open interest is concentrated in soon-to-expire contracts. Per-contract charm magnitudes scale with $1/\sqrt{\tau}$ — they explode as $\tau \to 0$.
+
+If dealers are net long puts and short calls on the index (the canonical assumption), and the index is above the put strike concentration but below the call strike concentration, then **charm flow during OPEX week is net buying of spot**:
+
+$$ \text{Net dealer charm flow} = \sum_{\text{long puts}} \text{Charm}_i \cdot \text{OI}_i + \sum_{\text{short calls}} \text{Charm}_j \cdot \text{OI}_j $$
+
+with the long-put charm flow contributing buying (long-put-delta becomes less negative as time passes, so dealer sells less of their short-spot hedge → buys spot net) and the short-call charm flow contributing buying (short-call-delta becomes less negative, dealer adds long spot).
+
+The net effect, integrated over OPEX week, is the source of the **"OPEX week melt-up"** narrative. The empirical evidence: SPX has a small but persistent positive return over the 5 days into monthly OPEX, larger in low-realized-vol regimes. The effect is strongest when GEX is highly positive going into OPEX — which is when dealer-positive-charm-flow is largest.
+
+### The vanna mechanism (vol-down rallies)
+
+When vol falls, the vanna channel drives spot. Two pieces:
+
+1. **Dealer-long puts**: vol-down → put deltas (in $|\cdot|$) fall → dealer-long-put-delta falls → dealer reduces short-spot hedge → **buys spot**.
+2. **Dealer-short calls**: vol-down → call deltas fall → dealer-short-call-delta becomes less negative → dealer reduces long-spot hedge → **sells spot**.
+
+In typical positioning, the put-side effect dominates because dealers are net long more put gamma than short call gamma. So **vol-down → spot up** through vanna. This is the "vol crush rally" mechanism after FOMC, CPI, and earnings.
+
+The effect compounds with charm into OPEX week: vol decays into expiry (charm + theta + the calendar effect of vol mean-reverting to lower realized post-event), driving systematic dealer buying.
+
+### Calibrating the magnitude
+
+A useful order-of-magnitude estimate. SPX gamma flows:
+
+$$ \text{Daily charm flow} \approx \text{GEX} \cdot \text{(annualized vol)} \cdot \frac{1}{\sqrt{252}} \cdot k_{\text{charm}} $$
+
+with $k_{\text{charm}}$ a coefficient that depends on OI distribution; rough magnitude $0.02$–$0.05$ for SPX.
+
+For GEX = +\$5B with 18% annualized vol, daily charm flow is roughly $5\text{B} \cdot 0.18 / \sqrt{252} \cdot 0.03 \approx 1.7\text{M}$ dollars of dealer flow per day. **In SPX terms, this is a microscopic fraction of daily volume** (\$500B+ on a normal day). The mechanical effect on price is real but small in any single day; it accumulates over 5–10 days into a noticeable drift.
+
+<Callout variant="info" title="Why this still matters even though daily flow is tiny">
+The flow is small as a fraction of total SPX volume, but it is **mostly one-sided and persistent**. Random cross-flow cancels; persistent dealer buying does not. Over a week, \$10M of one-sided buying creates real impact. Combined with the **trader-reflexivity** effect (CTAs add long when realized vol falls, momentum funds chase the drift), the mechanical seed becomes a multi-day move.
+</Callout>
+
+## 0DTE — the post-2022 regime
+
+Zero-day-to-expiry options on SPX/SPY have transformed since the Cboe added Tuesday and Thursday expiries (2022) and Wednesday/Monday (2023). They now make up >40% of SPX option volume on most days.
+
+### Why 0DTE changes the GEX math
+
+Three reasons.
+
+**Gamma is enormous on a 0DTE option near ATM.**
+
+$$ \Gamma(S, K=S, \tau \to 0, \sigma) \to \frac{1}{S \sigma \sqrt{\tau}} $$
+
+As $\tau \to 0$ for ATM strikes, gamma diverges. A single 0DTE ATM SPX call has gamma 100x or more vs a 30-day call at the same strike.
+
+**Charm is enormous on a 0DTE option.**
+
+$$ \text{Charm}(S, K, \tau \to 0) \propto \frac{1}{\tau \sqrt{\tau}} $$
+
+For a 0DTE option in the morning, charm flow can be the largest source of dealer hedging activity that day.
+
+**0DTE flow is dominated by short-dated retail and prop traders, not institutional hedgers.** The OI builds during the morning, peaks midday, and decays sharply through the close. The dealer-sign assumption that worked for monthly OPEX may invert — empirically, dealers are often *short* gamma on 0DTE (the opposite of monthlies) because retail tends to be net call buyers and put-spread sellers on the day.
+
+### Empirical signatures of 0DTE regime
+
+Three observable effects:
+
+1. **Intraday volatility patterns have shifted**. The "lunch lull" and "afternoon trend" classic patterns are weaker; intraday range has compressed on calm days and expanded on shock days. Brogaard & Han (2024) document the shift.
+2. **End-of-day pinning** has become more pronounced for SPX/SPY around round-number strikes when 0DTE OI clusters there.
+3. **Vol-of-vol (VVIX) has structurally risen** since 0DTE became dominant. The dealer-short-gamma 0DTE structure means small spot moves get amplified into larger 1-day vol moves than before.
+
+For a swing trader, the practical implications:
+
+- **Be skeptical of "the move was technical"** explanations on intraday SPX moves with 0DTE drama.
+- **VIX and SPX realized-vol are decoupled to a degree they weren't pre-2022.** A short-vol position based on backward-looking realized vol can be more dangerous now.
+- **0DTE flow is not a directional signal you can trade** — by the time it shows up, the move has happened. It's a regime-context input.
+
+<Callout variant="warning" title="0DTE is not a trade for you">
+A swing trader with daily-to-weekly horizon has zero edge in 0DTE. The flow is dominated by participants with tools (low-latency execution, real-time GEX feeds, 0DTE-specific algos) you don't have. Use 0DTE *information* — when it's spiking, when dealer positioning is extreme — to inform your *swing* trades, not to trade 0DTE itself.
+</Callout>
+
+## Pinning, max-pain, magnet strikes — what's real, what isn't
+
+The folklore: stocks trend toward "max pain" — the strike at which the most options expire worthless — into expiry, because dealers manipulate price to maximize their gain on expiring shorts.
+
+The math: max pain is the strike $K^*$ that minimizes total intrinsic value of all open contracts at expiry:
+
+$$ K^* = \arg\min_K \left[ \sum_{\text{calls}} \text{OI}_i \cdot \max(S_T - K_i, 0) + \sum_{\text{puts}} \text{OI}_j \cdot \max(K_j - S_T, 0) \right] $$
+
+evaluated at $S_T = K$. It's a real number; you can compute it; it has weak gravitational-style appeal as a narrative.
+
+The academic evidence is much weaker than the narrative. Three findings worth knowing:
+
+### Ni, Pearson & Poteshman (2005) — what the data actually shows
+
+Ni, Pearson & Poteshman analyzed expiration-day price effects using OPRA data 1996–2002. The findings:
+
+1. **Stocks with active option markets cluster more often at strikes on expiration Friday than on non-expiration days.** This is real. Effect size: ~10–20% increase in clustering at strikes vs random expectation.
+2. **The clustering is consistent with hedging-driven gravitation, not manipulation.** Dealers long-gamma at the most-OI strike sell into rallies and buy dips — this naturally pulls price toward the strike.
+3. **The effect is measurable on individual stocks, weaker on indices**, and weaker on names with high gamma exposure on the dealer-short side.
+
+So pinning is real *as a positive-gamma anchoring effect at high-OI strikes*. It is **not** a "stocks trend toward max pain" effect. The two are different mechanisms.
+
+### Why max-pain narrative is mostly storytelling
+
+1. Max pain is computed assuming both sides of the OI are dealer counterparty. In reality, much of the call OI on a stock like NVDA is held by retail and institutional longs, *not* dealers. The "stocks pin to max pain to maximize dealer profits" framing is not how the math works in practice.
+2. Pinning effects are tied to the **largest single concentration of dealer-long-gamma OI**, not to the multi-strike weighted optimization that max pain represents. These coincide sometimes; not always.
+3. **Causality is reversed in the storytelling**: the strike has high OI *because* it was a popular target, not because of the dealer's manipulation. Once OI is concentrated, anchoring effects emerge naturally.
+
+<Callout variant="verdict" title="Pinning vs max-pain — honest take">
+**Pinning effect at high-gamma-OI strikes**: real, well-documented, edge in vol structure (sell ATM straddles into expiry on stocks where OI clusters at one strike and dealers are long gamma). **"Stocks trend to max pain"**: mostly storytelling. The narrative oversimplifies the mechanism. Don't trade max-pain directly; do account for OI concentration as an anchoring force.
+</Callout>
+
+### Magnet strikes (charm magnetism)
+
+A subtler and more defensible variant: when one strike has dramatically more dealer-long-gamma OI than neighbors, dealer hedging *anchors* spot toward that strike in the days before expiry. This is "magnet strike" behavior and it's the mechanism Karsan and SpotGamma describe.
+
+The empirical reality: it's real on individual high-OI events (e.g., NVDA quarterly OPEX with \$50B notional concentrated at one strike), and weak otherwise. Treat it as a *bias* on direction in OPEX week, not a deterministic prediction.
+
+## Skew — the vol-of-strike surface
+
+Implied volatility varies across strikes (skew) and across expiries (term structure). Skew is the cross-sectional shape; we focus on it here.
+
+### Equity index skew
+
+For SPX, OTM puts have higher implied vol than ATM, which has higher vol than OTM calls — the "smirk." Three reasons:
+
+1. **Crash-fear premium**: investors pay up for downside protection because tail risk is concentrated on the down side.
+2. **Leverage effect**: when the index falls, leverage rises mechanically, raising future expected volatility (this is the Bekaert-Wu story).
+3. **Dealer positioning**: dealers short-puts charge a fear premium; market clearing requires the implied vol to compensate.
+
+<SkewChart />
+
+### Skew metrics — what to track
+
+- **25-delta risk reversal (RR)**: $\sigma_{25\Delta\text{call}} - \sigma_{25\Delta\text{put}}$. For SPX, structurally negative (puts more expensive than calls). When it becomes *less* negative, it's a **bullish signal at index level** — the put bid is fading.
+- **CBOE SKEW index**: a normalized measure of OTM-put richness vs ATM. Range 100–150ish; readings above 140 historically precede tail moves more often than chance, but the signal-to-noise is mediocre. **Do not treat SKEW as a robust crash-prediction indicator.**
+- **CBOE SDEX index**: the skew of skew, basically a left-tail-fatness measure. Even noisier. Useful as a regime descriptor, not as a trading signal.
+- **Equity put-call ratio** (different from skew): see [Module 4](/docs/sentiment-positioning).
+
+### Single-name skew
+
+Individual large-cap names can have *call skew* (calls more expensive than puts) when there's an upcoming catalyst with positive expected payoff (typical example: NVDA into earnings). Call-skew on a quality name with a known catalyst is **not** a sentiment indicator; it's an event-pricing reflection.
+
+The trade implication: when single-name skew flips dramatically — a name that usually has put-skew suddenly has call-skew — there's information. Either an earnings setup, an M&A rumor, or a regime shift. Worth investigation, not auto-trade.
+
+## Term structure — vol across expiries
+
+VIX measures 30-day forward vol on SPX. VIX9D, VIX3M, VIX6M are 9-day, 3-month, 6-month equivalents. The shape of the curve — VIX vs VIX3M ratio is the most-watched — describes the term-structure regime.
+
+<VolTermStructureChart />
+
+### Contango vs backwardation
+
+- **Contango (normal)**: VIX < VIX3M < VIX6M. The market expects future vol to mean-revert higher. Persistent contango is the ground state of equity vol markets.
+- **Backwardation (stress)**: VIX > VIX3M. Front-end vol is elevated above longer-dated. Almost always indicates an active stress event in the front. Historically resolves through realized-vol dropping (vol crush) or front-end widening into a bigger event.
+
+The **VIX/VIX3M ratio** is one of the best regime classifiers in the equity-vol toolkit. Above 1.0 (backwardation) → stress regime; below 0.85 → complacent regime. Most of the time the ratio is in $[0.85, 1.0]$.
+
+### VVIX — vol of vol
+
+VVIX is the implied-vol-of-VIX. Roughly: how expensive are options *on VIX*? When VVIX is elevated, the market is pricing high vol-of-vol — meaning vol regimes themselves are unstable. Pre-2018, VVIX was structurally lower; the post-2018 regime (compounded by 0DTE 2022+) has VVIX averaging higher, with sharp spikes during market stress.
+
+For a swing trader, VVIX is a contextual indicator: **buy long-dated wings when VVIX is unusually low** (you're getting cheap insurance against a regime shift); **avoid selling short-dated vol when VVIX is rising** (you're betting against a vol-of-vol expansion that's already priced in).
+
+## Variance risk premium
+
+Variance risk premium (VRP) is the difference between **implied variance** (squared IV) and **realized variance**:
+
+$$ \text{VRP}_t = \mathbb{E}_t^Q[\sigma_T^2] - \mathbb{E}_t^P[\sigma_T^2] $$
+
+In simple terms: implied vol is structurally higher than subsequently-realized vol. The buyer of options pays more, on average, than the realized variance justifies. The seller of options earns the difference.
+
+Long-run VRP estimates for SPX:
+- Implied vol average: ~17–19%
+- Realized vol average: ~13–15%
+- VRP: ~3–5 vol points, persistent over decades.
+
+This is the single largest known anomaly in modern markets. It is also the source of every put-writing, covered-call, short-vol, and volatility-targeting strategy. The reason it persists is **risk-aversion and asymmetric loss tolerance**: investors will systematically overpay for protection because the loss of that protection during a crash is too painful.
+
+VRP is not free money. Selling vol = selling tail risk. The blow-up modes are well-documented: Feb 2018 (XIV), March 2020, anything-equity-vol-2022. Every short-vol strategy has a tail loss profile that wipes out years of returns in a single regime.
+
+For a swing trader, VRP-related thinking shows up in:
+
+- **Selling premium on positions you'd be willing to own at lower prices** (cash-secured puts on names you like).
+- **Avoiding outright long-vol positions held as a portfolio hedge** — they bleed in calm regimes.
+- **Knowing that the market expects realized vol to fall after a vol shock** — short-vol strategies have positive expected return *in expectation* but with severe tail risk.
+
+<Callout variant="info" title="VRP as a regime indicator, not a strategy">
+The level of VRP — IV9D minus realized-9D, say — tells you whether the market is paying extra-much or extra-little for protection right now. Elevated VRP (vol much above realized) is the normal regime. Compressed VRP (vol close to or below realized) is rare and historically precedes vol expansions. Use VRP as an *indicator of vol risk pricing*, not as a strategy basis.
+</Callout>
+
+## Verdict — options microstructure
+
+<VerdictTable
+  caption="Options microstructure signals at days-to-months horizon."
+  rows={[
+    { signal: "Sign of dealer GEX (positive vs negative)", horizon: "1–10 days", edge: "real", notes: "Best regime classifier in the toolkit. Drives realized-vol structure choice. Not a directional signal." },
+    { signal: "Gamma flip strike as a key level", horizon: "1–5 days", edge: "real", notes: "Real anchoring effect when GEX is high; price tends to snap back to it. Useful for support/resistance with mechanism." },
+    { signal: "Charm flow into monthly OPEX week", horizon: "5 days", edge: "real", notes: "Persistent positive drift in low-vol regimes when GEX is positive. Edge has compressed but mechanism is intact." },
+    { signal: "Vanna rally after vol crush events", horizon: "1–3 days", edge: "real", notes: "FOMC/CPI/earnings vol-down → spot-up via vanna. Watch for it; size accordingly." },
+    { signal: "Pinning at high-OI strikes", horizon: "expiry day", edge: "real", notes: "Documented (Ni-Pearson-Poteshman). Most useful for vol-structure selection, not direction." },
+    { signal: "Max-pain as a directional target", horizon: "expiry week", edge: "gone", notes: "Mostly storytelling. The mechanism is misattributed; pinning is the real effect, not max-pain." },
+    { signal: "0DTE flow as a swing signal", horizon: "any > 1 day", edge: "gone", notes: "Use as regime context, not as a swing trade. Edge is in 0DTE itself, where you can't compete." },
+    { signal: "VIX/VIX3M ratio as regime classifier", horizon: "1–4 weeks", edge: "real", notes: "Above 1.0 = stress regime; below 0.85 = complacency. Best vol-regime indicator with a single number." },
+    { signal: "25Δ risk reversal as bullish/bearish flag", horizon: "1–10 days", edge: "thin", notes: "Less negative RR is bullish; signal compressed in 2010s. Useful as confirmation, not standalone." },
+    { signal: "CBOE SKEW index as crash predictor", horizon: "any", edge: "gone", notes: "The data does not support the crash-prediction narrative. Use IV term structure instead." },
+    { signal: "Variance risk premium as standalone strategy", horizon: "monthly", edge: "thin", notes: "VRP is real but has tail risk that wipes years of returns. Not for swing-trade-sized positioning." },
+    { signal: "Single-name skew flip as regime change indicator", horizon: "5–20 days", edge: "real", notes: "When SPX-correlated names go from put-skew to call-skew (or vice versa), real information." },
+  ]}
+/>
+
+## Exercises
+
+<Callout variant="exercise" title="Hands-on">
+1. **Compute GEX for one of your watchlist names from option chain data.** Pull the chain (e.g., from `yfinance` for NVDA's monthly), assume dealers long puts and short calls, compute per-strike GEX with the Black-Scholes gamma formula, sum. Plot GEX(K) as a bar chart. Find the flip strike. Compare to where price has been gravitating for the past 5 days.
+2. **Replicate the OPEX-week drift.** Take 10 years of SPX (or SPY) close data. Compute the cumulative return over the 5 trading days into each monthly 3rd-Friday OPEX, vs the 5 days after. Observe the average drift. Compare to a random week in the same period.
+3. **Estimate VRP empirically.** For SPX: rolling 30-day implied vol (VIX) minus rolling 30-day realized vol (sqrt(252) × stdev of log returns). Plot the time series. Note when VRP is compressed and what happened next.
+4. **Compute VIX/VIX3M as a regime indicator.** Pull both. Plot the ratio. Mark periods where the ratio crossed 1.0. Look at next 30-day SPX returns and realized vol. The relationship is not as clean as a textbook suggests, but the regime distinction is real.
+5. **Track skew on one of your trades.** For a name you already hold (e.g., AVGO), pull the option chain and compute 25-delta call IV minus 25-delta put IV (for monthly expiry). Watch it daily. When the spread moves >2 vol points, investigate why. The skew is news.
+6. **For a single 0DTE expiry day:** take 5-minute SPX bars and ATM IV through the day. Plot. Note the morning ramp, midday compression, and last-hour resolution. This is what "0DTE-driven intraday vol structure" looks like; you cannot trade it but you should recognize it.
+</Callout>
+
+## Primary sources
+
+<Sources items={[
+  { authors: "Nicolae Garleanu, Lasse Pedersen & Allen Poteshman", year: "2009", title: "Demand-Based Option Pricing", venue: "Review of Financial Studies 22(10)", note: "The foundational paper on dealer demand and option pricing. Mathematical and rigorous." },
+  { authors: "Sophie Xiaoyan Ni, Neil Pearson & Allen Poteshman", year: "2005", title: "Stock Price Clustering on Option Expiration Dates", venue: "Journal of Financial Economics 78", note: "The honest empirical paper on pinning. Documents the effect, attributes it to hedging not manipulation, careful with causality." },
+  { authors: "Andrea Barbon & Andrea Buraschi", year: "2021", title: "Gamma Fragility", venue: "working paper, SSRN", note: "Modern empirical work on dealer gamma exposure and realized vol. Confirms positive-gamma vol-suppression effect." },
+  { authors: "Euan Sinclair", year: "2013", title: "Volatility Trading (2nd ed.)", venue: "Wiley", note: "The single best practitioner book on volatility. Sinclair is a former MM with no marketing axe to grind. Read chapters 4–6 for vol surfaces and chapters 9–11 for trading." },
+  { authors: "Sheldon Natenberg", year: "2014", title: "Option Volatility and Pricing (2nd ed.)", venue: "McGraw-Hill", note: "The reference textbook. Less mathematical than Hull, more about volatility specifically. Better for our purposes than Hull." },
+  { authors: "Jonathan Brogaard & Jia Han", year: "2024", title: "0DTE Options and Liquidity Provision", venue: "working paper", note: "First wave of academic work on the post-2022 0DTE regime. Documents the structural shift in intraday vol patterns." },
+  { authors: "Cem Karsan / Kai Volatility", title: "Vanna, charm, and dealer flows — public writings on Twitter and podcast appearances (2018–present)", note: "The most prominent practitioner voice on dealer flow narratives. Insightful framing; audit claims against academic data." },
+  { authors: "Kris Sidial / The Ambrus Group", title: "Vol-of-vol structures and tail-risk strategies — public writings", note: "Practitioner-side perspective on vol structuring. Helpful for understanding why dealers do what they do; less useful as direct trade signals." },
+  { authors: "Benn Eifert / QVR Advisors", title: "Public commentary on FT, Twitter, and podcasts on vol structure and 0DTE", note: "Sober, practitioner-grounded analysis; the cleanest counter-balance to the more dramatized vol-flow narratives." },
+  { authors: "SqueezeMetrics", title: "DIX and GEX research papers", url: "https://squeezemetrics.com/monitor/docs", note: "Free white papers explaining DIX (lit-vs-dark) and the GEX-flip framework. Read the methodology, not the marketing." },
+  { authors: "SpotGamma", title: "Daily research and methodology notes", note: "Useful daily reference for SPX/SPY GEX. Treat as one input among many; methodology is approach (1) from above." },
+  { authors: "Peter Carr & Liuren Wu", year: "2009", title: "Variance Risk Premiums", venue: "Review of Financial Studies 22(3)", note: "Definitive academic treatment of VRP." },
+  { authors: "Tom Bjork & Lars Tyge Nielsen", year: "ongoing", title: "Stochastic Calculus and Applications to Finance — lecture notes", note: "If you want to derive vanna/charm/volga from first principles, this is a clean source." },
+]} />

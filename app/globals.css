@@ -1,0 +1,161 @@
+@import "./styles/tokens.css";
+@import "katex/dist/katex.min.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "ss01", "cv11", "calt";
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+    background-image:
+      radial-gradient(
+        ellipse 800px 400px at 50% -10%,
+        oklch(var(--accent) / 0.18),
+        transparent 60%
+      );
+    background-attachment: fixed;
+  }
+  .dark body {
+    background-image:
+      radial-gradient(
+        ellipse 800px 400px at 50% -10%,
+        oklch(var(--accent) / 0.10),
+        transparent 60%
+      );
+  }
+  ::selection {
+    background: oklch(var(--accent));
+    color: oklch(var(--accent-foreground));
+  }
+  /* numeric tabular figures inside tables for clean column alignment */
+  table td, table th {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  /* heading anchor link */
+  .heading-anchor {
+    @apply ml-2 text-muted-foreground/40 opacity-0 transition-opacity duration-150;
+    text-decoration: none;
+  }
+  h1:hover .heading-anchor,
+  h2:hover .heading-anchor,
+  h3:hover .heading-anchor,
+  h4:hover .heading-anchor {
+    @apply opacity-100;
+  }
+
+  /* shiki code block — overrides */
+  pre[data-theme] {
+    @apply rounded-lg border border-border bg-subtle/60;
+    padding: 0.95rem 1rem;
+    overflow-x: auto;
+    font-size: 0.825rem;
+    line-height: 1.65;
+  }
+  pre[data-theme] code {
+    counter-reset: line;
+    display: grid;
+  }
+  pre[data-theme] [data-line] {
+    padding: 0 0.25rem;
+    border-left: 2px solid transparent;
+  }
+  pre[data-theme] [data-highlighted-line] {
+    background: oklch(var(--accent) / 0.18);
+    border-left-color: oklch(var(--primary) / 0.5);
+  }
+  pre[data-theme] [data-line-numbers] [data-line]::before {
+    content: counter(line);
+    counter-increment: line;
+    width: 1.25rem;
+    margin-right: 1rem;
+    display: inline-block;
+    text-align: right;
+    color: oklch(var(--muted-foreground) / 0.5);
+  }
+  code[data-theme] {
+    background: transparent;
+  }
+  /* light/dark theme switching for shiki */
+  html.dark pre[data-theme="github-light"],
+  html.dark code[data-theme="github-light"] { display: none; }
+  html:not(.dark) pre[data-theme="github-dark-dimmed"],
+  html:not(.dark) code[data-theme="github-dark-dimmed"] { display: none; }
+
+  /* katex tweaks — match body font-feature-settings, fix overflow */
+  .katex-display {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0.5rem 0.25rem;
+    margin: 1.25rem 0 !important;
+  }
+  .katex {
+    font-size: 1.05em;
+  }
+
+  /* sidenote: full-bleed footnote on narrow screens, marginalia on wide */
+  .sidenote {
+    @apply text-2xs text-muted-foreground leading-relaxed;
+    counter-increment: sidenote-counter;
+  }
+  .sidenote-marker {
+    @apply align-super text-2xs font-medium text-primary cursor-pointer;
+    margin: 0 0.1em;
+  }
+  .sidenote-marker::before {
+    content: counter(sidenote-counter);
+  }
+  @media (min-width: 1280px) {
+    .sidenote {
+      float: right;
+      clear: right;
+      width: 14rem;
+      margin-right: -16rem;
+      margin-top: 0.25rem;
+      position: relative;
+    }
+  }
+
+  /* reading progress bar */
+  .reading-progress {
+    @apply fixed top-0 left-0 right-0 h-0.5 z-50 origin-left;
+    background: linear-gradient(
+      90deg,
+      oklch(var(--primary)) 0%,
+      oklch(var(--ring)) 100%
+    );
+    transform: scaleX(0);
+    transition: transform 80ms linear;
+  }
+
+  /* on-this-page TOC active link indicator */
+  .toc-link {
+    @apply block text-2xs text-muted-foreground hover:text-foreground transition-colors py-1 border-l border-transparent pl-3 -ml-px;
+  }
+  .toc-link[data-active="true"] {
+    @apply text-foreground border-primary font-medium;
+  }
+  .toc-link[data-depth="3"] { @apply pl-6; }
+  .toc-link[data-depth="4"] { @apply pl-9; }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .text-pretty {
+    text-wrap: pretty;
+  }
+}

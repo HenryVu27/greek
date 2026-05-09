@@ -1,0 +1,84 @@
+/*
+ * Design tokens for Greek.
+ *
+ * All colors are expressed in OKLCH for perceptually-uniform interpolation
+ * across light/dark modes. Tailwind reads these via the `oklch(var(--x))`
+ * pattern in tailwind.config.ts; never hardcode hex/rgb in components.
+ *
+ * Token semantic groups
+ *   surface   — backgrounds, panels, subtle fills
+ *   text      — foreground, muted, accent text
+ *   feedback  — info, warning, verdict, exercise (used by callouts)
+ *   directional — positive (long/up) and negative (short/down) for finance
+ *   border    — separators and ring focus indicator
+ *
+ * Edit a token here, every component re-skins.
+ */
+
+:root {
+  /* radius */
+  --radius: 0.5rem;
+
+  /* surface (light mode — paper white with warm tint) */
+  --background:           0.992 0.002 95;
+  --foreground:           0.18 0.012 270;
+  --subtle:               0.965 0.005 95;
+  --muted:                0.95 0.006 95;
+  --muted-foreground:     0.48 0.012 270;
+
+  /* primary — deep ink, used sparingly for emphasis & links */
+  --primary:              0.32 0.05 260;
+  --primary-foreground:   0.99 0.002 95;
+
+  /* accent — used by inline highlights, active TOC, focus glow */
+  --accent:               0.93 0.02 260;
+  --accent-foreground:    0.32 0.05 260;
+
+  /* feedback — info / warning / verdict / exercise */
+  --info:                 0.58 0.08 240;
+  --info-foreground:      0.32 0.05 240;
+  --warning:              0.72 0.13 75;
+  --warning-foreground:   0.40 0.10 60;
+  --verdict:              0.62 0.10 145;
+  --verdict-foreground:   0.32 0.07 145;
+  --exercise:             0.65 0.13 305;
+  --exercise-foreground:  0.36 0.10 305;
+
+  /* directional (finance) */
+  --positive:             0.62 0.13 145;
+  --negative:             0.58 0.18 27;
+
+  /* borders & focus */
+  --border:               0.90 0.005 270;
+  --ring:                 0.55 0.08 260;
+}
+
+.dark {
+  /* surface (dark mode — near-black with cool tint) */
+  --background:           0.165 0.012 270;
+  --foreground:           0.96 0.005 95;
+  --subtle:               0.205 0.014 270;
+  --muted:                0.245 0.016 270;
+  --muted-foreground:     0.72 0.012 95;
+
+  --primary:              0.92 0.018 95;
+  --primary-foreground:   0.165 0.012 270;
+
+  --accent:               0.27 0.04 260;
+  --accent-foreground:    0.92 0.018 95;
+
+  --info:                 0.72 0.10 240;
+  --info-foreground:      0.85 0.06 240;
+  --warning:              0.80 0.13 75;
+  --warning-foreground:   0.90 0.08 75;
+  --verdict:              0.74 0.12 145;
+  --verdict-foreground:   0.85 0.10 145;
+  --exercise:             0.75 0.14 305;
+  --exercise-foreground:  0.86 0.10 305;
+
+  --positive:             0.74 0.14 145;
+  --negative:             0.70 0.18 27;
+
+  --border:               0.30 0.012 270;
+  --ring:                 0.70 0.08 260;
+}

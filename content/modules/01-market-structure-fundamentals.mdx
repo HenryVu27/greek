@@ -1,0 +1,214 @@
+---
+slug: market-structure-fundamentals
+title: Market structure fundamentals
+description: Order types, matching engines, lit and dark venues, PFOF, SIP vs direct feeds, opening and closing auctions, MOC/LOC imbalances, and the differences between US and Indian equity markets.
+order: 1
+group: Foundations
+reading_minutes: 22
+---
+
+This module is the floor for everything else. If you don't know how a marketable limit order interacts with a dark pool, you can't reason about why your fill on AVGO at 3:59:55 ET was worse than expected, or why NVDA crossed \$1300 cleanly and then knife-cut back in three minutes.
+
+The goal is **execution hygiene plus enough plumbing knowledge to interpret intraday flow events**. There is essentially no alpha here at swing-trading horizon — the alpha is in the modules that follow. But the cost of *not* knowing this is paid in slippage, missed exits, and misreading the tape.
+
+## Order types — the seven you need
+
+Out of the dozens of order types exchanges advertise, you need a working model of seven. The rest are recombinations or special-purpose tags.
+
+| Order type | Behavior | When to use |
+|---|---|---|
+| **Market** | Cross the spread, take whatever liquidity exists. | Almost never on options. On liquid stocks, only with size you don't care about timing on. |
+| **Limit (passive)** | Rest in the book at your price. Pay no spread, but no guaranteed fill. | When you have a price view and don't need a fill *now*. |
+| **Limit (marketable / aggressive)** | Limit price equal to or through the opposite quote. Fill is essentially guaranteed at your limit or better. | Default for entries when you want a fill but want a price ceiling. |
+| **Stop** | Becomes a market order when triggered. Visible only to the broker, not the book. | Exit orders below support. Be aware that on a fast move you'll get the open print after a halt, not your stop level. |
+| **Stop-limit** | Becomes a limit order when triggered. | When you'd rather miss a fill than get a bad one. Required practice for thinly-traded stocks. |
+| **MOC / LOC** | Market-on-close / limit-on-close. Participates in the closing auction only. | Tracking-error-constrained execution; participation in known liquidity. |
+| **Pegged (mid / primary)** | Resides at the NBBO mid or follows the bid/offer. | Mostly an institutional / dark-pool order type. Some brokers expose it. |
+
+<Callout variant="info" title="What about IOC / FOK / AON?">
+Immediate-or-cancel, fill-or-kill, and all-or-none are *modifiers* on a limit order, not separate order types. Use IOC if you want to take whatever's at your price level *right now* and cancel the rest — useful for capping toxic-fill risk on a thinly traded options strike.
+</Callout>
+
+### Hidden vs displayed liquidity
+
+Every limit order has a displayed quantity that hits the book and an optional reserve (iceberg). Most retail brokers do not expose iceberg explicitly; some show "displayed: 100, reserve: 9900" only on the institutional side. The practical consequence: when you see "100 lot offer at \$1265 on NVDA" and it absorbs 5,000 contracts before refreshing, you weren't watching a small order get blown through — you were watching an iceberg display its next slice.
+
+**Implication for swing entries**: do not place size at a level just because the displayed book looks thin. Sweep first with a small marketable order, watch the book respond, then size up.
+
+## The matching engine
+
+US equity matching is **price-time priority** (with carve-outs). Two rules:
+
+1. Better price wins.
+2. At the same price, earlier order wins.
+
+That second rule is what gives **queue position** its value: a 1,000-share offer at \$150.05 placed at 9:30:00 sits ahead of an offer of identical price placed at 9:30:01. When buyers come, the first offer fills. The second waits.
+
+The carve-outs that matter:
+
+- **Pro-rata** matching on some products (e.g., bond futures, some option pits): allocation by size, not time. Doesn't apply to US equities.
+- **Customer priority**: some venues give customer (non-broker-dealer) orders priority at the same price, ahead of proprietary orders. Mostly relevant on options exchanges.
+- **Sub-pennying & midpoint matching**: dark pools and some lit venues match at the midpoint of the NBBO, which technically violates price-time priority on the displayed book — the trade prints between the bid and ask.
+
+For a stock trading in pennies, queue position matters at HFT timescales. **For your daily horizon, queue position only matters when you're trying to provide liquidity (sell limits above market, buy limits below)** and want passive fills at your price. If you're aggressing, ignore it.
+
+### Lit venues vs dark venues
+
+The US has 16 registered lit exchanges (NYSE, Nasdaq, BATS, IEX, MEMX, MIAX, etc.) and roughly 30 ATS / dark pools.<Sidenote>The exact count moves; SEC publishes Form ATS-N filings if you want to track it. The dispersion is regulatory: Reg NMS lets new venues exist trivially, and rebate competition keeps them economically viable.</Sidenote> Around **40% of consolidated equity volume prints off-exchange** (FINRA TRF), with single-name retail flow concentrated in a handful of wholesalers.
+
+Why this matters at your horizon:
+
+- **Off-exchange volume isn't visible until printed** — sometimes not until end-of-day. If a stock looks "thinly traded" but the chart shows clean tape, much of the volume is being internalized.
+- **Closing-cross liquidity is enormous and disproportionately lit**. The closing auction is one of the few events of the day where dark venues stop, lit auctions run, and the resulting print sets the official close. Discussed below.
+- **Dark print bursts** (large blocks reported with delay) sometimes appear on the tape minutes after the fact. Treat them as evidence of institutional positioning, not as a real-time signal.
+
+## PFOF and the wholesaler ecosystem
+
+When you click buy on Robinhood, Fidelity, or Schwab in retail accounts, the order is almost certainly routed not to an exchange but to a **wholesaler** — Citadel Securities, Virtu, Susquehanna, G1X, Jane Street. The wholesaler internalizes the trade against its own book at a price slightly better than NBBO ("price improvement"), and pays the broker a per-share or per-contract rebate ("payment for order flow").
+
+The mechanics matter:
+
+- For **liquid large-caps**, price improvement is real but small (fractions of a cent per share).
+- For **options**, PFOF is much larger per contract — typically \$0.20–\$0.65 per contract — because options spreads are wider and toxicity is more easily managed.<Sidenote>The asymmetry is why brokers like Robinhood and Webull derive a much larger fraction of revenue from options PFOF than equities. SEC Rule 606 reports disclose it; you can pull any broker's quarterly Rule 606 filing and see the per-venue economics.</Sidenote>
+- Wholesalers profit by **avoiding adverse selection**: retail flow is on average uninformed, so capturing the spread against retail is profitable in expectation.
+
+What this means for you:
+
+1. Your retail equity fill is fine. Slightly worse than a midpoint fill from a sophisticated venue, slightly better than NBBO.
+2. **Your retail options fill is meaningfully worse than what a professional gets**, especially on illiquid strikes. Use limit orders, work the price, and split orders across legs rather than market-pricing complex spreads.
+3. PFOF flow is the data Citadel and Virtu use to estimate near-term retail positioning. They are your counterparty; they know you better than you know yourself.
+
+<Callout variant="verdict" title="Practical takeaway">
+Default to limit orders on options. On equities under \$100/share or on stocks with spreads >5 cents, also default to limits. The "marketable limit" — limit at the offer for buys, at the bid for sells — gets you a near-instant fill with a price ceiling. There is essentially no scenario at your horizon where a true market order on options is the right call.
+</Callout>
+
+## SIP vs direct feeds
+
+You consume two kinds of market data: the **consolidated SIP** (Securities Information Processor — the public, regulated quote feed), and **direct exchange feeds** (proprietary, faster, more granular).
+
+The SIP is what a broker dashboard shows. It is delayed by tens to hundreds of microseconds relative to direct feeds. For your horizon, this delay is irrelevant directionally — but it has two consequences:
+
+1. **Last-trade prints can lag the actual market.** When you see NVDA "trading at \$1262.40" on a slow chart, the real consolidated tape is typically a few hundred ms ahead.
+2. **NBBO calculation requires the SIP**, but the NBBO can momentarily reflect a stale quote from one venue while another venue has already moved. This is why you sometimes get a "fill at NBBO" that looks generous — your wholesaler grabbed a stale quote and matched against a faster feed.
+
+Direct feeds (NYSE OpenBook, Nasdaq TotalView-ITCH, Cboe BookViewer) cost real money and only matter if you're building intraday signals at sub-second resolution. **For swing trading, the SIP is more than sufficient.** Pay for direct feeds only if you have a specific intraday execution use case.
+
+## Opening and closing auctions
+
+Both US auctions (NYSE, Nasdaq) work on the same logic: collect orders during a pre-auction window, compute a single clearing price that maximizes matched volume, and print one trade.
+
+### Opening auction (9:30:00 ET)
+
+- Pre-auction window: 6:30 AM ET (NYSE) / 4:00 AM ET (Nasdaq) onward, with auction freeze at 9:28 ET.
+- Imbalances published from 9:28 ET; updates every second.
+- **MOO** (market-on-open) and **LOO** (limit-on-open) participate; regular limit orders inside the eligible price range also.
+
+### Closing auction (4:00:00 ET)
+
+This is the one that matters for your trading. The closing auction is the **single largest liquidity event of the day** — typically 5–10% of average daily volume crosses in this single print on Russell 1000 names, and substantially more on index-rebalance days.
+
+- Pre-auction window: limit-on-close (LOC) and market-on-close (MOC) orders accepted from 3:50 ET (NYSE) / 3:55 ET (Nasdaq).
+- **MOC cutoff at 3:50 ET** for new orders; modifications allowed until 3:58 ET in one direction (only to reduce or cancel imbalance).
+- Imbalance feed published from 3:50 ET, updated every second; this is the famous "MOC imbalance."
+
+#### MOC/LOC imbalance — what it actually is
+
+The published imbalance is the **net of all on-close orders that have not been paired**. If at 3:55 ET there are 1,000,000 shares to buy MOC and 600,000 shares to sell, the imbalance is $+400,000$ to buy. The imbalance feed publishes:
+
+- **Imbalance side** (buy / sell)
+- **Imbalance shares**
+- **Indicative match price** at the current imbalance
+- **Reference price** (last trade)
+
+Limit-on-close orders inside the eligible range also participate. The auction clears at a single price that maximizes matched volume; the imbalance side either gets fully filled at the clearing price (if no LOC opposes) or pays up to find the LOC liquidity.
+
+#### What predicts what at your horizon
+
+The MOC imbalance has been studied extensively. The honest summary:
+
+- **Same-day**: a large buy imbalance predicts the closing-print direction relative to the 3:50 reference price. This is mechanical, not informational. Edge is intraday only.
+- **Next-day**: weak. Imbalance reverses about as often as it persists. Index-rebalance days (more on these in [Module 5](/docs/calendar-mechanical-flows)) are the exception — large mechanical buying drives next-day reversal as the ETF buyer is done.
+- **Cumulative MOC imbalance over weeks**: this is the basis for the "smart money" indicator narrative. Mostly noise. The signal-to-noise is low and the data is increasingly contaminated by ETF flow.
+
+<Callout variant="warning" title="MOC/LOC narratives to ignore">
+"The imbalance was negative all week, that means institutions are distributing." Maybe. It also means ETFs got redemptions, or a single index reconstitution dominated the print, or a few large MOC orders happened to be on one side. The imbalance feed is mechanical evidence of who hasn't been paired *yet*, not a verdict on conviction.
+</Callout>
+
+## India: NSE and BSE differences
+
+Indian equity microstructure differs from US in ways that matter for swing-trading NIFTY/BANKNIFTY:
+
+### Trading sessions
+
+- **Pre-open**: 9:00–9:15 IST. Order entry and modification permitted; price discovery via call auction at 9:08 IST. The 9:08–9:15 window is the equivalent of the US opening auction.
+- **Continuous trading**: 9:15–15:30 IST.
+- **Closing session**: 15:40–16:00 IST. Limited order types; positional close-out for next-day delivery.
+- **Auction-only windows** for delivery shortfalls.
+
+The continuous session is shorter than the US (6h15m vs 6h30m) but the bigger structural difference is the **call-auction-only opening price** — there is no slow ramp into liquidity. The 9:15 print already reflects a single matched-volume-maximizing auction.
+
+### Order types
+
+NSE/BSE support a similar core set of orders to the US, but with two NSE-specific ones worth knowing:
+
+- **Stop-loss market (SL-M)** and **stop-loss limit (SL)**: standard.
+- **Bracket orders / cover orders**: NSE brokers (Zerodha, Upstox) implemented these as composite orders for intraday leverage. They auto-attach a stop-loss and target. Not core market structure — broker-side products.
+- **Disclosed quantity (DQ)**: equivalent of iceberg. Common on large NSE limit orders.
+
+### Tick size and circuit limits
+
+- Tick size: ₹0.05 below ₹250, ₹0.05 above (effectively uniform now after 2014 reform). 
+- **Circuit breakers per stock** at 2/5/10/20% bands depending on whether the stock is in F&O. **Index circuit breakers** at 10/15/20% halt the entire market (10% halts for 15min/45min depending on time, 15% halts for 1h45m to end of day, 20% halts for the day).
+- Daily upper/lower circuits are real and frequently hit on small/mid-caps. Liquidity vanishes near circuit limits.
+
+### Settlement
+
+India settles **T+1 across cash equity** (since January 2023; first major market to do so). Options and futures settle daily on the exchange. The implication: borrow availability and short-selling mechanics are tighter than the US — there is no equivalent of a multi-day stock loan with persistent locate. Practical effect for swing trading: **you can't short sell delivery in India in the cash market**; you short via futures. This is structural, not a regulation oversight.
+
+### F&O cycle
+
+- **Weekly options** on NIFTY and BANKNIFTY since 2019, expanded to FINNIFTY, MIDCPNIFTY, SENSEX, BANKEX in 2022–24. **Daily expiry** options were introduced and then partially rolled back by SEBI in late 2024 amid retail-loss concerns.
+- **Monthly futures and options** roll on the last Thursday of each month. The Thursday-before-Thursday weekly cycle creates a much higher density of expiry events than the US monthly OPEX schedule.
+- Lot sizes are large (NIFTY lot = 25, BANKNIFTY = 15 as of 2024 revisions) — this makes single-contract NIFTY exposure large in notional terms; plan size accordingly.
+
+The sheer **density of weekly expiries** is the most important structural feature. Nearly every week has a charm/vanna-and-OPEX-style mechanical event ([Module 5](/docs/calendar-mechanical-flows) covers the math). India also has **no comparable PFOF ecosystem** — nearly all flow goes to NSE/BSE — which makes the lit order book more representative than its US equivalent.
+
+<Callout variant="info" title="India microstructure note">
+SEBI's regulatory posture has been to constrain retail participation in derivatives, and several reforms in 2024 (reducing weekly expiries to one per index, raising lot sizes, increasing margin) are designed to reduce small-account exposure to gamma-rich short-dated options. Expect continued tightening; build positioning around monthly expiries rather than dailies as a base case.
+</Callout>
+
+## Verdict — what predicts what at your horizon
+
+<VerdictTable
+  caption="Edges available from market structure knowledge alone, at days-to-months horizon."
+  rows={[
+    { signal: "Order type discipline (limit-only on options, marketable limit on equity entries)", horizon: "every trade", edge: "execution", notes: "Saves real basis points per trade. The most valuable single takeaway from this module." },
+    { signal: "Avoiding market orders on illiquid options", horizon: "every trade", edge: "execution", notes: "Slippage on a 0.05-wide market order vs limit can be 5-15% of premium. Compounds over a year." },
+    { signal: "MOC/LOC imbalance — same day", horizon: "intraday only", edge: "real", notes: "Mechanical, but only matters intraday. Useful for timing exits into the close, not for next-day direction." },
+    { signal: "MOC/LOC imbalance — multi-day predictive", horizon: "1–5 days", edge: "thin", notes: "Heavily contaminated by ETF and index rebalance flow. Vendors sell this; the residual signal is small." },
+    { signal: "Lit-vs-dark print share watching", horizon: "any", edge: "gone", notes: "Off-exchange share is a structural constant near 40%. Treat as background, not signal." },
+    { signal: "Closing auction participation for size", horizon: "every block trade", edge: "execution", notes: "Largest liquidity event of the day. If you're moving size on a large-cap, MOC participation matters." },
+    { signal: "India NSE/BSE expiry density awareness", horizon: "weekly", edge: "real", notes: "Tied to the calendar/mechanical-flow module — drives the week's vol structure. Not signal in isolation." },
+  ]}
+/>
+
+## Exercises
+
+<Callout variant="exercise" title="Hands-on">
+1. **Pull your last 50 options trades and compute average slippage vs the midpoint at fill time.** Most retail accounts can export this. If your average fill is worse than midpoint by more than 2–3 cents on liquid contracts, you're paying a structural cost that better limit-order discipline will recover.
+2. **Spend one trading day watching the Nasdaq MOC imbalance feed for SMH or SOXX from 3:50 ET to close.** Note how the imbalance evolves and how the closing print sits relative to the 3:50 reference. Do this once and you'll never need to wonder how MOC imbalance "feels" again.
+3. **Compare a chart of NVDA on a slow retail platform to one on a direct-feed-equipped platform** (TradingView's "real-time" tier, or your broker's professional view) during a high-volume open. The lag is visible to the eye on the first 90 seconds. This is the SIP vs direct distinction made physical.
+4. **Pull the last quarter's Rule 606 report from your broker and compute the venue mix of your own orders.** You'll see the wholesaler concentration directly. Most retail brokers route 80%+ of single-leg options to one or two wholesalers.
+5. **For the Indian market: compare BANKNIFTY weekly expiry day intraday range to non-expiry Thursdays** (using just close-to-close data). The expiry-day range is structurally elevated. This is preview for [Module 5](/docs/calendar-mechanical-flows).
+</Callout>
+
+## Primary sources
+
+<Sources items={[
+  { authors: "Larry Harris", year: "2003", title: "Trading and Exchanges: Market Microstructure for Practitioners", venue: "Oxford University Press", note: "Still the canonical text. Chapters 5–10 cover order types, matching, and venues with more depth than any blog series." },
+  { authors: "Maureen O'Hara", year: "2015", title: "High Frequency Market Microstructure", venue: "Journal of Financial Economics 116(2)", note: "The honest academic summary of what HFT does, with appropriate caveats. Useful counter-weight to popular books." },
+  { authors: "U.S. SEC", year: "ongoing", title: "Rule 606 reports — broker order routing disclosures", url: "https://www.sec.gov/divisions/marketreg/rule606-info.htm", note: "Search any broker's name; quarterly filings show wholesaler economics." },
+  { authors: "SIFMA & FIA", title: "Equity Market Structure Compendium", venue: "industry analysis", note: "Updated annually; tracks venue share, off-exchange print share, retail participation." },
+  { authors: "NSE India", title: "Trading System and Market Microstructure publications", url: "https://www.nseindia.com/products-services/equities-trading-system", note: "Free official documentation; the section on the call-auction algorithm is the best free explainer of NSE opening." },
+  { authors: "Andrew Carr", year: "2018", title: "An Engineer's Guide to Market Microstructure", venue: "blog series", note: "Practitioner perspective on order books and matching engines from a former trading-systems engineer." },
+]} />

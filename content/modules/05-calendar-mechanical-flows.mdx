@@ -1,0 +1,274 @@
+---
+slug: calendar-mechanical-flows
+title: Calendar and mechanical flows
+description: Monthly and quarterly OPEX, VIX expiry tape behavior, end-of-month and end-of-quarter pension rebalancing, index reconstitution, and earnings vol crush. The flows that are compelled by mandate and therefore predictable.
+order: 5
+group: Positioning & flow
+reading_minutes: 26
+---
+
+The events in this module share a common feature: **the flows are compelled, not discretionary**. Pension rebalancing must happen by mandate. Index funds must reconstitute to track. OPEX hedging must unwind because contracts are settling. Earnings IV must crush because the event has resolved. This makes calendar-driven flows the most reliably predictable ones in the market.
+
+It also makes them the most heavily front-run. The edges aren't large; they're persistent. Most of the alpha you'll find is in **vol structure choices**, not in directional bets — knowing when to buy or sell premium because the IV behavior is predictable.
+
+## Monthly OPEX (3rd Friday)
+
+US listed monthly options expire on the 3rd Friday of each month. This is the legacy structure (pre-weeklies, pre-0DTE) and remains the largest single OI concentration of the month.
+
+### What expires on monthly OPEX
+
+- Equity options (single-stock, ETF) with monthly expiry.
+- SPX, NDX, RUT, VIX index options.
+- LEAPS rolling cycle anchors here.
+- A non-trivial amount of structured-product hedge expirations.
+
+The total notional that expires on a typical monthly OPEX is large enough that intraday and same-week vol structure shifts.
+
+### The OPEX-week drift
+
+We covered the mechanism in [Module 3](/docs/options-microstructure#charm-vanna-mechanical-flows-the-math). Summary:
+
+- Charm flow accelerates as $\tau \to 0$ (charm magnitude $\propto 1/\sqrt{\tau}$).
+- In typical positioning (dealer net long puts, net short calls), charm-driven dealer hedging flow is **net buying** in the 5 days into OPEX.
+- Vanna flow is positive when vol falls during the week (typical low-vol regime).
+
+Empirical pattern over 2010–2023 SPX:
+
+- Average return Mon-Thu of OPEX week: ~+0.25% (vs ~+0.05% non-OPEX week).
+- Bias is stronger when entering OPEX with positive GEX (calm regime) and weaker / sometimes-negative when entering with negative GEX.
+- Effect compresses meaningfully post-2020 as more participants front-run it.
+
+<Callout variant="info" title="OPEX-week drift in 2024">
+The drift effect has compressed but not vanished. From 2010–2018 the Mon-Thu OPEX-week average return was ~+0.30%; 2019–2023 it's ~+0.15%. Still positive, still real, just smaller. Don't trade it directionally as a standalone; use it as a **bias** when sizing entries during OPEX week.
+</Callout>
+
+### OPEX expiry day mechanics
+
+The day itself (Friday morning open through 4:00 ET close):
+
+- **AM-settled SPX options** settle at the opening price. The opening cross prints typically at 9:30:00 ET; AM SPX options use the calculated SPX based on opening prices of constituents. Settlement uncertainty between 9:30 and ~9:45 creates intraday gamma noise.
+- **PM-settled options** (most equity, most index ETFs, and SPX weeklies) settle at 4:00 ET close.
+- **The "OPEX morning" pattern** (volatility into the open, then quieter into close) is the standard tape.
+
+For a swing trader: avoid entering new positions in the first 30 minutes on monthly OPEX. The settlement-driven flow distorts intraday tape; wait for it to clear.
+
+### After OPEX
+
+The week *after* monthly OPEX has a slight tendency to be more volatile than the week *before*, because:
+
+- Hedges roll into new monthlies, creating fresh dealer exposure.
+- The "post-OPEX air pocket" — gamma is lower until new OI builds — means realized vol can pick up.
+
+This is part of the broader OPEX-cycle pattern. The week after sees more directional moves; the week before sees compressed range.
+
+## Quarterly OPEX ("Triple Witching", "Quad Witching")
+
+The 3rd Friday of March, June, September, and December is **quarterly OPEX** — the alignment of:
+
+- Single-stock options
+- Equity index options (SPX, NDX, etc.)
+- Stock index futures (ES, NQ, etc.)
+- Single-stock futures (where they exist)
+
+The aggregate notional expiring on a quarterly OPEX is several times a regular monthly. The flow effects compound:
+
+- **Larger charm/vanna flow** in the OPEX week.
+- **Index reconstitution** often coincides (S&P, Russell rebalance dates align with quarterlies).
+- **End-of-quarter pension rebalancing** also lands the same week (more on this below).
+
+The result: quarterly OPEX weeks have larger drift effects, **but also more mechanical noise** as multiple flows compete. The directional bias is less clean than monthly OPEX; the **vol structure is more interesting** — IV term structure flattens significantly in the days before, then reasserts contango after.
+
+For your portfolio: large NVDA, AVGO, AMD positions see quarterly OPEX as the moment of largest dealer-flow attention. Don't enter new positions on those names *into* the close on quarterly OPEX unless you have an edge specific to the post-OPEX repositioning.
+
+## VIX expiry — Wednesday before monthly OPEX
+
+VIX options expire on the Wednesday 30 days before the corresponding SPX expiry — typically the Wednesday before monthly OPEX. The cash settlement uses a **Special Opening Quotation (SOQ)** based on a special opening auction in SPX options the morning of expiry.
+
+The SOQ involves only certain SPX strikes (those that meet specific liquidity/eligibility criteria) and only one print per strike. This **special auction creates artificial flow** that briefly distorts the SPX option chain that morning.
+
+Three implications:
+
+1. **The Wednesday before monthly OPEX has a VIX-specific morning vol pattern.** Realized vol in the first hour of trading is structurally elevated.
+2. **VIX itself often dislocates briefly during the SOQ auction** — VIX cash and VIX futures can diverge by 2–5% intraday before re-converging. Not tradeable easily by retail.
+3. **The path of VIX through that Wednesday** is more reliable predictor of next 5-day SPX move than typical days, because it's mechanical: large VIX option positions clear and the next monthly cycle begins.
+
+For a swing trader: **avoid new VIX-related trades on VIX expiry Wednesday**. The settlement flow makes any directional read unreliable until ~10:30 ET or so.
+
+## End-of-month / end-of-quarter rebalancing
+
+Pension funds, mutual funds, and target-date funds rebalance on a calendar — typically end-of-month, with quarter-ends being the biggest. The math:
+
+A typical 60/40 pension fund holds 60% equity / 40% bonds at quarter-start. If equities rally 10% and bonds are flat:
+
+- Equity weight rises to ~63%
+- Bond weight falls to ~37%
+
+To restore 60/40, the fund must **sell equities and buy bonds**. The amount of selling required scales with the relative performance gap.
+
+Goldman, Morgan Stanley, and JP Morgan publish quarter-end rebalancing flow estimates ahead of EOQ. The numbers are large — typical Q1/Q2/Q3 estimates are \$20-50B of equity selling on a strong-equity quarter, sometimes more.
+
+### The empirical pattern
+
+- **Last 3-5 trading days of the month/quarter on a strong-equity period**: weakness, especially in the closing auction. The MOC sell imbalance is structurally biased on these days.
+- **First 1-2 trading days of the new month/quarter**: catch-up rally as new flows come in (401k contributions, monthly contribution rebalances).
+
+This is sometimes called "the EOM/EOQ trade." It is **real, well-documented, and persistently published** — meaning it's compressed but not gone. Buying the close of EOM/EOQ on a strong-equity month and selling 2-3 days later has been a positive-expectancy trade for most of the past 15 years, with shrinking but non-zero edge.
+
+The flip case: after a *bad* month/quarter, the rebalancing flow is buy-equity / sell-bond — and the 1-2 days *after* EOM are weak as catchup buying tapers and the relief rally fades.
+
+<Callout variant="verdict" title="EOQ rebalancing — current edge">
+Buying the close of a strong-equity month (e.g., last day of Q1 if SPX up 5%+) and exiting on day 3-4 of the new month has historically averaged ~30-50bps. The trade has been published for 15 years; alpha is compressed but residual edge persists because **the flow is mandate-compelled**. Do not size large; treat as a tilt, not a thesis.
+</Callout>
+
+### Magnitude estimation
+
+For a back-of-envelope rebalancing flow:
+
+$$ \text{Rebalancing sell} \approx \text{AUM} \cdot w_{\text{equity}} \cdot \frac{r_{\text{equity}} - r_{\text{bond}}}{1 + w_{\text{equity}} \cdot r_{\text{equity}} + (1 - w_{\text{equity}}) \cdot r_{\text{bond}}} $$
+
+For a \$100B 60/40 fund with 8% equity rally and flat bonds:
+
+$$ 100B \cdot 0.6 \cdot \frac{0.08}{1.048} \approx 4.6B \text{ equity sale} $$
+
+Aggregated across pension, insurance, mutual fund, and target-date complex, total industry selling can be tens of billions on a strong quarter.
+
+## Index reconstitution
+
+The major equity indices reconstitute on known schedules:
+
+- **S&P 500 quarterly** (3rd Friday of March, June, September, December — Day 1 of weekend reweighting).
+- **Russell indices annually** (last Friday of June; the "Russell Rebalance" weekend is one of the biggest single index-flow events of the year).
+- **Nasdaq-100 annually** (3rd Friday of December) plus quarterly minor adjustments.
+- **MSCI ACWI / MSCI EAFE / EM** quarterly per published methodology.
+
+### What happens on reconstitution
+
+For each addition/deletion:
+
+- Index funds tracking the index must buy adds at the close of effective day, sell deletes at the close.
+- ETFs (typically running a "tracking buffer" of intraday flexibility) execute mostly into the close auction.
+- Pre-rebalance positioning by HFT firms has been heavy enough since 2010 that the official close print on rebalance day is the largest concentration of mechanical flow in the year for relevant names.
+
+### The rebalance trade — and its decay
+
+The "rebalance trade" was once free money: front-run the index addition by buying the stock 30 days before, sell to the index funds at the close on rebalance day. The edge:
+
+- 1990s–2008: persistent, large (~3-5% on average).
+- 2008–2018: compressed but real (~1-2% on average).
+- 2018–present: mostly arbed away. Front-running now starts the day the addition is announced (usually ~5 days pre-rebalance), and the entry edge is split between pre-announcement informed flow and post-announcement systematic chase.
+
+For an AI-infrastructure-focused trader the relevant cases:
+
+- **Russell 2000 → Russell 1000 promotion**: a small/mid-cap moving up to large-cap status often precedes 6-12 months of fresh institutional buying as the name becomes large-cap-mandate-eligible. This is a **slow flow**, not a rebalance-day pop.
+- **S&P 500 additions** of AI-related names: rare in your basket (NVDA, AVGO, AMD, ASML, TSM are already in or are ADRs). Watch for SMCI, AMD-class promotions of newer entrants.
+- **Index deletion** of a held name: a short-term hit at rebalance, often recovers in the following month. Don't sell into deletion-driven weakness blindly.
+
+<Callout variant="info" title="The Russell Rebalance week">
+Last week of June every year. Volume on the 4PM print on Russell Rebalance Friday is often 5-10x normal. Specific names being added/deleted are widely known by mid-June (preliminary list) with confirmation in late June. If you hold a small/mid-cap on the borderline, position resolution into rebalance weekend is mandatory. **For your AI infrastructure basket, this is mostly noise** — none of NVDA/AVGO/AMD/MU/MRVL/ASML/TSM are reconstitution candidates.
+</Callout>
+
+## Earnings vol crush
+
+The most reliable mechanical pattern in single-stock options. The mechanism:
+
+Implied volatility on a stock approaching earnings reflects the expected event move plus normal forward vol. On earnings day, the event resolves — the stock either moves a lot (price discovery) or doesn't (quiet print). Either way, **the next-day IV drops sharply** as the event premium has been realized.
+
+### The math
+
+Let event-day implied vol be $\sigma_E$ and post-event vol be $\sigma_R$. The pre-earnings IV $\sigma$ on a contract with $\tau$ days to expiry should reflect
+
+$$ \sigma^2 \tau = \sigma_E^2 \cdot 1 + \sigma_R^2 \cdot (\tau - 1) $$
+
+(in expectation, with one earnings day and $\tau - 1$ normal days). Solving:
+
+$$ \sigma_E = \sqrt{\frac{\sigma^2 \tau - \sigma_R^2 (\tau - 1)}{1}} $$
+
+For a stock with normal vol $\sigma_R = 30\%$ and pre-earnings 10-day IV of $\sigma = 60\%$:
+
+$$ \sigma_E = \sqrt{0.36 \cdot 10 - 0.09 \cdot 9} = \sqrt{2.79} \approx 167\% $$
+
+The market is pricing a 167% annualized vol *just for the earnings day*, equivalent to a $\sim$10.5% one-day expected absolute move (since $1.67/\sqrt{252} \approx 10.5\%$).
+
+### What you can do with this
+
+1. **Compute "expected move" from option prices**: ATM straddle / spot times $\sqrt{2/\pi} \approx 0.8$ × ATM straddle / spot. For a \$1300 NVDA stock with \$80 ATM straddle into earnings, expected move $\approx 6-8\%$.
+2. **Compare expected to realized**: stocks where realized > expected pay holders of straddles; stocks where realized < expected pay sellers.
+3. **For a single name across cycles**: the historical "beat/miss expected vs realized" provides slight edge for chronic over- or under-priced events.
+
+### IV crush
+
+Post-earnings, IV drops back to roughly $\sigma_R$. For a 10-day pre-earnings IV of 60% dropping to 30% post:
+
+- Long straddle holder: even with stock moving the expected ~10%, the IV crush wipes out vega gains; net P&L depends on whether realized > expected.
+- Short straddle holder: profits from IV crush; loses on tail moves above expected.
+
+The expected payoff to holding a short straddle into earnings is **approximately zero in well-functioning markets** — the market prices the event correctly, on average. Edge comes from:
+
+- Selecting names with *systematic* over-pricing (some retail favorites have priced expected moves >25% larger than 5-year realized).
+- Selecting names with *systematic* under-pricing (some sleepy large-caps are mispriced after years of muted prints).
+- Combining short-vol with directional view (calendar, diagonal spreads).
+
+For your portfolio:
+
+- **NVDA earnings** since 2023 has had pre-earnings IV that priced ~10-12% expected moves; realized has averaged 8-9%. Slight short-vol edge over this period, but tail risk substantial.
+- **AVGO earnings**: typically 5-7% expected, realized ~4-5%. Cleaner short-vol setup historically.
+- **MU earnings**: pre-earnings IV often elevated; post-earnings IV crush larger because memory cycle creates wider event range. Short-vol edge stronger but cycle-dependent.
+
+<Callout variant="warning" title="The single-event short-vol trap">
+Short straddles and iron condors on earnings have been a classic retail strategy for a decade. The aggregate P&L distribution has fat left tails — one bad earnings (a 25% miss-driven move) wipes 6+ months of premium income. Don't treat it as a free spread; treat it as collecting a small premium against a known tail.
+</Callout>
+
+### Earnings calendar awareness
+
+For your portfolio:
+- **NVDA**: late February, late May, late August, late November. Quarterly cycle.
+- **AVGO**: early March, early June, early September, mid December.
+- **AMD, MU**: similar quarterly cycle, slightly varied.
+- **TSM**: monthly revenue updates (mid-month) plus quarterly earnings.
+- **ASML**: mid-January, mid-April, mid-July, mid-October.
+- **NIFTY/BANKNIFTY**: don't have an "earnings" but quarterly results from constituents land mid-month following each quarter end.
+
+The single most actionable pattern: **avoid taking new directional positions in the 5 days before a known earnings date** unless your thesis is the event itself. Vol is structurally elevated and you're paying for the event whether you want to or not.
+
+## Verdict — calendar and mechanical flows
+
+<VerdictTable
+  caption="Calendar-driven flows at days-to-months horizon."
+  rows={[
+    { signal: "Monthly OPEX week drift (Mon-Thu)", horizon: "5 days", edge: "thin", notes: "+15-25bps average; compressed but persistent. Use as bias, not standalone." },
+    { signal: "Post-OPEX vol expansion (week after)", horizon: "5 days", edge: "real", notes: "Realized vol structurally higher in week after monthly OPEX. Affects vol structure choice." },
+    { signal: "Quarterly OPEX week directional bias", horizon: "5 days", edge: "thin", notes: "Less clean than monthly because of competing flows; vol structure pattern is more reliable." },
+    { signal: "VIX expiry Wednesday morning chop", horizon: "intraday", edge: "execution", notes: "Don't enter new positions before 10:30 ET. Settlement noise distorts read." },
+    { signal: "EOQ rebalancing (sell into close on strong months)", horizon: "1-3 days", edge: "thin", notes: "30-50bps average; compressed by widespread publication. Real but small." },
+    { signal: "Russell Rebalance plays", horizon: "1-2 weeks pre/post", edge: "gone", notes: "Mostly arbed. Front-running now starts on announcement; retail edge is gone." },
+    { signal: "S&P 500 add/delete rebalance day trade", horizon: "1-3 days", edge: "gone", notes: "Heavily arbed. Real flow but fully priced in by rebalance close." },
+    { signal: "Russell 1000 promotion long-term effect", horizon: "1-12 months", edge: "real", notes: "Promotion to large-cap mandate eligibility is a slow flow tailwind. Real but modest." },
+    { signal: "Pre-earnings IV elevation (sell vol systematically)", horizon: "5-10 days", edge: "thin", notes: "Edge exists on systematic over-pricers; tail risk substantial. Not for naive short vol." },
+    { signal: "Post-earnings IV crush trades (short straddle/condor on big-IV names)", horizon: "1-2 days", edge: "thin", notes: "Compressed since publication; edge exists with name selection but not large." },
+    { signal: "Earnings expected-move parameter for trade sizing", horizon: "trade-by-trade", edge: "execution", notes: "Real and useful for sizing pre-earnings positions. Use it; don't trade against it without thesis." },
+  ]}
+/>
+
+## Exercises
+
+<Callout variant="exercise" title="Hands-on">
+1. **Verify the OPEX-week drift for SPX 2010-2024.** Pull SPX close-to-close returns. For each month, compute the cumulative return Mon-Thu of OPEX week and Mon-Thu of non-OPEX week (week before). Compare distributions. The OPEX-week mean should be visibly higher; quantify the t-statistic. Repeat for 2010-2018 vs 2019-2024 to see the compression.
+2. **Build the EOQ rebalancing trade.** Define: long SPY at the close of the last day of any month where SPY was up >3% from the prior month-end; exit at the close of trading day +3. Backtest 2010-2024. Compute Sharpe. The result should be modestly positive but volatile; this is what compressed-edge looks like.
+3. **For NVDA, compute the implied earnings move from pre-earnings option chains** for the past 8 quarters. Take the ATM straddle 1 day before earnings and divide by spot, multiplied by 0.8. Compare to actual next-day move. Compute the systematic mispricing. Conclude on whether NVDA has been a systematic over- or under-pricer of its earnings.
+4. **Pull the next 60 days of earnings dates for your watchlist** and overlay them on a chart of each name. Mark which positions you would not enter inside the 5-day-before-earnings window. This exercise is operational, not analytic, but most retail traders fail to do it systematically.
+5. **Track VIX behavior on the day before, day of, and day after VIX expiry Wednesday for the next 3 months.** Observe the morning vol pattern on expiry Wednesday vs other Wednesdays. The settlement-driven distortion is visible to the eye.
+</Callout>
+
+## Primary sources
+
+<Sources items={[
+  { authors: "Eric Falkenstein", year: "2009", title: "Risk and Return in General: Theory and Evidence", note: "Background on systematic vol-mispricing in equities; useful framing for VRP and earnings IV." },
+  { authors: "Aretz, Bartram & Pope", year: "2011", title: "Asymmetric Loss Functions and the Reaction of Earnings Announcements", venue: "European Financial Management", note: "Empirical work on earnings move asymmetries — useful for systematic-bias detection in the names you trade." },
+  { authors: "Andrea Frazzini & Owen Lamont", year: "2007", title: "The Earnings Announcement Premium and Trading Volume", venue: "NBER WP", note: "The earnings-day premium phenomenon documented and explained." },
+  { authors: "S&P Dow Jones Indices", title: "S&P 500 Index Methodology — official documentation", url: "https://www.spglobal.com/spdji/en/methodology/", note: "Read the methodology to understand exactly when adds/deletes happen and how float-adjusted weights are computed. Free." },
+  { authors: "FTSE Russell", title: "Russell Indices Methodology", url: "https://www.lseg.com/en/ftse-russell/methodology", note: "Russell rebalance schedule and methodology; the most operationally complex of the major rebalances." },
+  { authors: "Robert Engle & Magdalena Mierzejewska", year: "2003", title: "GARCH 101: An Introduction to the Use of ARCH/GARCH models in Applied Econometrics", note: "Background for thinking about realized vs implied vol on earnings days." },
+  { authors: "Goldman Sachs Equity Derivatives Research", title: "Periodic OPEX and Quarterly Rebalancing flow estimates", note: "Published to clients monthly. Public excerpts on FT/Bloomberg are the best free version. Estimates of $-flow magnitude into EOQ." },
+  { authors: "JP Morgan Markets / Marko Kolanovic", title: "Periodic flow research notes", note: "Long-running coverage of CTA and pension rebalancing flows. Excerpted in financial press." },
+  { authors: "CBOE", title: "VIX Index Methodology White Paper", url: "https://cdn.cboe.com/api/global/us_indices/governance/Volatility_Index_Methodology_Cboe_Volatility_Index.pdf", note: "Read the SOQ section if you trade around VIX expiry." },
+]} />

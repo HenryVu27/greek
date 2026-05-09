@@ -1,0 +1,190 @@
+---
+slug: limit-order-book-dynamics
+title: Limit order book dynamics
+description: Queue position, order flow imbalance, micro-price, Kyle's lambda, Almgren-Chriss optimal execution, and the brutally honest truth about which of these survive to a daily horizon.
+order: 2
+group: Foundations
+reading_minutes: 24
+---
+
+This module exists for two reasons: to give you mental models for what professional execution algorithms are doing inside the book, and to disabuse you of the idea that any of it produces alpha at days-to-months horizon.
+
+The HFT and mid-frequency literature on limit order books is rich and mathematically beautiful. The trader-finance Twitter ecosystem repackages bits of it as alpha-generating signals. **Almost none of these survive to the horizons you trade on.** The reason is not that they're wrong — they describe real phenomena — but that the half-lives of order-book signals are measured in milliseconds to minutes, not days.
+
+What you actually get from this module: a model for thinking about *execution* (queue, OFI, micro-price, market impact), and a fair-and-honest take on what is and isn't tradeable for a swing trader.
+
+## What a limit order book actually is
+
+A snapshot of the LOB at time $t$ is a pair of arrays:
+
+$$ \text{bid side: } \{(p_1^b, q_1^b), (p_2^b, q_2^b), \ldots\} \qquad \text{ask side: } \{(p_1^a, q_1^a), (p_2^a, q_2^a), \ldots\} $$
+
+with $p_1^b > p_2^b > \ldots$ and $p_1^a < p_2^a < \ldots$. The **best bid** is $p_1^b$, **best ask** is $p_1^a$, **mid-price** is $(p_1^b + p_1^a)/2$, **spread** is $p_1^a - p_1^b$.
+
+Three classes of events change the book:
+
+1. **Limit order arrival** at price $p$, size $q$. Adds liquidity if $p < p_1^a$ for buys (or $p > p_1^b$ for sells). Otherwise marketable — see (3).
+2. **Cancellation**: a resting order is withdrawn. Removes liquidity.
+3. **Marketable order arrival**: a buy at price $\geq p_1^a$ (or sell at price $\leq p_1^b$). Removes liquidity from the opposite side and may walk the book.
+
+Real markets have a fourth: **trade reports** from off-exchange (dark pools, internalizers). These print to the consolidated tape but don't change the lit book.
+
+## Queue position and queue value
+
+When you place a passive limit order at price $p$ behind existing orders of total size $Q$, your **queue position** is $Q$ — the size that must trade or cancel before you fill. As marketable orders arrive on the opposite side, they consume the queue from the front.
+
+For any single passive order, the *probability of filling before adverse price movement* is roughly:
+
+$$ P(\text{fill} \mid \text{queue} = Q) = \int_0^\infty f_T(\tau) \cdot P(\Lambda_\tau \geq Q) \, d\tau $$
+
+where $\Lambda_\tau$ is the cumulative arrival of marketable orders against your side over time $\tau$, and $f_T$ is the density of price-movement-adverse-to-you. The longer you wait, the more likely you fill, but also the more likely the price moves through you (you'd have made more by aggressing).
+
+This is the **execution trade-off**. Algorithms quantify it; humans approximate.
+
+For a swing trader the relevant takeaway is simpler:
+
+<Callout variant="info" title="Queue position for swing entries">
+Queue position is most valuable when you have a price view but no time pressure. A passive limit at the bid that fills 30 minutes later saves you the spread. A marketable limit at the offer fills now and pays the spread. **Decide which constraint dominates: do you care more about getting in, or about getting in cheaper?** If you're entering a 3-month NVDA position, the spread is rounding error. If you're scaling a tactical OPEX-week trade, it's not.
+</Callout>
+
+## Order flow imbalance (OFI)
+
+The most-cited LOB-derived "signal." Define
+
+$$ \text{OFI}_t = \sum_{i=1}^{N_t} \text{event}_i $$
+
+where each $\text{event}_i$ is signed: $+1$ for a buy-side limit add or sell-side cancel/trade, $-1$ for the mirror image. More precisely, Cont, Kukanov & Stoikov (2014) define OFI at the best level only:
+
+$$ \text{event}_i = \mathbb{1}[\Delta q_i^b \uparrow] - \mathbb{1}[\Delta q_i^b \downarrow] - \mathbb{1}[\Delta q_i^a \uparrow] + \mathbb{1}[\Delta q_i^a \downarrow] $$
+
+Then over a window, mid-price returns are linearly related to OFI:
+
+$$ \Delta m_t = \alpha + \beta \cdot \text{OFI}_t + \varepsilon_t $$
+
+with $\beta > 0$ and meaningful $R^2$ — typically $0.6$–$0.8$ at second-scale on liquid US equities.
+
+That's a real phenomenon. The catch:
+
+1. **At one-second horizon, OFI explains 60–80% of return variance**. Useful for HFT.
+2. **At one-minute horizon, this drops to ~30%** — still real, decay-fast.
+3. **At one-day horizon, OFI has essentially no incremental information beyond returns themselves** — the signal has been absorbed into price.
+4. **Computing OFI requires nanosecond-resolution book updates from direct feeds**, which retail does not have.
+
+OFI is real. It is also not your edge.
+
+## Micro-price
+
+The naive midpoint $(p^b + p^a)/2$ ignores the fact that if there's 10,000 shares bid and 100 shares offered, the next trade will almost certainly be at the offer — the mid is biased. The **micro-price** corrects:
+
+$$ p_{\text{micro}} = \frac{p^b q^a + p^a q^b}{q^a + q^b} $$
+
+Intuition: weight by the *opposite* side's size. If $q^b \gg q^a$, the offer is "thin" — the micro tilts toward the offer.
+
+Stoikov (2018) showed that the micro-price (and its more refined forms based on conditional expectations) are better predictors of the next trade price than mid. At trade-by-trade horizon this matters.
+
+At your horizon: zero. Use the mid as a price reference. Use the micro only mentally — when you see "200 bid, 50 offered" on a stock you want to buy, the next print is probably the offer; consider crossing.
+
+## Kyle's lambda — market impact
+
+Kyle (1985) modeled an informed trader trading against uninformed market-makers and uninformed flow. The result, central to all modern execution thinking:
+
+$$ \Delta p = \lambda \cdot \Delta q $$
+
+where $\Delta q$ is signed order flow and $\lambda$ is the **impact coefficient**, increasing in informed-trader signal strength and decreasing in uninformed flow noise. Empirically, $\lambda$ is approximately
+
+$$ \lambda \approx \frac{\sigma}{\sqrt{V}} $$
+
+where $\sigma$ is daily volatility and $V$ is daily volume. Stocks with low volume relative to vol have high impact; mega-cap names with massive volume have very low impact.
+
+For NVDA (volume $\sim 200M$ shares/day, daily vol $\sim 3\%$, price $\sim 1300$ dollars):
+
+$$ \lambda \approx \frac{0.03 \cdot 1300}{\sqrt{200{,}000{,}000}} \approx 0.003 \text{ dollars/share} $$
+
+So 1M shares of one-sided buying creates roughly $\Delta p \approx 3000$ dollars worth of impact — a few basis points of the daily range. Effectively invisible to the eye.
+
+For a \$10M-cap, low-volume stock you're not trading anyway, $\lambda$ might be 100x larger.
+
+**Why this matters for you**: when you read a tweet that says "X institution bought 500k shares of MU yesterday and the stock barely moved — that's accumulation," remember that 500k shares of MU represents under 2% of typical daily volume. Of *course* it barely moved. The market-impact model says it shouldn't have. The narrative is a fit to a non-event.
+
+## Almgren-Chriss — optimal execution
+
+The standard framework for *executing* a large order over time. You have $X$ shares to buy in $[0, T]$. Each unit of buy creates impact $\lambda \cdot$ (rate of trading) and the price drifts under volatility $\sigma$.
+
+The Almgren-Chriss objective minimizes a weighted sum of expected execution cost and execution-cost variance:
+
+$$ \min_{x_t} \mathbb{E}[\text{cost}] + \lambda_{\text{risk}} \cdot \text{Var}[\text{cost}] $$
+
+The optimal trajectory is a continuously decaying schedule (more in the middle, less at the ends if risk-neutral; more at the start if risk-averse). The closed-form for risk-aversion $\eta$:
+
+$$ x_t^* = X \cdot \frac{\sinh(\kappa(T-t))}{\sinh(\kappa T)}, \qquad \kappa = \sqrt{\eta \sigma^2 / \lambda} $$
+
+The math is elegant. The practical message for swing traders: **if you need to move a large position, split it across the day with a slight bias toward the close** (where lit liquidity is highest). VWAP-like algorithms encode roughly this.
+
+If your position size is small enough that one marketable limit fills you in full, **none of this applies**. You don't have an execution problem; you have an entry problem.
+
+## A fair, honest assessment
+
+The LOB literature, viewed through the prism of "what produces alpha at days-to-months horizon," looks like this:
+
+| Topic | Predictive horizon | Useful to swing trader? |
+|---|---|---|
+| Order flow imbalance | seconds | **No** (decays before it matters) |
+| Micro-price | trade-by-trade | **No** (use mid) |
+| Queue position | seconds-to-minutes | **No directly**, **Yes for execution** |
+| Kyle's lambda / market impact | per trade | **Sanity-check** for narratives |
+| Almgren-Chriss / TWAP/VWAP | day-of execution | **Yes**, for size |
+
+**There is one second-order effect that does survive**: extreme regime events in LOB structure (e.g., one-sided book with no opposing liquidity, classic flash-crash setup) precede tail moves. They are not predictive at daily horizon — they *are* the move. By the time you can act on them, the move has happened.
+
+## Why retail "tape reading" is mostly noise
+
+A common pitch: watch the level-2 book on NVDA, see when "1000 lots stack on the bid," that's institutional accumulation. Trade on it.
+
+Three problems:
+
+1. **Most resting orders are spoofs or icebergs**. The 1000-lot bid you see is either an iceberg (the institution intends much more), a spoof (intends much less), or a genuine display order from a mid-tier participant. You cannot tell which without trading against it.
+2. **The displayed book is a tiny fraction of liquidity.** Hidden orders, pegged orders, internalizer flow, and dark-pool resting all sit outside the lit book. The book you watch is a censored view.
+3. **The signal-to-noise on bid-stack reading is below the cost of attention.** Even if the signal exists, you can't trade often enough at swing-trade horizon to harvest it.
+
+Tape reading was a real edge in 1990s pit-and-floor markets. In modern electronic markets it is mostly mythology, sustained by the fact that "I watched the tape and noticed accumulation" is more compelling than "I waited for the chart to confirm."
+
+<Callout variant="warning" title="The honest version of tape reading">
+There is one place where tape watching adds value: **detecting when a move is being held up by a single iceberg-style order**. If a stock keeps walking back to \$1265.00 on NVDA and the offer keeps refilling at the same size, that's evidence (not proof) that someone wants to be a seller at that price. Trading off this is an execution decision (cancel my \$1264.50 buy limit, work it lower) — not a directional alpha decision.
+</Callout>
+
+## Verdict — limit order book dynamics
+
+<VerdictTable
+  caption="LOB-derived signals, evaluated at days-to-months horizon."
+  rows={[
+    { signal: "Order flow imbalance (OFI) at the daily horizon", horizon: "1+ days", edge: "gone", notes: "Strong at seconds-to-minutes; absorbed into price by the close. Not your tool." },
+    { signal: "Micro-price as a directional signal", horizon: "any > seconds", edge: "gone", notes: "Useful for one-shot timing of an aggressive entry, not for direction at all." },
+    { signal: "Queue position for passive entries", horizon: "minutes-hours", edge: "execution", notes: "Saves spread for patient entries. Real but execution-only." },
+    { signal: "Kyle's lambda for impact estimation", horizon: "block trades", edge: "execution", notes: "Mostly a sanity check for narratives about 'institutional accumulation.'" },
+    { signal: "Almgren-Chriss / VWAP-style execution", horizon: "day-of", edge: "execution", notes: "Standard for moving size. Built into broker algos." },
+    { signal: "Level-2 'tape reading' for direction", horizon: "minutes", edge: "gone", notes: "Below the noise floor. The signal exists in HFT-resolution data, not in retail-feed displays." },
+    { signal: "Detecting a single-strike iceberg holding price", horizon: "intraday", edge: "execution", notes: "Useful for working an order around a known seller. Not a directional trade." },
+  ]}
+/>
+
+## Exercises
+
+<Callout variant="exercise" title="Hands-on">
+1. **Compute Kyle's lambda for the names you trade most often.** Pull 90 days of OHLCV on NVDA, AVGO, MU, ASML. For each, $\lambda \approx \sigma_{\text{daily}} \cdot \text{price} / \sqrt{V}$. Compare to a basket of \$5–10B-cap names. The ratio is your *intuition for impact* — useful when you read flow narratives.
+2. **Build a 1-minute OFI estimator from your broker's data.** Most retail platforms expose minute-bar quote-update data. Compute crude OFI = (bid-add count − ask-add count − bid-cancel count + ask-cancel count) per minute, regress against next-minute returns. You'll see the relationship is real and decays fast. Don't trade on it; use the result to feel where signal lives.
+3. **Watch the close auction imbalance feed for SPY for one week.** Note how the imbalance evolves between 3:50 and 4:00 ET. Compare next-day open to the imbalance sign. The result is humbling: there's noise here, not edge.
+4. **Compute the micro-price vs mid for a position you're scaling into.** If you're patiently buying 500 shares of TSM, watching the micro tilt across the day will give you a feel for whether you're providing liquidity into a buyer or a seller. Decide whether to keep working passively or switch to marketable.
+5. **For a stock you'd like to short with size, estimate days-to-cover from impact theory.** $T \approx X / (\alpha \cdot V)$ for some participation rate $\alpha = 5$–$10\%$. If your intended short is 10× the daily-volume participation rate, you have an *execution* problem before you have a *thesis* problem.
+</Callout>
+
+## Primary sources
+
+<Sources items={[
+  { authors: "Albert Kyle", year: "1985", title: "Continuous Auctions and Insider Trading", venue: "Econometrica 53(6)", note: "The original. Tense, technical, foundational. Lambda comes from here." },
+  { authors: "Robert Almgren & Neil Chriss", year: "2001", title: "Optimal Execution of Portfolio Transactions", venue: "Journal of Risk 3(2)", note: "The execution paper. Closed-form trajectories under variance-aversion." },
+  { authors: "Rama Cont, Arseniy Kukanov & Sasha Stoikov", year: "2014", title: "The Price Impact of Order Book Events", venue: "Journal of Financial Econometrics 12(1)", note: "Modern OFI definition and its predictive power." },
+  { authors: "Sasha Stoikov", year: "2018", title: "The Micro-Price: A High-Frequency Estimator of Future Prices", venue: "Quantitative Finance 18(12)", note: "Refines the simple micro-price into something the HFT trade." },
+  { authors: "Marco Avellaneda & Sasha Stoikov", year: "2008", title: "High-Frequency Trading in a Limit Order Book", venue: "Quantitative Finance 8(3)", note: "Market-making framework. Even if you never market-make, knowing how your counterparty thinks is useful." },
+  { authors: "Jean-Philippe Bouchaud, Julien Kockelkoren & Marc Potters", year: "2006", title: "Random Walks, Liquidity Molasses, and Critical Response in Financial Markets", venue: "Quantitative Finance 6", note: "The Cont-Bouchaud school's perspective on impact and order book microstructure." },
+  { authors: "Charles-Albert Lehalle & Sophie Laruelle (eds.)", year: "2018", title: "Market Microstructure in Practice (2nd ed.)", venue: "World Scientific", note: "If you want one book on practical microstructure for a quant-ish reader, this is it." },
+]} />

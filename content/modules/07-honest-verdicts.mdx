@@ -1,0 +1,142 @@
+---
+slug: honest-verdicts
+title: Honest verdicts
+description: A single master table of every signal in the guide. What works at what horizon, what's reflexive, what's been crowded out, and where to spend your attention.
+order: 7
+group: Synthesis
+reading_minutes: 15
+---
+
+This is the one-page summary. Each module ends with its own verdict table; this chapter cross-cuts them and ranks by what is actually worth your attention as a discretionary swing trader concentrated in AI infrastructure.
+
+The structure: signals grouped by **what they do for you** rather than by their original module. Three groups:
+
+1. **Direct directional signals** — things that point one way more than the other.
+2. **Regime classifiers** — things that tell you which mode the market is in (high vs low vol, calm vs stress, capex-up vs capex-rolling).
+3. **Execution and sizing inputs** — things that improve your fills and your sizing decisions but don't generate alpha.
+
+The third group is the largest. **Most of what microstructure does for you is reduce frictions, not generate edge.** Accepting this is the difference between using these tools well and chasing the next narrative.
+
+## Group 1 — direct directional signals
+
+These can produce trade-this-way conclusions. None are large; none are reliable in isolation; all benefit from confirmation.
+
+<VerdictTable
+  caption="Signals worth using to bias direction at swing-trade horizon."
+  rows={[
+    { signal: "Hyperscaler capex revisions (real-time, day-of)", horizon: "1-5 days", edge: "real", notes: "Single most actionable directional input for the AI infra basket. Mechanical re-pricing on revisions; sometimes >5% same-day move." },
+    { signal: "OPEX-week drift in low-vol regime", horizon: "5 days", edge: "thin", notes: "+15-25bps mean Mon-Thu of monthly OPEX in calm periods. Compressed since 2018 but persistent. Use as bias, not standalone." },
+    { signal: "Vanna rally after FOMC/CPI/major-event vol crush", horizon: "1-3 days", edge: "real", notes: "Mechanism is clean. Watch for setup: pre-event IV elevated, event resolves benignly, vol crushes overnight, vanna mechanical buying ensues." },
+    { signal: "Borrow rate spikes on names with >15% short interest", horizon: "1-3 weeks", edge: "real", notes: "Hard-to-replicate signal. Spike from under 1% to 5%+ annualized is a real squeeze precursor when paired with a thesis." },
+    { signal: "EOQ rebalancing trade (long after strong-equity quarter close)", horizon: "1-3 days", edge: "thin", notes: "30-50bps average over 15 years. Compressed but persistent because flow is mandate-compelled." },
+    { signal: "VIX futures large-spec COT at top decile (very net short)", horizon: "1-4 weeks", edge: "real", notes: "Realized vol over next 30 days has historically been elevated; useful as a risk warning for long-equity exposures." },
+    { signal: "Single-name skew flip (put-skew → call-skew or vice versa)", horizon: "5-20 days", edge: "real", notes: "When options market repositions sharply on a name, real information. Investigate cause; trade the catalyst, not the skew itself." },
+    { signal: "Russell 1000 promotion on a small/mid-cap held position", horizon: "1-12 months", edge: "real", notes: "Slow tailwind from new mandate eligibility. Modest but persistent." },
+    { signal: "Equity-only PC ratio at trailing 5-year top decile", horizon: "1-4 weeks", edge: "thin", notes: "Useful only at extremes. Mean has shifted; recalibrate every 2 years." },
+    { signal: "DIX at top/bottom decile", horizon: "1-4 weeks", edge: "thin", notes: "Useful as confirmation; signal has compressed since publication." },
+  ]}
+/>
+
+## Group 2 — regime classifiers
+
+These don't tell you direction; they tell you which regime to operate in. **This is where most of the value of microstructure analysis sits for a swing trader.** Choosing the right vol structure, the right position size, the right willingness to chase — all are functions of regime.
+
+<VerdictTable
+  caption="Regime classifiers — change how you trade, not which way."
+  rows={[
+    { signal: "Sign of dealer GEX (positive vs negative) on SPX", horizon: "1-10 days", edge: "real", notes: "Best regime classifier in the toolkit. Positive = vol-suppression, mean-reversion; negative = vol-amplification, trends. Drives premium-selling vs premium-buying choice." },
+    { signal: "VIX/VIX3M ratio (term structure regime)", horizon: "1-4 weeks", edge: "real", notes: "Above 1.0 = stress; below 0.85 = complacency. Best vol-regime indicator with a single number." },
+    { signal: "HY OAS percentile (top decile = stress)", horizon: "1-30 days", edge: "real", notes: "Cleanest macro warning for equity drawdowns. Use to de-gross." },
+    { signal: "Variance risk premium (IV − realized) compression", horizon: "1-4 weeks", edge: "real", notes: "When VRP is compressed (IV close to or below realized), vol expansion frequently follows. Don't sell vol naked into compressed VRP." },
+    { signal: "VVIX level and trend", horizon: "1-2 weeks", edge: "thin", notes: "Low VVIX = cheap insurance; rising VVIX = vol-of-vol rising → don't sell short-dated vol." },
+    { signal: "GEX magnitude (fragility indicator)", horizon: "1-10 days", edge: "real", notes: "Large |GEX| means small spot moves create large hedging flows. Risk indicator more than direction." },
+    { signal: "DXY and USDJPY major levels (carry-unwind risk)", horizon: "1-10 days", edge: "real", notes: "USDJPY breaks at 150/155/160 generate global risk-off. Calibrate position size accordingly." },
+    { signal: "Aggregate Big 5 hyperscaler capex growth rate", horizon: "1-3 months", edge: "real", notes: "Sustaining vs slowing is the dominant fundamental question for the AI complex." },
+  ]}
+/>
+
+## Group 3 — execution and sizing inputs
+
+The boring but valuable category. Things that don't generate alpha but compound to meaningful basis points over a year of trading.
+
+<VerdictTable
+  caption="Execution / sizing inputs — make your trades cheaper or your sizes correct."
+  rows={[
+    { signal: "Marketable limit orders (default for entries)", horizon: "every trade", edge: "execution", notes: "Saves 1-3 cents per share on liquid stocks; 5-15% of premium on options. Single most valuable habit." },
+    { signal: "MOC participation for size on large-caps", horizon: "every block", edge: "execution", notes: "Closing auction is the largest liquidity event of the day. Use it for size moves." },
+    { signal: "Pre-earnings-window position avoidance", horizon: "5 days pre-earnings", edge: "execution", notes: "Don't take new directional positions inside 5-day pre-earnings window unless thesis is the event itself." },
+    { signal: "Avoiding morning of monthly OPEX for new trades", horizon: "9:30-10:00 ET on OPEX Friday", edge: "execution", notes: "Settlement-driven flow distorts intraday read. Wait for clear." },
+    { signal: "Avoiding VIX expiry Wednesday morning trades", horizon: "9:30-10:30 ET on VIX-expiry Wed", edge: "execution", notes: "SOQ settlement creates artificial flow. Wait for clear." },
+    { signal: "Earnings expected-move calculation for sizing", horizon: "trade-by-trade", edge: "execution", notes: "Compute expected move from ATM straddle; size new positions around that distance." },
+    { signal: "Almgren-Chriss / VWAP execution for scaling positions", horizon: "intraday", edge: "execution", notes: "For positions large relative to daily volume. For your typical sizes, mostly irrelevant." },
+    { signal: "Kyle's lambda for sanity-checking flow narratives", horizon: "context", edge: "execution", notes: "Mental check: did 'institution buying' actually move price more than $\\lambda \\cdot Q$ should? If not, the narrative is overfit." },
+  ]}
+/>
+
+## Things to ignore
+
+Things that get airtime but don't survive scrutiny. Listed here so you don't waste attention on them.
+
+<VerdictTable
+  caption="Signals that aren't worth your attention at swing-trade horizon."
+  rows={[
+    { signal: "OFI / order-flow-imbalance at any horizon > seconds", horizon: "seconds → days", edge: "gone", notes: "Real but decays before swing horizon. Not your tool." },
+    { signal: "Level-2 'tape reading' for direction", horizon: "minutes-hours", edge: "gone", notes: "Below noise floor for retail-feed displays." },
+    { signal: "Max-pain as a directional target", horizon: "expiry week", edge: "gone", notes: "Mostly ex-post storytelling. Pinning at high-OI strikes is real; max-pain is not the right framing." },
+    { signal: "0DTE flow as a swing signal", horizon: "any", edge: "gone", notes: "Use as regime context, not signal. Edge is in 0DTE itself, where you can't compete." },
+    { signal: "Index PC ratio as contrarian indicator", horizon: "any", edge: "gone", notes: "Conflates institutional hedging with sentiment." },
+    { signal: "Total PC ratio (combined equity + index)", horizon: "any", edge: "gone", notes: "Muddles two different things. Pick one." },
+    { signal: "Russell Rebalance / S&P add-delete trades", horizon: "1-3 days", edge: "gone", notes: "Heavily arbed. Front-running starts on announcement; retail edge is gone." },
+    { signal: "CBOE SKEW as crash predictor", horizon: "any", edge: "gone", notes: "The data does not support the crash-prediction narrative. Use term structure." },
+    { signal: "NOPE", horizon: "any", edge: "gone", notes: "Noisy proxy for GEX. Use GEX directly." },
+    { signal: "Composite 'flow indicators' branded by retail vendors", horizon: "any", edge: "thin", notes: "Mostly repackaged underlying data with branding. Stick to the components individually." },
+  ]}
+/>
+
+## What I'd actually do with this
+
+If you're willing to operationalize one thing from this entire guide, make it this:
+
+1. **Build a daily macro/regime dashboard** with: VIX/VIX3M ratio, HY OAS percentile, DXY 30-day change, USDJPY proximity to round levels, GEX sign, equity-PC trailing 5-year percentile, aggregate Big 5 capex YoY growth rate. Refresh it once daily, in 5 minutes.
+2. **Maintain an earnings calendar** for your portfolio with 5-days-before flagged. Operational, not analytical, but it stops most preventable mistakes.
+3. **Default to limit orders, marketable when in doubt.** No market orders on options ever.
+4. **Size by expected move at known events** (earnings, OPEX, FOMC).
+5. **Read the dashboard before every trade.** Sometimes the trade is right; sometimes the dashboard says today is not the day for that bet.
+
+That's it. Most of the rest of this guide is **why** you do those five things. Once they're habit, the underlying mechanism is interesting reading but not actively required.
+
+## Reflexive vs intact
+
+A category worth calling out separately: **signals that have become reflexive** (front-run by their own publication and sometimes inverted) vs **signals that are intact**.
+
+| Signal | Status |
+|---|---|
+| Russell rebalance trades | Reflexive — fully arbed |
+| OPEX-week drift | Compressed but intact (mechanism is structural) |
+| EOQ pension rebalancing | Compressed but intact (mandate-compelled) |
+| Vanna rally on vol crush | Intact |
+| Charm flow in OPEX week | Intact |
+| Earnings IV crush | Compressed but intact for systematic over-pricers |
+| DIX as institutional accumulation | Compressed |
+| Equity PC at extremes | Compressed; mean-shifted |
+| Borrow rate spikes | Intact (data is hard to replicate) |
+| Hyperscaler capex revisions | Intact (event-driven, not predictable) |
+| HY OAS regime warning | Intact (reflects credit-investor view) |
+| VIX/VIX3M regime | Intact (mechanical) |
+
+The pattern: **signals that depend on mandate-compelled flows or hard-to-replicate data remain intact**. Signals that are merely empirical regularities tend to get arbed when published.
+
+## A note on confidence
+
+The verdicts in this guide are calibrated to a **2024-2025 market structure**. The post-2022 0DTE regime is still settling. The AI capex super-cycle is still mid-arc. The yen carry has unwound once and could unwind again. **Re-read this guide in 18 months** and update verdicts where the data has moved against them.
+
+Specific things I'd watch for:
+
+1. **GEX sign inversion at index level** — if 0DTE-driven dealer-short-gamma becomes the dominant regime, the positive-gamma vol-suppression dynamic flips. Some evidence this has already happened on certain days.
+2. **VIX/VIX3M regime instability** — the term structure has been fragile in 2024. The "VIX above 30 → buy equity" historical pattern requires careful re-examination.
+3. **Hyperscaler capex growth trajectory** — the 40%+ YoY growth in 2024 will not sustain forever. The transition from "accelerating" to "decelerating" growth, even at high absolute levels, will produce sharp re-pricings.
+4. **Indian market structure reforms** — SEBI's posture on retail derivatives is tightening. Reforms in late 2024 reduced weekly expiries; further reforms are expected. NIFTY/BANKNIFTY mechanical-flow patterns will shift.
+
+Don't trust a guide. Trust the data. **Use this guide to know what to look at; verify everything against current data when you trade on it.**
+
+Continue to [Sources](/docs/sources) for the complete bibliography.

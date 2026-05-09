@@ -1,0 +1,87 @@
+---
+slug: intro
+title: How to read this guide
+description: A study guide on the mechanical flows behind equity prices — written for swing traders moving into options, not for HFT.
+order: 0
+group: Start here
+reading_minutes: 6
+---
+
+This is a self-contained course on **market microstructure and options dealer flows** for a discretionary trader holding positions for days to months. It is not an "intro to options." It assumes you already know what gamma is, that dealers hedge, and that VIX is the market's pricing of S&P implied vol — and goes from there into the mechanics of *how dealer hedging actually moves spot*, *which signals still have edge after a decade of being publicized*, and *what is honestly just storytelling*.
+
+The audience is concentrated long in semis, AI infrastructure, and Indian indices, occasionally adding directional and vol structures around earnings, expiry, and macro inflections. The goal is to **reduce surprise**: when the tape moves in a way that fundamentals don't justify, you should be able to name the flow and decide whether to fade it, sit it out, or front-run the next leg.
+
+## What this guide covers
+
+Seven modules plus a synthesis chapter. Read in order; later modules assume earlier ones.
+
+1. **Market structure fundamentals** — order types, matching, lit vs dark, PFOF, auctions, India NSE/BSE.
+2. **Limit order book dynamics** — queue, OFI, micro-price, Kyle's lambda, Almgren-Chriss. Honest about what survives to daily horizon.
+3. **Options market microstructure** *(the long one)* — greeks rigorously through charm/vanna/volga/speed/color, dealer inventory, GEX math, charm/vanna mechanical flows, 0DTE post-2022, pinning and max-pain *honestly*, skew, term structure, variance risk premium.
+4. **Sentiment and positioning** — equity vs index put/call, DIX, GEX, NOPE, COT, short interest, borrow rates.
+5. **Calendar and mechanical flows** — monthly/quarterly OPEX, VIX expiry, EOM/EOQ rebalancing, index reconstitution, earnings vol crush.
+6. **Macro overlay for AI infra** — duration sensitivity of long-duration tech, credit spreads, DXY/JPY, hyperscaler capex.
+7. **Honest verdicts** — master table across the whole guide.
+
+## What this guide does *not* do
+
+<Callout variant="warning" title="What we deliberately skip">
+- Latency-arbitrage / co-location strategies. Real for HFTs, not for you.
+- Order-flow-toxicity microstructure pitched as alpha. Below the noise floor at daily horizon.
+- Vendor sales pitches. Where I cite a paid tool, I justify it against a free alternative.
+- Generic "what is implied volatility" rehash.
+</Callout>
+
+## How verdicts work
+
+Every chapter ends with a table that looks like this:
+
+<VerdictTable rows={[
+  { signal: "Example: index put/call ratio at extremes", horizon: "1–4 weeks", edge: "thin", notes: "Worked in 2008–2018; mostly priced in by retail dashboards now. Useful as confirmation, not standalone." },
+  { signal: "Example: dealer gamma flip on SPX", horizon: "1–10 days", edge: "real", notes: "Mechanical regime shift in volatility-of-realized; not edge in direction, but in vol structure choice." },
+  { signal: "Example: max-pain magnetism on single names", horizon: "expiry week", edge: "gone", notes: "Mostly ex-post storytelling. Academic evidence is much weaker than vendor narrative." },
+]} />
+
+The four edge categories:
+
+- **Real** — the mechanism is well-documented, the data shows it persists, and it is hard to crowd away because the flow is structural (compelled by mandate, hedging, or settlement).
+- **Thin** — the mechanism existed; the edge is now mostly priced in or compressed to "confirmation only."
+- **Execution-only** — true and useful, but for sizing, timing, and avoiding bad fills, not for direction.
+- **Crowded out** — pop-finance favorite that doesn't survive careful testing, or has been arbed away.
+
+## How to use the interactive charts
+
+Several modules embed parameterized charts (gamma profile, vol term structure, skew, GEX). They are **illustrative, not live**. They run on parametric models so you can move sliders and see the *shape* of an effect — what gamma does as DTE shrinks, how a vol shock inverts the term structure, where a hypothetical OI distribution puts the gamma flip strike.
+
+To get real-time versions of these you'd need an OPRA-licensed feed (CBOE/Cboe Hanweck DataShop, ORATS, or one of the retail-tier options dashboards built on these). The math is the same; only the input numbers change.
+
+## Math notation
+
+Standard option-pricing notation throughout. Where there is ambiguity I follow Hull's conventions.
+
+- $S_t$ — spot price at time $t$.
+- $K$ — strike.
+- $T$, $\tau$ — expiry date, time to expiry $\tau = T - t$.
+- $\sigma$ — implied volatility (annualized).
+- $r$, $q$ — risk-free rate, dividend yield.
+- $N(\cdot)$, $\phi(\cdot)$ — standard normal CDF and PDF.
+- $\Delta, \Gamma, \mathcal{V}, \Theta$ — standard greeks.
+
+When you see math like
+
+$$ d_1 = \frac{\ln(S/K) + (r - q + \tfrac{1}{2}\sigma^2)\tau}{\sigma \sqrt{\tau}} $$
+
+you can derive everything in the options module from $d_1$ and $d_2 = d_1 - \sigma \sqrt{\tau}$.
+
+## Conventions
+
+- **Sources** at the end of each module are specific papers, books, and post series — not "Hull". Hull is good for derivatives mechanics, but for the question *"does this flow actually predict tomorrow's open?"* you want primary research.
+- **Footnotes** are inline expandable<Sidenote>Click any superscript number to expand the sidenote inline. They're used for caveats, edge cases, and citations that would derail the main thread.</Sidenote>; click the marker to read.
+- **Code snippets** are Python unless noted. They use `pandas` / `numpy` and run against any OHLCV source (`yfinance`, Polygon, your broker's API).
+- **Exercises** at the end of each chapter are the most important part. The math without the exercises is just trivia.
+
+<Callout variant="note" title="On the sources I cite">
+This guide cites both academic work (Avellaneda-Stoikov, Garleanu-Pedersen, Ni-Pearson-Poteshman, Cont-Bouchaud) and practitioner research (Karsan, Sidial, Eifert, SpotGamma). The split matters: the academic side gives you mechanism and statistical evidence; the practitioner side gives you the framing the actual flow desks use today. **Where they conflict, I tell you.**
+</Callout>
+
+Continue to [Market structure fundamentals](/docs/market-structure-fundamentals).

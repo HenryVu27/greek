@@ -1,0 +1,201 @@
+---
+slug: macro-overlay
+title: Macro overlay for AI infrastructure
+description: 10-year real yields and duration sensitivity, credit spreads, DXY/JPY carry, hyperscaler capex as the fundamental driver. The macro inputs that actually move the AI infrastructure complex day-to-day.
+order: 6
+group: Context
+reading_minutes: 22
+---
+
+Most macro commentary on AI-related equities is wrong about magnitudes. The "duration trade" framing — long-tech-sells-off-on-rate-rises — was true in 2022 when rates rose 400bps in a year. It is much weaker now that rates have stabilized and the bull case for the AI complex is dominated by **realized hyperscaler capex**, not by discount-rate effects.
+
+This module gives you the macro lens calibrated to the names you actually trade: NVDA, AVGO, AMD, MU, MRVL, ASML, TSM, plus SMH/SOXX. Where the textbook macro tells you to watch X, we'll tell you whether X actually moves your portfolio at swing horizon, and how much.
+
+## 10-year real yields and duration
+
+The classic framing: tech has long-duration cash flows; rising real yields raise the discount rate; long-duration cash flows take a bigger hit per bp than short-duration ones; therefore tech sells off on real-yield rises.
+
+The math you need:
+
+For a stock with growth $g$, return on capital $r$, and constant payout, the duration of the cash flow stream (Macaulay-style) is approximately:
+
+$$ D \approx \frac{1 + r}{r - g} $$
+
+For a high-growth tech name with $g = 0.20$ (long-run revenue growth), $r = 0.10$ (cost of capital):
+
+$$ D \approx \frac{1.1}{0.10 - 0.20} = -11 $$
+
+Negative duration is nonsensical numerically; the formula breaks because $g > r$ violates the assumption. In practice, for high-growth names, equity duration is approximately the inverse of the dividend yield — and for non-dividend payers (NVDA, AVGO until 2018, AMD until recently), it's measured in *decades*.
+
+Empirically, a 10bp move in 10y real yields produces approximately:
+
+- **Mega-cap AI infra (NVDA, AVGO, AMD)**: 0.5-1.5% return in the opposite direction.
+- **Pure semis cyclicals (MU, MRVL, ASML, TSM)**: 0.3-0.8% in the opposite direction (less duration-sensitive because more cyclical fundamentals).
+- **Software (CRM, NOW, SNOW)**: 1-3% in the opposite direction (most duration-sensitive).
+
+For your concentrated semis portfolio, duration sensitivity is real but **second-order** to fundamental cycle and capex narratives. A 50bp 10y real yield rally would produce maybe 3-5% drag on NVDA over a quarter — meaningful but not dominant.
+
+### What to actually track
+
+- **10y TIPS yield** (FRED: DFII10): the cleanest real-yield measure.
+- **5y5y forward inflation breakeven**: forward inflation expectations; useful as a regime classifier.
+- **2y nominal yield**: short-rate expectations; matters for carry trades and credit conditions.
+
+The relationship that matters most for your basket: **10y TIPS yield combined with credit spreads** (next section). When real yields rise *and* credit spreads widen, the macro is genuinely tightening — that's the regime where AI infra sells off most violently. When real yields rise but spreads remain tight, the rise is being absorbed by strong economic data; tech may sell off briefly but the drawdown is shorter.
+
+<Callout variant="info" title="The 2022 lesson">
+2022 was a textbook real-yield-driven tech selloff: 10y TIPS went from -1.0% to +1.5% over the year (250bps real rate rise), driving the largest tech drawdown since 2008. The mechanism worked. **It worked because the move was unusually large and accelerating; smaller moves don't produce the same effect**. Don't apply the 2022 mental model to 2025-onward 50bp moves and expect 30% drawdowns.
+</Callout>
+
+## Credit spreads
+
+Credit spreads — high-yield over treasuries — are one of the cleanest macro indicators for equity risk regime. The intuition: when credit investors are pricing wider spreads, they're seeing deteriorating fundamentals; equity follows.
+
+### Specific spreads to watch
+
+- **HYG / JNK price action**: high-yield ETFs. Easy to chart. When HYG breaks down significantly, equity follows within 10-20 days historically.
+- **ICE BofA US HY OAS** (FRED: BAMLH0A0HYM2): the option-adjusted spread on US high-yield debt. The benchmark series for high-yield risk.
+- **IG OAS** (FRED: BAMLC0A0CM): investment-grade OAS. More stable than HY but still informative.
+- **CDX HY / CDX IG**: CDS-based credit indices. Move faster than cash spreads.
+
+### What the data shows
+
+Spreads above the 75th percentile of trailing 5-year distribution often precede equity weakness, with more reliable lead-times than most other macro indicators. Empirical lead-lag relationship: HY spreads widening lead SPX drawdowns by 5-15 days on average, with a mediocre but real correlation.
+
+For AI infrastructure specifically: the link is mostly through **risk regime, not direct funding**. NVDA, AVGO, ASML don't have high-yield debt to fund their operations. But when HY spreads blow out, multiple compression hits all equity, and high-multiple names like NVDA take the biggest mark-to-market hits.
+
+<Callout variant="verdict" title="Credit spreads as a leading indicator">
+HY OAS in its top decile (above ~5.5% in normal times) is one of the highest-information macro warnings for equity drawdowns. **The signal is most actionable for de-grossing into a known stress regime, less actionable for re-entering** — credit can stay tight while equity makes new highs for years. Use credit weakness to defend your book; don't use credit tightness as confirmation to add risk.
+</Callout>
+
+## DXY and JPY carry
+
+The dollar trade-weighted index (DXY) and the dollar-yen cross (USDJPY) are the two FX inputs that matter most for global tech.
+
+### DXY mechanism
+
+- **Strong DXY** is associated with global risk-off and weaker global liquidity. Emerging markets tighten financial conditions when the dollar strengthens.
+- **Tech stocks have material foreign revenue** (NVDA ~50% non-US, AVGO ~75%, ASML ~95%, TSM ~95%). Dollar strength compresses reported earnings via translation.
+- **Indian equities** (NIFTY constituents) have some FX sensitivity but are mostly domestic-revenue-driven; less impacted than EM equities at index level.
+
+For a swing trader: DXY rallies of more than 3-4% over a month generate noticeable headwind for the AI infrastructure complex. Below that magnitude, the effect is in noise.
+
+### USDJPY and the yen carry
+
+The yen carry trade — borrowing in yen at near-zero rates to fund risk asset purchases — has been a structural feature since the 2000s. When USDJPY rallies (yen weakens), carry trades work; when USDJPY breaks (yen strengthens unexpectedly), forced unwinds create global risk-off.
+
+The August 2024 yen-carry-unwind episode was a textbook example: a sharp move in USDJPY from 162 to 142 over 3 weeks coincided with -10% drawdown in NVDA and a Vol-shock that took VIX from 15 to 65 intraday on August 5.
+
+For your portfolio:
+
+- **Watch USDJPY at major levels (150, 155, 160)**. Monetary-policy-driven moves through these levels are what generate the carry-unwind cascade.
+- **Bank of Japan policy meetings** (8 per year, dates published) are the single largest scheduled risk to USDJPY.
+- **NIFTY/BANKNIFTY are particularly sensitive to yen carry unwinds** because Indian equities sit in the riskier basket of EM-tilted carry destinations.
+
+### DXY/JPY interaction with credit
+
+When DXY strengthens, JPY weakens, and credit spreads widen *simultaneously*, that's the highest-conviction macro risk regime. Single-factor moves are noise; **multi-factor confirmation matters**.
+
+## Hyperscaler capex — the dominant fundamental driver
+
+For NVDA, AVGO, AMD, MU, MRVL, ASML, TSM, the single most-important fundamental driver is **AI infrastructure capex by the hyperscalers**: AWS (Amazon), Azure (Microsoft), GCP (Google), Oracle Cloud, Meta, plus the next tier (Apple capex internalization, IBM, Tesla AI).
+
+### The chain
+
+Hyperscaler announces $X capex → orders for AI accelerators (NVDA primary, AVGO/AMD secondary) → orders for memory (MU primary, plus Hynix, Samsung) → orders for networking (AVGO/MRVL) → orders from foundries (TSM primary) → orders for litho equipment (ASML primary).
+
+The chain has lag of 1-4 quarters at each step. A capex announcement today shows up in:
+
+- NVDA bookings: 1-2 quarters
+- AVGO/AMD: 2-3 quarters
+- TSM revenue: 3-4 quarters
+- ASML revenue: 4-6 quarters
+
+### Tracking capex
+
+The data sources:
+
+- **Hyperscaler 10-Q filings**: full capex disclosed quarterly. The "Big 5" (AMZN, MSFT, GOOGL, META, AAPL) capex sum is the most important single number for your portfolio.
+- **Hyperscaler earnings call commentary**: forward guidance on capex; matters more than the prints.
+- **NVDA, AVGO, AMD, MU earnings**: each prints commentary on order flow and visibility.
+
+Aggregate Big 5 capex 2024 is approximately \$250B annualized; consensus estimates for 2025 are \$325-380B. The pace and direction of these revisions are the primary fundamental driver for AI infrastructure.
+
+### What this means for swing trading
+
+1. **The week of major hyperscaler earnings is high-information for your portfolio.** AMZN/MSFT/GOOGL/META all report within a 2-week window each quarter. Their capex prints set the tape for NVDA/AVGO/AMD into the following month.
+2. **Capex revisions cause sharp re-pricings.** When MSFT raises capex guidance by \$20B, NVDA can move 5-10% on the day even though MSFT reported it.
+3. **Hyperscaler-specific capex trajectory is what fundamentals-side investors watch.** Macro inputs (rates, credit, dollar) are noise relative to these numbers when they're moving.
+
+<Callout variant="info" title="The 2024-2025 capex regime">
+We are in an AI capex super-cycle. Aggregate Big 5 capex is up >40% year-over-year in 2024. Whether this rate of growth sustains is the single biggest fundamental question for your portfolio. Watch the **Q1 2025 capex prints particularly** — first signs of a slowdown will be visible there if it comes.
+</Callout>
+
+## Combining the inputs
+
+A practical mental framework for your portfolio's macro context:
+
+1. **Real yields**: how much pressure is there on long-duration multiples?
+2. **Credit spreads**: are credit investors signaling deteriorating fundamentals?
+3. **DXY/JPY**: is global FX in risk-on or risk-off configuration?
+4. **Hyperscaler capex trajectory**: is the AI super-cycle on track or rolling?
+
+When all four are aligned positive (real yields stable, credit tight, dollar weak, capex accelerating), you can be aggressive long AI infrastructure. When one or two flip negative, expect chop. When three or four flip negative, expect a multi-month drawdown — that's the 2022 setup.
+
+Most of the time you'll be in a mixed regime. The skill is in **weighting the inputs by current sensitivity** — capex direction matters most when it's revising; rates matter most when they're moving fast; credit matters most when spreads are at extremes.
+
+### India-specific macro
+
+For NIFTY/BANKNIFTY positioning:
+
+- **USDINR**: matters more for sector rotation (IT services benefit from INR weakness; consumer staples hurt) than for index level. Watch RBI interventions.
+- **10y G-Sec yield**: India's rate cycle is more domestic-driven than tech-related, but extreme moves matter.
+- **Crude oil**: India is structurally crude-importing. Sustained \$90+ oil weakens FX and inflation, hurting equity.
+- **Foreign Portfolio Investor (FPI) flows**: monthly FPI net buying/selling published by SEBI. When FPIs are sustained net sellers, NIFTY underperforms even on positive domestic data.
+
+Indian equities also have a domestic catalyst that the US doesn't: **SIP (Systematic Investment Plan) inflows**. Monthly retail SIP volumes have been ₹20K+ crore per month in 2024 — a structural buying flow that supports the index even when FPIs sell. The interaction between FPI selling and SIP buying is the dominant flow dynamic for NIFTY at the index level.
+
+## Verdict — macro overlay
+
+<VerdictTable
+  caption="Macro inputs evaluated for AI infrastructure swing positions."
+  rows={[
+    { signal: "10y real yield direction (50bp+ moves)", horizon: "1-3 months", edge: "real", notes: "Real but second-order. Larger and faster moves create tactical opportunities; small moves are noise." },
+    { signal: "5y5y forward inflation breakeven", horizon: "1-3 months", edge: "thin", notes: "Useful as regime classifier; weak as direct trade signal." },
+    { signal: "HY OAS at top-decile percentile", horizon: "5-30 days", edge: "real", notes: "One of the cleanest leading indicators for equity drawdowns. Use to de-gross." },
+    { signal: "IG OAS as confirmation", horizon: "5-30 days", edge: "thin", notes: "Less informative than HY; useful as confirmation rather than primary signal." },
+    { signal: "DXY 3%+ moves", horizon: "1-2 months", edge: "thin", notes: "Real but slow; noise below 3% magnitude. NVDA/AVGO/ASML have foreign-revenue exposure." },
+    { signal: "USDJPY major-level breaks (150, 155, 160)", horizon: "1-10 days", edge: "real", notes: "Carry-unwind risk concentrated at these levels. Monitor BoJ policy windows." },
+    { signal: "Hyperscaler capex revisions", horizon: "1 day to 2 quarters", edge: "real", notes: "Largest single fundamental driver. Day-of move on revisions is mechanical and substantial." },
+    { signal: "Aggregate Big 5 capex growth rate", horizon: "1-3 months", edge: "real", notes: "Sustaining vs slowing growth is the dominant fundamental question for the AI complex." },
+    { signal: "Crude oil for Indian equities", horizon: "1-2 months", edge: "thin", notes: "\\$90+ sustained crude is meaningful drag; below that, mostly noise." },
+    { signal: "Indian SIP inflow monthly run-rate", horizon: "1-3 months", edge: "real", notes: "Structural domestic flow driving NIFTY. Watch trend, not absolute level." },
+    { signal: "FPI flows for India", horizon: "1-4 weeks", edge: "real", notes: "Sustained FPI selling is a known headwind. Combines with SIP for net flow regime." },
+  ]}
+/>
+
+## Exercises
+
+<Callout variant="exercise" title="Hands-on">
+1. **Build a macro dashboard for your portfolio.** Pull daily series: 10y TIPS, 2y nominal, IG OAS, HY OAS, DXY, USDJPY, copper. Compute trailing 252-day percentiles. Color-code: top decile = red (risk warning), bottom decile = green (risk-on confirmation), middle = neutral. The exercise of building it teaches you the data structure; running it weekly teaches you regime sensitivity.
+2. **Regress NVDA daily returns on macro inputs over 2022-2024.** Use 10y TIPS d/d change, IG OAS d/d change, DXY d/d change, USDJPY d/d change as regressors. Compute betas. Compare to AVGO, AMD, MU, ASML. Note which names load most heavily on which factors. This calibrates your sensitivity instincts.
+3. **For the next two hyperscaler earnings windows (typically late Apr / late July / late Oct / late Jan), track the capex revisions in real-time** and the next-day move in your basket. Build a journal entry per event. After 3-4 events you'll have empirical sense of how much capex revisions move your names.
+4. **Pull aggregate Big 5 capex (AMZN, MSFT, GOOGL, META, AAPL) for the past 12 quarters from their 10-Qs.** Compute year-over-year growth rate. Plot against NVDA's quarterly revenue. The relationship is striking; watching the growth rate of this aggregate is as important as watching NVDA's own bookings.
+5. **For NIFTY: track monthly SIP inflows and FPI net buying.** SEBI publishes both monthly. Compute NIFTY's monthly performance regressed on (SIP - FPI). The flow-sensitivity is real and quantifiable.
+6. **For yen carry: build a USDJPY level-watch rule.** When USDJPY trades within 1% of 155 or 160 (or whichever round levels matter at the time), flag elevated correlation risk for global equity. Don't trade it; size accordingly.
+</Callout>
+
+## Primary sources
+
+<Sources items={[
+  { authors: "Aswath Damodaran", title: "Equity Risk Premium and discount-rate writings (NYU/Stern)", url: "https://pages.stern.nyu.edu/~adamodar/", note: "Damodaran's free educational material is the gold standard on equity duration and discount-rate sensitivity. The annual ERP update is essential reading." },
+  { authors: "Federal Reserve Economic Data (FRED)", title: "DFII10, BAMLH0A0HYM2, BAMLC0A0CM, DTWEXBGS, DEXJPUS series", url: "https://fred.stlouisfed.org/", note: "Free macro data. The single most useful resource for tracking your macro inputs." },
+  { authors: "Hyman Minsky", title: "Stabilizing an Unstable Economy", note: "Background on credit-cycle dynamics and how spreads lead asset markets. Old but the framework is intact." },
+  { authors: "Maurice Obstfeld", year: "1995", title: "International Currency Experience", venue: "NBER", note: "Theoretical underpinnings for FX-equity link via global liquidity. Useful for understanding why DXY matters." },
+  { authors: "BIS — Bank for International Settlements", title: "Triennial Central Bank Survey of Foreign Exchange and Derivatives", url: "https://www.bis.org/statistics/", note: "Most comprehensive FX positioning data available; survey-based, slow but authoritative." },
+  { authors: "Big 5 hyperscaler 10-Q filings (SEC EDGAR)", url: "https://www.sec.gov/edgar/searchedgar/companysearch", note: "AMZN, MSFT, GOOGL, META, AAPL quarterly filings. Capex disclosure is in the cash flow statement; commentary in MD&A." },
+  { authors: "SemiAnalysis (Dylan Patel)", title: "ongoing newsletter and research", note: "The best-informed independent analyst on AI infrastructure capex flows. Subscription is justified; covers TSM/ASML/NVDA supply chain and hyperscaler order books." },
+  { authors: "Nick Mazing / Sentieo", title: "AI infrastructure positioning notes", note: "Practitioner-side analysis of hyperscaler capex and its supply-chain echo." },
+  { authors: "Reserve Bank of India", title: "Monthly Bulletins and Foreign Portfolio Investment data", url: "https://www.rbi.org.in/Scripts/Statistics.aspx", note: "Free official data on FPI flows. The RBI bulletin is dense but informative." },
+  { authors: "AMFI India", title: "Monthly Mutual Fund Industry data including SIP inflows", url: "https://www.amfiindia.com/research-information/aum-data", note: "Free monthly data on Indian mutual fund flows. SIP run-rate trend is in here." },
+]} />

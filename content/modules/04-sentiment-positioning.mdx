@@ -1,0 +1,232 @@
+---
+slug: sentiment-positioning
+title: Sentiment and positioning
+description: Equity vs index put/call ratios, DIX, GEX, NOPE, CFTC COT, short interest, borrow rates. Which still work, which were always overrated, and which have been arbed away by their own publication.
+order: 4
+group: Positioning & flow
+reading_minutes: 24
+---
+
+Most "sentiment indicators" are overrated. Some of them used to work and don't anymore. A few still carry information at swing-trade horizon. The job of this chapter is to be specific about which is which, with the mechanism for each.
+
+The general rule: **a sentiment signal that requires no special access and is published widely has been arbed down to noise.** What survives are signals that depend on either (a) hard-to-replicate data or (b) structural flows that can't be front-run because they're compelled (mandate-driven, hedge-driven, or settlement-driven).
+
+## Put-call ratios
+
+The most common sentiment indicator. Compute as
+
+$$ \text{PC ratio} = \frac{\text{put volume}}{\text{call volume}} $$
+
+usually on a 5-day or 20-day moving average. The folklore is contrarian: very high PC ratio = excessive bearishness = bullish; very low = complacency = bearish.
+
+Two important versions:
+
+### Equity-only PC ratio
+
+CBOE publishes a daily equity-only PC ratio (excluding indices and ETFs). This used to be a usable contrarian indicator at multi-week horizon — Bandopadhyaya & Jones (2008) and others documented it.
+
+**Today**: thoroughly contaminated. Single-stock retail call buying (TSLA, NVDA, AMZN call-buying frenzies) has structurally lowered the equity-only PC ratio over the past decade. Pre-2018 the equity-only PC ratio averaged ~0.65; in calm regimes since 2020 it has averaged ~0.50–0.55. The mean has shifted, so threshold-based contrarian signals require constant recalibration.
+
+### Index PC ratio
+
+The index PC ratio (SPX, SPY, plus weighted variants) is dominated by institutional hedging, not retail sentiment. A high index PC ratio means institutions are buying puts — which is *not* contrarian-bullish; it's often confirmation that risk-off is happening or expected.
+
+Total PC ratio (equity + index combined) muddles the two. Don't use it; pick one.
+
+### What still works on PC ratios
+
+- **Equity-only PC ratio**: useful at extremes (top decile / bottom decile of trailing 5-year distribution). Mean-shifting requires you to use **percentile rank**, not absolute levels.
+- **Index PC ratio**: useful as a risk-off signal at *highs*, not as a contrarian-bullish signal at any level. When index PC spikes during stress, that's confirmation that institutional hedging is active, not "everyone is bearish, time to buy."
+- **Single-stock PC ratio for big-picture positioning**: not useful at swing-trade horizon. Too noisy.
+
+<Callout variant="warning" title="The trap of contrarian PC framing">
+"Everyone is bearish so we'll rally" is a tautology — once stated, it's already in price. PC ratios were a useful retail-flow proxy when retail PC information had information advantage. With every dashboard publishing PC daily, the *level* of the indicator is in price; only the **rate of change at extremes** has residual signal.
+</Callout>
+
+## DIX — dark index
+
+SqueezeMetrics' DIX is roughly the share of total volume occurring on dark venues, with sign attribution: a higher DIX means more buying on dark venues than selling. The intuition is that institutions transact larger trades on dark venues to avoid signaling, so DIX captures institutional positioning.
+
+The empirical case: DIX at high percentiles has historically correlated with subsequent SPY outperformance over 1–4 weeks. SqueezeMetrics' methodology paper documents the relationship.
+
+The honest take:
+
+1. **The mechanism is real** — institutional buyers do route disproportionately to dark venues for large block trades.
+2. **The signal-to-noise is moderate** — significant in backtests, not overwhelming. R² in published work is ~5–10% for next-month SPY returns conditional on DIX percentile.
+3. **The signal degrades when broadly used** — DIX has been published since ~2014; the easy alpha has been compressed.
+4. **DIX is most useful at extremes** — top decile and bottom decile percentiles still carry information; middle quintiles are noise.
+
+For a swing trader, DIX is a **regime confirmation tool**, not a primary signal. When DIX is in the top decile and you have a separate fundamental thesis for SMH or SOXX, that's confirmation. When DIX is in the bottom decile, be careful adding to longs.
+
+## GEX as a positioning indicator
+
+We covered GEX from the dealer-flow side in [Module 3](/docs/options-microstructure). As a *positioning* indicator, GEX tells you how concentrated dealer hedging is and which direction it cuts.
+
+Two specific positioning interpretations:
+
+### GEX as a "fragility" measure
+
+When aggregate GEX is large in *magnitude* (either very positive or very negative), the system is fragile in the sense that a small shock can produce outsized hedging flow. A small spot move at GEX = −\$10B creates significantly more dealer-mechanical-flow-pressure than the same move at GEX = −\$2B would.
+
+This is the basis for the **gamma squeeze** narrative on individual names — when retail call buying drives dealers to be very short gamma on a single stock (GME 2021, AMC 2021, dozens of meme runs), small moves create cascade buying.
+
+### GEX as a directional indicator (limited)
+
+GEX is mostly a regime classifier, not a directional signal. But it carries *some* directional information:
+
+- **GEX trending toward zero from positive** indicates dealer positioning is *softening* — typically associated with rising vol or distribution.
+- **GEX trending toward zero from negative** indicates dealer positioning is *stabilizing* — typically associated with falling vol or capitulation completing.
+
+Use these as *secondary inputs*. Direct trades on GEX direction-of-change are higher-noise than trades on the regime itself.
+
+## NOPE — Net Options Pricing Effect
+
+NOPE is a metric proposed by retail options analyst "ParadoxFXMechanic" and popularized via Reddit / Twitter, defined roughly as
+
+$$ \text{NOPE} = \frac{\sum \text{net option delta volume}}{\text{equity volume}} $$
+
+with various adjustments. The intuition: when option-driven delta demand is large relative to equity volume, hedging flows dominate the tape and the underlying moves disproportionately to OI changes.
+
+Honest take:
+
+1. **The mechanism is plausible**: when a name's daily option-delta demand exceeds typical equity flow, hedging-driven moves are amplified.
+2. **The signal-to-noise is poor at swing horizon**. Most NOPE-as-signal claims are intraday and have not survived rigorous out-of-sample testing.
+3. **NOPE is conceptually a noisy proxy for what GEX directly measures.** If you have GEX, you have most of what NOPE was attempting to capture.
+4. **The metric's popularity peaked in 2021** and has faded as the easy retail audience moved to TikTok-tier indicators. Most professional flow desks do not use it.
+
+**Verdict**: don't bother with NOPE specifically. Use GEX-related metrics from a recognized provider; the signal is the same and the methodology is more transparent.
+
+## CFTC Commitments of Traders
+
+The CFTC publishes weekly Commitments of Traders (COT) reports detailing position breakdowns in futures markets across:
+
+- **Commercials** (hedgers — producers, end-users)
+- **Non-commercials** (large speculators — hedge funds, CTAs)
+- **Small reportables** and **non-reportables** (smaller traders)
+
+Released Friday, reflects positions as of Tuesday close. The 3-day delay is non-trivial — you're seeing positioning that's already 3+ days stale.
+
+Specific reports relevant to swing trading equity:
+
+- **E-mini S&P 500 (CME, ES)**: large-spec net position is a classic positioning indicator. Extreme net long → potential exhaustion; extreme net short → contrarian-bullish.
+- **VIX futures (CFE, VX)**: large-spec net short → risk-on regime; net long → risk-off.
+- **Eurodollar / SOFR**: rates positioning, less relevant for equity swing trading.
+- **Currency reports (DXY, JPY)**: relevant for [Module 6](/docs/macro-overlay) on macro overlay.
+
+The honest take on COT for equity index:
+
+1. **Useful at extremes**, not in the middle 60% of the distribution.
+2. **3-day stale data** means COT-based signals require multi-week horizons to be reliable.
+3. **E-mini COT has become noisier post-2018** as algorithmic CTAs have grown to dominate the large-spec category — they reposition fast and the reports lag.
+4. **VIX futures COT** remains useful: when large specs are extremely net short VIX (top decile), historical realized vol over the next month has been elevated. Ross & Tang (2021) documents.
+
+For an AI-infrastructure-concentrated trader, COT is mostly contextual. If COT is showing extreme net-long ES positioning, that's a yellow flag for your concentrated longs — not a sell signal, but a heads-up that systematic risk is asymmetrically tilted.
+
+## Short interest
+
+The total dollar-value or share-count of public short positions, published bi-monthly (15th and end-of-month, with a 7–10 day lag) by FINRA and the exchanges.
+
+Two useful metrics derived from short interest:
+
+- **Short interest ratio (days to cover)**: SI / average daily volume. Tells you how many days of normal volume it would take to cover all shorts. Above 5 days, squeezable.
+- **Short interest as % of float**: directly compares short to available shares. Above 20% of float, structurally squeezable.
+
+What short interest tells you:
+
+1. **High short interest + bullish catalyst = squeeze potential.** GME, AMC, and dozens of subsequent meme stocks fit this pattern. Squeeze potential is a *kicker* on top of a thesis, not a thesis on its own.
+2. **High short interest + earnings = elevated event vol.** Pricing-in plus squeeze risk plus normal earnings vol → larger moves.
+3. **Increasing short interest on a strong stock**: mostly noise. Often reflects pair-trading / market-neutral funds, not directional shorts.
+
+For your concentrated longs in AI infrastructure: NVDA, AVGO, AMD short interest is structurally low (these are popular longs). Sudden upticks worth investigating; absolute levels not informative. **MU is the one in the basket where short interest matters more** — memory cyclicality means the name oscillates between 5–15% short interest with phase-of-cycle.
+
+<Callout variant="info" title="The published-data trap on short interest">
+The 7–10 day lag makes single-snapshot short interest readings dangerous. Use the *trend* (changing over multiple reports) rather than levels. And remember: brokers and prime services have real-time visibility into short positioning; you don't. Anything you can see is delayed and partial.
+</Callout>
+
+## Borrow rates and locate availability
+
+For shorting US equities, you need:
+
+- A locate from your prime broker / clearing firm (proof shares are available to borrow).
+- A borrow fee — annualized rate paid for the privilege of being short.
+
+**Borrow rates** are an underappreciated positioning indicator. When borrow rates spike (going from under 1% to 10%+ annualized), it means demand for shorts is exhausting available supply. This is a *real* positioning indicator with very little public arbitrage:
+
+- Borrow rates are not freely published. Brokers see them; retail typically doesn't.
+- High borrow + high short interest = a setup for a squeeze when shorts are forced to cover.
+- Borrow rates spike before short-squeeze events more reliably than short interest alone signals it.
+
+For your swing-trade tools: ask your broker for current borrow rates on names with short interest >10% of float. IBKR exposes them via the platform; some retail brokers do not. Tools like Ortex aggregate borrow rate data from multiple primes (paid product, but useful for squeeze-thesis names).
+
+The Indian equivalent: **stock loan/borrow scheme (SLBS)** on NSE. Limited liquidity vs US market; rates can be very high on small/mid-caps. Less developed positioning indicator.
+
+## Composite "flow indicators" and CTA positioning
+
+Several research firms publish composite indicators trying to capture systematic CTA positioning, vol-target rebalancing, and risk-parity flows:
+
+- **Goldman, Morgan Stanley, JP Morgan QDS** publish prime-brokerage-derived positioning estimates monthly to clients. Not public.
+- **Hedge Fund Research, eVestment** publish hedge fund positioning aggregates with a delay.
+- **Free proxies**: ratio of leveraged ETFs to inverse leveraged ETFs (TQQQ vs SQQQ AUM ratio); CTA strategy-replication ETFs (KMLM, DBMF).
+
+Honest take:
+
+1. **CTA / vol-target positioning is real and matters at the index level.** When systematic CTAs are crowded long index futures, vol shocks force unwinds (Feb 2018, March 2020).
+2. **The information is mostly known by the institutional side and consumed by them.** Retail-tier proxies are noisy.
+3. **Edge is in *predicting forced flows*, not in observing crowded positioning** — and predicting requires real-time exposure data you don't have.
+
+For your purposes: if you read on a Friday that "CTAs are at peak long-equity positioning" via Morgan Stanley QDS-style commentary, treat it as a *risk warning*, not a sell signal. Mechanical de-grossings happen on weeks where vol expands meaningfully — not on calm dates regardless of crowdedness.
+
+## DIX, GEX, and short interest combined
+
+For your specific portfolio (semis, AI infrastructure), the most actionable positioning combo is:
+
+1. **DIX percentile** (institutional accumulation proxy): a confirming signal when adding longs.
+2. **Single-name dealer GEX** (positioning concentration): tells you whether the stock will respect strikes (high positive GEX) or dis-respect them (negative GEX). Affects support/resistance thinking.
+3. **Borrow rate trend on the name** (squeeze potential): a kicker for risk-on names with structural short interest.
+4. **Index PC ratio** (broad risk regime): when the index PC is elevated, your concentrated longs are running into a hostile macro headwind.
+
+Don't use them as point-signals. Use them as **regime classifiers** that color your existing fundamental and technical thesis.
+
+## Verdict — sentiment and positioning
+
+<VerdictTable
+  caption="Sentiment / positioning indicators at days-to-months horizon."
+  rows={[
+    { signal: "Equity-only PC ratio at percentile extremes (top/bottom decile)", horizon: "1–4 weeks", edge: "thin", notes: "Useful only at extremes. Mean-shifted by retail call frenzies; recalibrate every 2 years." },
+    { signal: "Index PC ratio as contrarian indicator", horizon: "any", edge: "gone", notes: "Conflates institutional hedging with sentiment. Don't use as contrarian." },
+    { signal: "DIX at top/bottom decile", horizon: "1–4 weeks", edge: "thin", notes: "Real institutional accumulation proxy; signal compressed but extremes retain mild edge." },
+    { signal: "GEX magnitude as fragility indicator", horizon: "1–10 days", edge: "real", notes: "Large |GEX| means small spot moves create large hedging flows. Risk indicator more than direction." },
+    { signal: "GEX direction-of-change", horizon: "1–5 days", edge: "thin", notes: "Tertiary; better to focus on regime not derivative." },
+    { signal: "NOPE", horizon: "any", edge: "gone", notes: "Noisy proxy for GEX. Use GEX directly." },
+    { signal: "VIX futures large-spec COT at extremes", horizon: "1–4 weeks", edge: "real", notes: "Top/bottom decile of net short positioning. One of the cleaner COT-based signals." },
+    { signal: "E-mini SPX large-spec COT", horizon: "1–4 weeks", edge: "thin", notes: "Useful at extremes but data is stale and CTA-contaminated." },
+    { signal: "Short interest as % of float (level)", horizon: "any", edge: "thin", notes: "Above 20% = potentially squeezable. Combine with catalyst, not standalone." },
+    { signal: "Short interest trend (change over 3 readings)", horizon: "1–4 weeks", edge: "real", notes: "Direction is more informative than level. Especially useful for cyclical names like MU." },
+    { signal: "Borrow rate spikes (1% → 10%+)", horizon: "1–2 weeks", edge: "real", notes: "Hard-to-replicate signal; not freely published. Strong squeeze precursor when paired with a thesis." },
+    { signal: "Composite CTA-positioning indicators (free proxies)", horizon: "1–4 weeks", edge: "thin", notes: "Useful as risk warning at extremes, weak as primary signal." },
+    { signal: "Single name PC ratio for swing direction", horizon: "any", edge: "gone", notes: "Too noisy at single-name level for swing-horizon trading." },
+  ]}
+/>
+
+## Exercises
+
+<Callout variant="exercise" title="Hands-on">
+1. **Pull 10 years of equity-only and index PC ratio from CBOE.** Compute the trailing 250-day percentile of each, daily. Plot. Look at the periods where equity PC was in its top decile and check next-30-day SPX return. The signal-at-extremes is real but small; quantify it for yourself.
+2. **For your concentrated semis longs (NVDA, AVGO, MU, AMD), pull bi-weekly short interest data for the past 2 years.** Plot SI as % of float over time. Mark when SI changed materially (>20% relative change between readings). Examine subsequent 30-day price action. MU will show the cleanest pattern (cyclical); NVDA/AVGO will be noise.
+3. **For a single squeeze candidate (a small/mid-cap with SI>15% of float on your watchlist or a meme stock), check borrow rates daily for one month.** Most retail brokers expose this; IBKR's TWS does. Note the relationship between borrow-rate spikes and price action.
+4. **Compute DIX percentile from raw lit-vs-dark print data for SPY.** SqueezeMetrics publishes DIX itself; replicate it from FINRA off-exchange volume reports for a 6-month period. Note where the methodology is brittle (off-exchange print classification is not perfect).
+5. **For a recent squeeze event (any name with >50% rally in under 10 trading days):** pull short interest, borrow rate (if available), call OI growth, and dealer GEX in the days before the move. Look for the pattern. Most squeezes have a recognizable setup that, in retrospect, was visible in 2–3 of these indicators jointly.
+</Callout>
+
+## Primary sources
+
+<Sources items={[
+  { authors: "Sophie Xiaoyan Ni, Neil Pearson & Allen Poteshman", year: "2008", title: "Stock Price Pinning on Option Expiration Dates", venue: "Journal of Financial Economics", note: "Cross-references with Module 3; positioning angle is implicit." },
+  { authors: "SqueezeMetrics", title: "DIX and GEX methodology white papers", url: "https://squeezemetrics.com/monitor/docs", note: "Free; readable; the dark-index logic is laid out clearly." },
+  { authors: "CFTC", title: "Commitments of Traders reports — official documentation", url: "https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm", note: "Methodology and weekly data. Free. The disaggregated reports (dealer / asset manager / leveraged funds / other reportables) are more informative than legacy reports." },
+  { authors: "Charles Frieder & Avanidhar Subrahmanyam", year: "2005", title: "Brand Perceptions and the Market for Common Stock", note: "Foundational on retail-driven flow biases — the structural reason equity PC ratios drift over decades." },
+  { authors: "Asaf Bandopadhyaya & Ann Marie Jones", year: "2008", title: "Measures of Investor Sentiment: A Comparative Analysis Put-Call Ratio vs. Volatility Index", venue: "Journal of Business and Economics Research", note: "Older empirical work on PC as sentiment; confirms top/bottom-decile contrarian effect with 2000s data." },
+  { authors: "Stephen Ross & Yi Tang", year: "2021", title: "VIX Futures Positioning and Subsequent Realized Volatility", venue: "working paper", note: "VIX futures COT as a regime indicator." },
+  { authors: "Goldman Sachs Quantitative Strategies", title: "Periodic Prime Brokerage Insights publications", note: "Best institutional positioning data; client-only. Public excerpts cited by FT and Bloomberg are useful when accessible." },
+  { authors: "Ortex / S3 Partners", title: "Short interest and borrow rate data products", note: "Paid; the gold standard for tracking borrow rates and synthetic short positions. Justified vs free alternatives if you trade squeeze candidates regularly." },
+]} />

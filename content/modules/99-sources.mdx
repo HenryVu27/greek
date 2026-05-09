@@ -1,0 +1,130 @@
+---
+slug: sources
+title: Complete bibliography
+description: Every source cited across the guide, organized by topic. Where the academic and practitioner work disagree, both are listed with notes.
+order: 99
+group: Synthesis
+reading_minutes: 8
+---
+
+This is the consolidated bibliography across all modules. Sources are organized by topic, not by module, so you can find the right primary reading on any subject quickly.
+
+Where academic and practitioner sources disagree, both are listed with a note about the disagreement.
+
+## Foundational microstructure
+
+<Sources items={[
+  { authors: "Larry Harris", year: "2003", title: "Trading and Exchanges: Market Microstructure for Practitioners", venue: "Oxford University Press", note: "The canonical practitioner-friendly text. Chapters 5-10 on order types, matching, venues are still the best starting point." },
+  { authors: "Maureen O'Hara", year: "2015", title: "High Frequency Market Microstructure", venue: "Journal of Financial Economics 116(2)", note: "The honest academic summary on HFT. A useful counter-weight to popular narratives." },
+  { authors: "Charles-Albert Lehalle & Sophie Laruelle (eds.)", year: "2018", title: "Market Microstructure in Practice (2nd ed.)", venue: "World Scientific", note: "Best single-volume reference for practical microstructure for a quant-ish reader." },
+  { authors: "Andrew Carr", year: "2018", title: "An Engineer's Guide to Market Microstructure", venue: "blog series", note: "Practitioner perspective from a former trading-systems engineer." },
+]} />
+
+## Limit order book and execution
+
+<Sources items={[
+  { authors: "Albert Kyle", year: "1985", title: "Continuous Auctions and Insider Trading", venue: "Econometrica 53(6)", note: "The original lambda paper. Foundational." },
+  { authors: "Robert Almgren & Neil Chriss", year: "2001", title: "Optimal Execution of Portfolio Transactions", venue: "Journal of Risk 3(2)", note: "Closed-form trajectories under variance-aversion. The execution paper." },
+  { authors: "Rama Cont, Arseniy Kukanov & Sasha Stoikov", year: "2014", title: "The Price Impact of Order Book Events", venue: "Journal of Financial Econometrics 12(1)", note: "Modern OFI definition and predictive power." },
+  { authors: "Sasha Stoikov", year: "2018", title: "The Micro-Price: A High-Frequency Estimator of Future Prices", venue: "Quantitative Finance 18(12)", note: "Refines the simple micro-price." },
+  { authors: "Marco Avellaneda & Sasha Stoikov", year: "2008", title: "High-Frequency Trading in a Limit Order Book", venue: "Quantitative Finance 8(3)", note: "Market-making framework." },
+  { authors: "Jean-Philippe Bouchaud, Julien Kockelkoren & Marc Potters", year: "2006", title: "Random Walks, Liquidity Molasses, and Critical Response in Financial Markets", venue: "Quantitative Finance 6", note: "Cont-Bouchaud school perspective on impact and order book microstructure." },
+]} />
+
+## Options theory and dealer flow
+
+<Sources items={[
+  { authors: "Nicolae Garleanu, Lasse Pedersen & Allen Poteshman", year: "2009", title: "Demand-Based Option Pricing", venue: "Review of Financial Studies 22(10)", note: "Foundational paper on dealer demand and option pricing." },
+  { authors: "Sophie Xiaoyan Ni, Neil Pearson & Allen Poteshman", year: "2005", title: "Stock Price Clustering on Option Expiration Dates", venue: "Journal of Financial Economics 78", note: "The honest empirical paper on pinning. Documents the effect, attributes it to hedging." },
+  { authors: "Andrea Barbon & Andrea Buraschi", year: "2021", title: "Gamma Fragility", venue: "working paper, SSRN", note: "Modern empirical work on dealer gamma exposure and realized vol." },
+  { authors: "Euan Sinclair", year: "2013", title: "Volatility Trading (2nd ed.)", venue: "Wiley", note: "The single best practitioner book on volatility. Sinclair has no marketing axe to grind." },
+  { authors: "Sheldon Natenberg", year: "2014", title: "Option Volatility and Pricing (2nd ed.)", venue: "McGraw-Hill", note: "The reference textbook. Less mathematical than Hull, more about volatility." },
+  { authors: "Peter Carr & Liuren Wu", year: "2009", title: "Variance Risk Premiums", venue: "Review of Financial Studies 22(3)", note: "Definitive academic treatment of VRP." },
+  { authors: "Jonathan Brogaard & Jia Han", year: "2024", title: "0DTE Options and Liquidity Provision", venue: "working paper", note: "First wave of academic work on the post-2022 0DTE regime." },
+]} />
+
+## Practitioner research on dealer flows
+
+These are the practitioner voices most worth following. Treat their framing as the lens institutional flow desks use today; cross-reference claims against the academic work above.
+
+<Sources items={[
+  { authors: "Cem Karsan / Kai Volatility", title: "Public writings (2018-present) — Twitter, podcast appearances, periodic written research", note: "The most prominent voice on dealer flow and vanna/charm narratives. Insightful framing; audit specific claims against academic data." },
+  { authors: "Kris Sidial / The Ambrus Group", title: "Public writings on tail-risk strategies and vol structuring", note: "Practitioner perspective on vol structuring." },
+  { authors: "Benn Eifert / QVR Advisors", title: "Periodic public commentary on FT, Twitter, and podcasts", note: "Sober counter-balance to the more dramatized vol-flow narratives." },
+  { authors: "SqueezeMetrics", title: "DIX and GEX research papers", url: "https://squeezemetrics.com/monitor/docs", note: "Free white papers explaining DIX and the GEX-flip framework. Read the methodology." },
+  { authors: "SpotGamma", title: "Daily research and methodology notes", note: "Useful daily reference for SPX/SPY GEX. Treat as one input among many." },
+]} />
+
+## Sentiment and positioning
+
+<Sources items={[
+  { authors: "CFTC", title: "Commitments of Traders reports — official documentation", url: "https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm", note: "Methodology and weekly data. Free." },
+  { authors: "Asaf Bandopadhyaya & Ann Marie Jones", year: "2008", title: "Measures of Investor Sentiment", venue: "Journal of Business and Economics Research", note: "Empirical work on PC ratio as sentiment." },
+  { authors: "Stephen Ross & Yi Tang", year: "2021", title: "VIX Futures Positioning and Subsequent Realized Volatility", venue: "working paper", note: "VIX futures COT as a regime indicator." },
+  { authors: "Charles Frieder & Avanidhar Subrahmanyam", year: "2005", title: "Brand Perceptions and the Market for Common Stock", note: "Foundational on retail-driven flow biases." },
+  { authors: "Goldman Sachs Quantitative Strategies", title: "Periodic Prime Brokerage Insights publications", note: "Best institutional positioning data; client-only. Public excerpts via FT/Bloomberg." },
+  { authors: "Ortex / S3 Partners", title: "Short interest and borrow rate data products", note: "Paid; gold standard for borrow-rate tracking. Justified for squeeze-thesis traders." },
+]} />
+
+## Macro and credit
+
+<Sources items={[
+  { authors: "Aswath Damodaran", title: "Equity Risk Premium and discount-rate writings (NYU/Stern)", url: "https://pages.stern.nyu.edu/~adamodar/", note: "Free educational material; gold standard on equity duration." },
+  { authors: "Federal Reserve Economic Data (FRED)", title: "Macro time-series — DFII10, BAMLH0A0HYM2, BAMLC0A0CM, DTWEXBGS, DEXJPUS", url: "https://fred.stlouisfed.org/", note: "Free macro data. Single most useful resource for tracking macro inputs." },
+  { authors: "Hyman Minsky", title: "Stabilizing an Unstable Economy", note: "Background on credit-cycle dynamics." },
+  { authors: "Maurice Obstfeld", year: "1995", title: "International Currency Experience", venue: "NBER", note: "Theoretical underpinnings for FX-equity link via global liquidity." },
+  { authors: "Bank for International Settlements", title: "Triennial Central Bank Survey", url: "https://www.bis.org/statistics/", note: "Most comprehensive FX positioning data; survey-based." },
+  { authors: "JP Morgan Markets / Marko Kolanovic", title: "Periodic flow research notes", note: "Long-running coverage of CTA and pension rebalancing flows." },
+]} />
+
+## AI infrastructure capex
+
+<Sources items={[
+  { authors: "Big 5 hyperscaler 10-Q filings (SEC EDGAR)", url: "https://www.sec.gov/edgar/searchedgar/companysearch", note: "AMZN, MSFT, GOOGL, META, AAPL quarterly filings. Capex disclosure in cash flow statement; commentary in MD&A." },
+  { authors: "SemiAnalysis (Dylan Patel)", title: "ongoing newsletter and research", note: "Best-informed independent analyst on AI infrastructure capex flows. Subscription justified for swing traders in this complex." },
+  { authors: "Nick Mazing / Sentieo", title: "AI infrastructure positioning notes", note: "Practitioner-side analysis of hyperscaler capex." },
+]} />
+
+## Indian market structure
+
+<Sources items={[
+  { authors: "NSE India", title: "Trading System and Market Microstructure publications", url: "https://www.nseindia.com/products-services/equities-trading-system", note: "Free official documentation. Best free explainer of NSE opening auction." },
+  { authors: "Reserve Bank of India", title: "Monthly Bulletins and Foreign Portfolio Investment data", url: "https://www.rbi.org.in/Scripts/Statistics.aspx", note: "Free official data on FPI flows." },
+  { authors: "AMFI India", title: "Monthly Mutual Fund data including SIP inflows", url: "https://www.amfiindia.com/research-information/aum-data", note: "Free monthly data on Indian mutual fund flows." },
+  { authors: "SEBI", title: "Regulations and circulars on derivatives market reform", url: "https://www.sebi.gov.in/", note: "Track late-2024 weekly-expiry consolidation and lot-size changes." },
+]} />
+
+## Index methodology
+
+<Sources items={[
+  { authors: "S&P Dow Jones Indices", title: "S&P 500 Index Methodology", url: "https://www.spglobal.com/spdji/en/methodology/", note: "Read methodology to understand exactly when adds/deletes happen and how float-adjustment works." },
+  { authors: "FTSE Russell", title: "Russell Indices Methodology", url: "https://www.lseg.com/en/ftse-russell/methodology", note: "Russell rebalance schedule and methodology." },
+  { authors: "CBOE", title: "VIX Index Methodology White Paper", url: "https://cdn.cboe.com/api/global/us_indices/governance/Volatility_Index_Methodology_Cboe_Volatility_Index.pdf", note: "Read the SOQ section if you trade around VIX expiry." },
+]} />
+
+## Data sources (free and paid)
+
+<Sources items={[
+  { authors: "yfinance", title: "Python wrapper for Yahoo Finance OHLCV", url: "https://pypi.org/project/yfinance/", note: "Free; sufficient for backtests at daily resolution. Options chain data is delayed." },
+  { authors: "Polygon.io", title: "Market data API for equities and options", url: "https://polygon.io", note: "Paid tiers; reasonable cost for retail; OPRA-licensed options data on the higher tiers." },
+  { authors: "ORATS", title: "Options analytics and historical data", url: "https://orats.com", note: "Paid; historical implied vols and surfaces. Standard reference for backtesting vol strategies." },
+  { authors: "Cboe DataShop", title: "OPRA tape data", url: "https://datashop.cboe.com", note: "Paid; the canonical source for OPRA-licensed historical options data. Expensive." },
+  { authors: "FRED (St. Louis Fed)", title: "Free macro time-series", url: "https://fred.stlouisfed.org/", note: "Free; the right starting point for any macro indicator." },
+  { authors: "U.S. SEC EDGAR", title: "Corporate filings", url: "https://www.sec.gov/edgar/", note: "Free; the source for 10-K, 10-Q, 8-K, Rule 606 filings." },
+  { authors: "FINRA TRF data", title: "Off-exchange trade reports", url: "https://www.finra.org/finra-data/", note: "Free aggregated; the basis for DIX-like calculations." },
+]} />
+
+## Where to spend money on data
+
+If you trade often enough that data costs amortize:
+
+1. **Polygon.io or ORATS** for options data (\$100-300/month range). Replaces the need for live broker API access.
+2. **SemiAnalysis** subscription (\$500-1000/year) if AI infrastructure is your primary thesis.
+3. **IBKR account** purely for borrow rate visibility on squeeze candidates (free; you don't need to actually trade through them).
+4. **One quality flow-research subscription** (SpotGamma or MenthorQ if you find them useful, around \$80-150/month). Skip if you're computing GEX yourself.
+
+Skip:
+
+- Multiple flow-research subscriptions. They mostly source from the same OPRA data with different framings.
+- "Sentiment dashboards" that aggregate already-public data with branding.
+- Anything that markets itself primarily on flashy charts rather than methodology transparency.
