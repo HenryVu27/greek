@@ -1,0 +1,2002 @@
+---
+slug: prerequisites
+title: Prerequisites — math and options foundations
+description: Probability, Brownian motion, Itō calculus, Black-Scholes derivation, all greeks (1st and 2nd order), implied vol, vol surface mechanics, and options contract anatomy. Everything assumed by every later module, taught from zero.
+order: 1
+group: Foundations
+reading_minutes: 90
+---
+
+This module exists because the rest of the guide is too dense to read cold. Later modules talk casually about "vanna at FOMC", "charm acceleration into Friday", "the gamma flip strike", "the variance risk premium", "0DTE pin risk near the open interest cluster" — and every one of those phrases hides a small tower of math. Most of that math is not deep, but it is *cumulative*. Skip the first floor and the rest looks like incantation.
+
+The reader I am imagining: you trade equities, you remember calculus from school (you know what a derivative and an integral are), you have heard of Black-Scholes but never derived it, and you have probably bought a few options around earnings without being able to write down the formula for delta. By the end of this module you will have derived Black-Scholes from a delta-hedging argument, written closed-form expressions for every greek you will ever need, and developed the intuition for *why* dealer hedging mechanically moves spot — which is the whole subject of the rest of the guide.
+
+The pace is slow on purpose. Every formula is motivated by a question. Every question gets a worked numerical example. If you already know a section, skim its summary callout and move on.
+
+<Callout variant="note" title="What this module is — and isn't">
+This is **not** a substitute for Hull or Shreve. It is a *targeted* foundation: it teaches exactly what every subsequent module assumes, and nothing else. If you want a complete derivatives education, work through Hull alongside this. If you want to be ready to read Module 3 (Options Microstructure) cold, this is enough.
+</Callout>
+
+## What this module is for
+
+Each section below unlocks specific later content. Use this as a roadmap if you want to skim-and-target rather than read straight through.
+
+| Section here | Unlocks in later modules |
+| :--- | :--- |
+| §2 Probability primer | All vol math; everything in [Sentiment & Positioning](/docs/sentiment-positioning) §VRP |
+| §3 GBM | Black-Scholes derivation; the meaning of any "vol number" |
+| §4 Itō's lemma | The PDE derivation; the variance drag in [Honest Verdicts](/docs/honest-verdicts) on long-vol products |
+| §5 Black-Scholes PDE | The risk-neutral framework all greeks live in |
+| §6 Closed-form BS | Every formula in [Options Microstructure](/docs/options-microstructure) §1 |
+| §7 Put-call parity | The mirror symmetry that lets you derive put greeks from call greeks |
+| §8 First-order greeks | Everything dealer-hedging in [Options Microstructure](/docs/options-microstructure) and [Calendar Flows](/docs/calendar-mechanical-flows) |
+| §9 Second-order greeks | Vanna/charm/volga sections of [Options Microstructure](/docs/options-microstructure); FOMC vanna rallies; OPEX charm pin |
+| §10 Implied vol & surface | Skew/term-structure framework; the dealer's state variable |
+| §11 Contract anatomy | Reading any chain in [Options Microstructure](/docs/options-microstructure) §0DTE; AM/PM settlement gotchas |
+| §12 American vs European | Single-name early exercise; AVGO/dividend stocks in [Calendar Flows](/docs/calendar-mechanical-flows) |
+| §13 IV vs RV vs forward vol | Variance risk premium; VIX construction; the HV/IV ratio as position sizing |
+| §14 Hedging intuition | Module 3's full hedging derivation; gamma scalping; why discrete hedging means dealers care about more than delta |
+
+The dependencies are mostly linear. §2 → §3 → §4 → §5 → §6 → §7 → §8 → §9 is the spine. §10–§14 are applications and extensions.
+
+## Probability and statistics primer
+
+We start here because everything in derivatives pricing — every greek, every IV number, every "expected" anything — is a probability statement under a particular probability measure. If the words *expectation*, *variance*, *standard deviation*, *normal distribution*, and *PDF/CDF* are not second nature, this section fixes that.
+
+### Random variables, expectation, variance
+
+A **random variable** $X$ is a number whose value depends on a chance outcome. We don't know $X$ in advance, but we know its *distribution* — the rule that tells us how likely each value of $X$ is.
+
+The two most important summaries of a distribution are its **mean** (expected value) and its **variance** (spread).
+
+For a continuous random variable with probability density function (PDF) $f_X(x)$:
+
+$$\mathbb{E}[X] = \int_{-\infty}^{\infty} x \, f_X(x) \, dx$$
+
+$$\text{Var}(X) = \mathbb{E}\!\left[(X - \mathbb{E}[X])^2\right] = \mathbb{E}[X^2] - (\mathbb{E}[X])^2$$
+
+The **standard deviation** $\sigma_X = \sqrt{\text{Var}(X)}$ has the same units as $X$. When we say "S&P implied vol is 17%", the 17% is a standard deviation of annualized log returns — same units as a return.
+
+<Callout variant="info" title="Why we use variance instead of just standard deviation">
+Variance has a property that standard deviation lacks: **for independent random variables, variances add**. If $X$ and $Y$ are independent, $\text{Var}(X+Y) = \text{Var}(X) + \text{Var}(Y)$. Standard deviations do *not* add: $\sigma_{X+Y} = \sqrt{\sigma_X^2 + \sigma_Y^2}$, which is less than $\sigma_X + \sigma_Y$ unless one is zero. This additivity is why variance scales linearly with time for random walks — and why volatility (a standard deviation) scales with $\sqrt{T}$. The square root of time rule is just the additivity of variance in disguise.
+</Callout>
+
+A few useful identities, all of which we'll use without comment later:
+
+- **Linearity:** $\mathbb{E}[aX + bY + c] = a\mathbb{E}[X] + b\mathbb{E}[Y] + c$ (no independence needed).
+- **Variance scaling:** $\text{Var}(aX + b) = a^2 \text{Var}(X)$ (the $b$ shift drops out — variance is location-invariant).
+- **Sum of independents:** $\text{Var}(X+Y) = \text{Var}(X) + \text{Var}(Y)$ if $X \perp Y$.
+
+### The normal distribution
+
+A random variable $X$ is **normally distributed** with mean $\mu$ and variance $\sigma^2$, written $X \sim \mathcal{N}(\mu, \sigma^2)$, if its PDF is
+
+$$f_X(x) = \frac{1}{\sigma\sqrt{2\pi}} \exp\!\left(-\frac{(x-\mu)^2}{2\sigma^2}\right)$$
+
+The **standard normal** $Z \sim \mathcal{N}(0, 1)$ has $\mu=0, \sigma=1$. Its PDF and CDF have universal symbols:
+
+- PDF: $\phi(z) = \frac{1}{\sqrt{2\pi}} e^{-z^2/2}$
+- CDF: $\Phi(z) = \int_{-\infty}^{z} \phi(u)\, du$
+
+Some texts write $N(z)$ for the CDF; both notations appear in the guide. We'll use $\Phi$ when we need to be unambiguous, $N$ in formula contexts where it's standard.
+
+You should memorize a few values:
+
+| $z$ | $\Phi(z)$ | $\phi(z)$ |
+| ---: | ---: | ---: |
+| $-2.33$ | $0.01$ | $0.0264$ |
+| $-1.96$ | $0.025$ | $0.0584$ |
+| $-1.64$ | $0.05$ | $0.1031$ |
+| $-1.00$ | $0.159$ | $0.2420$ |
+| $0$ | $0.5$ | $0.3989$ |
+| $+1.00$ | $0.841$ | $0.2420$ |
+| $+1.64$ | $0.95$ | $0.1031$ |
+| $+1.96$ | $0.975$ | $0.0584$ |
+| $+2.33$ | $0.99$ | $0.0264$ |
+
+The 1% / 5% / 25% / 50% / 75% / 95% / 99% column is everything you need for quick mental arithmetic on option deltas (which are essentially $N(d_1)$ values).
+
+### Why "vol scales with √t" — a one-line recap
+
+Variance over $T$ years of independent identically-distributed daily returns equals daily variance times the number of days. Standard deviation, the square root, scales with $\sqrt{T}$. The "$\sqrt{}$" in every BS formula traces back to this. **If returns were autocorrelated, the relationship would not hold.** Real returns have small autocorrelation, but it averages out for horizon longer than a day or two — the $\sqrt{T}$ rule is a safe approximation for derivatives pricing.
+
+This also explains the famous "annualization": multiply daily vol by $\sqrt{252}$ to get an annualized number. 1% daily vol = 16% annual. 0.6% daily vol (typical SPX) = 9.5% annual — though IV is higher, again because of VRP.
+
+### Standardization — converting any normal to a standard normal
+
+If $X \sim \mathcal{N}(\mu, \sigma^2)$, then $Z = (X - \mu)/\sigma \sim \mathcal{N}(0, 1)$. So
+
+$$P(X \le x) = P\!\left(Z \le \frac{x - \mu}{\sigma}\right) = \Phi\!\left(\frac{x - \mu}{\sigma}\right)$$
+
+This single trick — *standardize, then look up* — is how every Black-Scholes formula collapses into the $N(d_1), N(d_2)$ form.
+
+### Useful integrals you'll see
+
+A few standard normal integrals that appear in BS-type derivations. Memorize the existence; lookup the form.
+
+- **Mean of normal**: $\int_{-\infty}^{\infty} x \phi(x) \, dx = 0$.
+- **Variance of normal**: $\int_{-\infty}^{\infty} x^2 \phi(x) \, dx = 1$.
+- **Truncated mean**: $\int_a^{\infty} x \phi(x) \, dx = \phi(a)$. The half-mean from $a$ rightward of a standard normal is $\phi(a)$.
+- **Lognormal expectation under truncation**: for $\ln X \sim \mathcal{N}(m, s^2)$,
+
+$$\mathbb{E}[X \cdot \mathbb{1}\{X > K\}] = e^{m + s^2/2} \cdot \Phi\!\left(\frac{m + s^2 - \ln K}{s}\right)$$
+
+This is the integral that gives the $S e^{-q\tau} N(d_1)$ term in the BS call formula. The companion integral for $K \cdot \mathbb{1}\{X > K\}$ gives the $K e^{-r\tau} N(d_2)$ term. The full BS formula is, mechanically, the difference of these two integrals.
+
+### Quantiles and value-at-risk style thinking
+
+Quick formulas for "the X% downside in N days":
+
+$$\text{VaR}_\alpha(N\text{ days}) \approx S \cdot \exp\!\left(\mu \cdot N/252 - \sigma \sqrt{N/252} \cdot z_\alpha\right)$$
+
+For a 1-day 1% VaR on a stock with $\sigma = 25\%$, $\mu \approx 10\%$:
+- Daily drift: $0.10/252 \approx 0.000397$.
+- Daily vol: $0.25/\sqrt{252} \approx 0.0157$.
+- $z_{0.01} = -2.326$.
+- 1-day 1% return: $\exp(0.000397 + 0.0157 \cdot (-2.326)) - 1 = \exp(-0.0361) - 1 \approx -3.55\%$.
+
+So a "1-in-100 worst day" for this stock is about a 3.55% drop. (Real markets show more frequent 3.5%+ down days than this Gaussian estimate predicts — the fat-tails caveat from §3 applies.)
+
+### The lognormal distribution and why stocks are modeled this way
+
+A random variable $Y$ is **lognormal** if $\ln Y$ is normal. If $\ln Y \sim \mathcal{N}(m, s^2)$, then
+
+$$\mathbb{E}[Y] = e^{m + s^2/2}, \qquad \text{Var}(Y) = e^{2m + s^2}\!\left(e^{s^2} - 1\right)$$
+
+The shape is right-skewed: a long tail on the upside, zero floor on the downside. Important properties:
+
+1. **$Y > 0$ always.** A normal random variable can be negative; a lognormal cannot. Stock prices cannot be negative (limited liability), so a lognormal model fits naturally.
+2. **Multiplicative shocks become additive in log space.** If a stock goes from \$100 to \$110, that's a +10% return; if it then goes to \$121, that's another +10%. In log space, each shock adds $\ln(1.10) \approx 0.0953$. The natural arithmetic for compounded returns is *additive in logs*.
+3. **Symmetric in log space, skewed in price space.** A 1-sigma down move and a 1-sigma up move look symmetric in log returns but asymmetric in dollar terms (a +20% move adds more dollars than a −20% move loses, in absolute terms).
+
+The Black-Scholes model assumes log returns over period $\tau$ are normally distributed:
+
+$$\ln(S_T / S_0) \sim \mathcal{N}\!\left((\mu - \sigma^2/2)\tau, \, \sigma^2 \tau\right)$$
+
+(We'll derive that drift correction $-\sigma^2/2$ in §4 — it falls out of Itō's lemma. For now, just notice that "$\sigma$" here is the standard deviation of *log* returns per unit time, scaled by $\sqrt{\tau}$ for a horizon of $\tau$ years.)
+
+### Worked example — probability of being up >10% in a year
+
+Suppose a stock has zero drift ($\mu = 0$, ignoring dividends and the variance correction for now) and annualized volatility $\sigma = 20\%$. What is the probability that, one year from now, $S_T > 1.10 \, S_0$?
+
+**Step 1: write the event in log space.** $S_T > 1.10\, S_0 \iff \ln(S_T/S_0) > \ln(1.10) \approx 0.0953$.
+
+**Step 2: identify the distribution.** Under our assumption, $\ln(S_T/S_0) \sim \mathcal{N}(-\sigma^2/2 \cdot \tau, \sigma^2 \tau) = \mathcal{N}(-0.02, 0.04)$. So the mean is $-0.02$ and the standard deviation is $\sqrt{0.04} = 0.20$.
+
+**Step 3: standardize.**
+
+$$P(\ln(S_T/S_0) > 0.0953) = P\!\left(Z > \frac{0.0953 - (-0.02)}{0.20}\right) = P(Z > 0.5765)$$
+
+**Step 4: use the standard normal table.** $\Phi(0.5765) \approx 0.718$, so $P(Z > 0.5765) \approx 1 - 0.718 = 0.282$.
+
+So there's about a **28% probability** the stock is up more than 10% one year out.
+
+<Callout variant="info" title="Sanity check">
+Note that the answer is *less than* 50% even though $\mu = 0$. That's the variance drag at work: a zero-drift stock has $\mathbb{E}[\ln S_T/S_0] = -\sigma^2/2 \cdot \tau < 0$, even though $\mathbb{E}[S_T/S_0] = 1$. The geometric mean is below the arithmetic mean — the longer you compound a noisy zero-drift process, the more likely you end up below where you started, even though your *average* outcome is unchanged. This is the same effect that makes leveraged ETFs decay in choppy markets. We'll see it explicitly in §4.
+</Callout>
+
+### PDFs and CDFs in one picture
+
+Quick mnemonic:
+
+- **PDF** $f(x)$: relative likelihood per unit of $x$ at the value $x$. Has units of "per $x$". Integrates to 1.
+- **CDF** $F(x) = P(X \le x)$: probability of being at most $x$. Goes from 0 (far left) to 1 (far right). Monotonically non-decreasing.
+
+For the standard normal, $\phi$ is the bell curve; $\Phi$ is the S-shaped sigmoid. Every quantity in Black-Scholes either *is* a $\Phi$ value (delta is $N(d_1)$) or *contains* a $\phi$ value (gamma and vega contain $\phi(d_1)$).
+
+### Conditional expectations and the law of iterated expectations
+
+Two pieces of probability machinery you'll use without ceremony when reading derivations.
+
+**Conditional expectation**: $\mathbb{E}[X | Y]$ is the expected value of $X$ *given* the value of $Y$. It's a function of $Y$; once you know $Y$, you have a number.
+
+**Law of iterated expectations**: $\mathbb{E}[X] = \mathbb{E}[\mathbb{E}[X | Y]]$. The unconditional expectation equals the average of conditional expectations. This is the trick that lets you "integrate out" the option's exercise condition in BS pricing: $\mathbb{E}[(S_T - K)^+] = \mathbb{E}[(S_T - K) \cdot \mathbb{1}\{S_T > K\}]$, which can be split into "expected $S_T$ given exercise" times "probability of exercise" minus "K times probability of exercise".
+
+You won't compute these by hand often. But every BS derivation uses iterated expectations implicitly.
+
+### Independent vs uncorrelated
+
+Two random variables are **uncorrelated** if $\text{Cov}(X, Y) = 0$. They are **independent** if knowing $X$ tells you nothing about $Y$ — formally, the joint PDF factors: $f_{X,Y}(x,y) = f_X(x) f_Y(y)$.
+
+Independence implies uncorrelated; the reverse is false in general. **Counter-example**: $X \sim \mathcal{N}(0,1)$, $Y = X^2$. Then $\text{Cov}(X, Y) = \mathbb{E}[X \cdot X^2] - \mathbb{E}[X] \mathbb{E}[X^2] = \mathbb{E}[X^3] - 0 = 0$. So $X, Y$ are uncorrelated. But $Y$ is determined by $X$ — they are maximally dependent.
+
+**For multivariate normal random variables, the implications are equivalent.** This is one of the special features of the Gaussian world: zero correlation = independence. We'll lean on it implicitly.
+
+### Worked example — probability of finishing in a corridor
+
+Suppose SPX trades at 5000, $\sigma = 18\%$, drift $\mu - q = 5\%$ (rough, the variance correction included). What's the probability that, in 3 months, SPX is in $[4900, 5100]$?
+
+**Step 1**: $\tau = 0.25$, $\sigma\sqrt{\tau} = 0.18 \cdot 0.5 = 0.09$, drift $(\mu - q - \sigma^2/2)\tau = (0.05 - 0.0162)(0.25) \approx 0.00845$.
+
+**Step 2**: standardize the corridor in log space.
+- Lower: $\ln(4900/5000) = \ln(0.98) \approx -0.0202$. Standardized: $(-0.0202 - 0.00845)/0.09 \approx -0.318$.
+- Upper: $\ln(5100/5000) = \ln(1.02) \approx 0.0198$. Standardized: $(0.0198 - 0.00845)/0.09 \approx 0.126$.
+
+**Step 3**: $P(\text{in corridor}) = \Phi(0.126) - \Phi(-0.318) \approx 0.5501 - 0.3753 \approx 0.175$.
+
+So there's about a **17.5% probability** SPX finishes within a 4% corridor at 3 months. The asymmetry (more probability above) comes from the positive drift; for zero-drift stocks the corridor is symmetric in log space.
+
+## Continuous-time stock price models
+
+We now move from "a random variable at one future time" to "a random *process* — the path of the stock through time". This is the leap from elementary probability to stochastic calculus.
+
+### What we want from a stock-price model
+
+A useful continuous-time stock price model should:
+
+1. Keep prices positive (lognormal in spirit).
+2. Have a known distribution at every horizon (so we can price options at any expiry).
+3. Have *independent increments* over disjoint intervals (so today's move doesn't depend on yesterday's, in the model — markets really do exhibit some autocorrelation, but the model's simplicity is worth the abstraction).
+4. Be tractable: closed-form formulas should be derivable.
+
+The model that satisfies all four is **Geometric Brownian Motion (GBM)**. Before defining GBM, we need its building block: ordinary Brownian motion $W$.
+
+### Brownian motion (Wiener process)
+
+A **standard Brownian motion** $W_t$, $t \ge 0$, is a stochastic process with these defining properties:
+
+1. **$W_0 = 0$** — starts at zero by convention.
+2. **Independent increments** — for $0 \le s < t \le u < v$, the random variables $W_t - W_s$ and $W_v - W_u$ are independent.
+3. **Stationary, normal increments** — $W_t - W_s \sim \mathcal{N}(0, \, t - s)$. The variance grows linearly with the length of the interval.
+4. **Continuous paths** — $t \mapsto W_t$ is continuous (with probability 1).
+
+Three quick consequences:
+
+- $W_t \sim \mathcal{N}(0, t)$ (increment from 0 to $t$).
+- $\mathbb{E}[W_t] = 0$, $\text{Var}(W_t) = t$, $\text{SD}(W_t) = \sqrt{t}$. **The square-root-of-time scaling is built into Brownian motion.** This is why volatility scales with $\sqrt{T}$.
+- Although the paths are continuous, they are *nowhere differentiable*. Pictorially: zoom in and the path is just as jagged as zoomed out. This is the technical reason we cannot use ordinary calculus on functions of $W_t$, and have to introduce Itō's lemma in §4.
+
+<Callout variant="note" title="What 'increment is normal' means operationally">
+If you want to simulate $W$ on a grid $0 = t_0 < t_1 < \ldots < t_n$, you draw independent $Z_i \sim \mathcal{N}(0,1)$ and set $W_{t_i} - W_{t_{i-1}} = \sqrt{t_i - t_{i-1}} \cdot Z_i$. That's it — Brownian motion is just a random walk with normal steps, taken in continuous time. Everything else flows from this.
+</Callout>
+
+### From Brownian motion to GBM
+
+Suppose stock returns over a small interval $dt$ are $dS / S \approx \mu \, dt + \sigma \, dW_t$, where $\mu$ is the expected return per unit time and $\sigma$ is the volatility per unit time. The $dW_t$ piece is the random shock, which has $\mathbb{E}[dW_t] = 0$ and $\text{Var}(dW_t) = dt$.
+
+Multiplying through by $S$, the **Geometric Brownian Motion SDE** is
+
+$$dS_t = \mu \, S_t \, dt + \sigma \, S_t \, dW_t$$
+
+In words: the *fractional* change in the stock per unit time is normal with mean $\mu \, dt$ and standard deviation $\sigma \sqrt{dt}$. The shock is multiplicative (proportional to current price), which is what keeps prices from going negative.
+
+### What an SDE actually means
+
+An SDE like $dS = \mu S \, dt + \sigma S \, dW$ is **shorthand for an integral equation**:
+
+$$S_T - S_0 = \int_0^T \mu S_u \, du + \int_0^T \sigma S_u \, dW_u$$
+
+The first integral is an ordinary Riemann integral. The second is a *stochastic integral* (Itō integral), which we won't formally construct here. The takeaway: SDEs are not really equations in $dt$ and $dW$; they are *symbolic recipes* that, when paired with Itō's lemma (§4), let us compute the distribution of $S_T$ given $S_0$.
+
+### Why GBM gives lognormal prices
+
+Apply Itō's lemma (which we'll derive in §4) to $f(S) = \ln S$:
+
+$$d(\ln S_t) = \left(\mu - \frac{\sigma^2}{2}\right) dt + \sigma \, dW_t$$
+
+This SDE has a *constant* drift and constant diffusion (no $S$ on the right). It says: $\ln S_t$ is itself a Brownian motion with drift $\mu - \sigma^2/2$ and volatility $\sigma$. Integrating:
+
+$$\ln S_T - \ln S_0 \sim \mathcal{N}\!\left((\mu - \sigma^2/2)\tau, \, \sigma^2 \tau\right)$$
+
+So $\ln(S_T/S_0)$ is normal — which means $S_T/S_0$ is **lognormal**. This is the reason the BS world is lognormal. It is not assumed separately; it falls out of GBM + Itō.
+
+### What GBM gets wrong about real returns
+
+Worth knowing the failure modes since later modules lean on them:
+
+- **Fat tails**. Real equity log-returns have kurtosis well above 3 (the normal value); 5σ events occur far more often than $\Phi(-5) \approx 3 \times 10^{-7}$ would predict. Daily SPX returns over a 30-year window contain dozens of nominal "5σ days" — a rate that under GBM would imply less than one such day across the entire history of the universe.
+- **Volatility clustering**. Today's vol depends on yesterday's. GBM has constant $\sigma$; real markets have ARCH/GARCH-style persistence. Stochastic volatility models (Heston) and rough volatility models (Bayer-Friz-Gatheral) address this.
+- **Leverage effect**. Spot moves and vol moves are negatively correlated for equities — when spot drops, vol rises. GBM has zero correlation between $S$ and $\sigma$. This is why equity index skew is permanently negative (downside protection costs more than upside speculation).
+- **Jumps**. Real returns occasionally have discontinuous jumps (overnight, halts, news). GBM has continuous paths. Merton-style jump-diffusion models add a Poisson-jump term to the SDE.
+
+For our purposes — understanding dealer hedging at days-to-weeks horizon — GBM is good enough as the modeling backbone. The *deviations* matter mostly for the wings of the surface (where puts and calls cost more than lognormal would imply) and for tail-risk pricing, both of which are encoded in the empirical IV surface rather than in the model.
+
+<Callout variant="warning" title="Common confusion: is the drift μ or μ − σ²/2?">
+Both, depending on what you're describing.
+- The **arithmetic** drift of $S$ is $\mu$: $\mathbb{E}[S_T] = S_0 e^{\mu T}$.
+- The **geometric** drift (drift of $\ln S$) is $\mu - \sigma^2/2$: $\mathbb{E}[\ln S_T] = \ln S_0 + (\mu - \sigma^2/2)T$.
+The gap $\sigma^2/2$ is the *variance drag*, and it is **why long-dated leveraged products and high-vol stocks underperform their advertised expected return**.
+</Callout>
+
+## Itō's lemma
+
+This is the chain rule of stochastic calculus. It is the single most important technical tool in derivatives pricing — every greek formula and the entire BS PDE follow from it.
+
+### The intuition: an extra term that doesn't vanish
+
+In ordinary calculus, if $y = f(x)$ and $x$ moves by $dx$, then $dy \approx f'(x) \, dx + \frac{1}{2} f''(x) (dx)^2 + \ldots$. We throw away the $(dx)^2$ term because it's of higher order than $dx$.
+
+In stochastic calculus, $x$ is not a smooth function of $t$ — it's $W_t$, which has $\mathbb{E}[(dW)^2] = dt$. So $(dW)^2$ is **of order $dt$**, not of order $(dt)^2$. We cannot throw it away.
+
+The formal "rules" you can compute with:
+
+$$(dt)^2 = 0, \qquad dt \cdot dW = 0, \qquad (dW)^2 = dt$$
+
+The first two are the same as ordinary calculus (higher order). The third is the new one: a squared Brownian increment behaves like deterministic time.
+
+### Itō's lemma statement
+
+Let $X_t$ satisfy $dX_t = a(X_t, t)\, dt + b(X_t, t)\, dW_t$ and let $f(x, t)$ be twice-differentiable in $x$ and once in $t$. Then
+
+$$df(X_t, t) = \left(\frac{\partial f}{\partial t} + a \frac{\partial f}{\partial x} + \frac{1}{2} b^2 \frac{\partial^2 f}{\partial x^2}\right) dt + b \frac{\partial f}{\partial x} \, dW_t$$
+
+The term $\frac{1}{2} b^2 \frac{\partial^2 f}{\partial x^2}$ is the **Itō correction** — the piece that distinguishes stochastic from ordinary calculus.
+
+### Multivariate Itō (preview)
+
+When $f$ depends on two stochastic processes $X^{(1)}, X^{(2)}$ driven by Brownian motions $W^{(1)}, W^{(2)}$ with correlation $\rho$:
+
+$$df = f_t \, dt + \sum_i f_{x_i} dX^{(i)} + \frac{1}{2}\sum_{i,j} f_{x_i x_j} \langle dX^{(i)}, dX^{(j)} \rangle$$
+
+where $\langle dX^{(i)}, dX^{(j)} \rangle = \rho_{ij} b_i b_j \, dt$ is the **quadratic covariation**.
+
+You'll meet this if you ever derive a stochastic-vol model (Heston) where both spot and vol are stochastic. The cross-term $\partial^2 V/\partial S \partial \sigma$ — vanna in disguise — couples them. For a single-asset BS world we don't need it.
+
+### Derivation by Taylor expansion
+
+Heuristic but illuminating. Expand $f(X + dX, t + dt)$ in a Taylor series around $(X, t)$:
+
+$$df = f_t \, dt + f_x \, dX + \frac{1}{2} f_{xx} (dX)^2 + f_{xt} \, dt \, dX + \frac{1}{2} f_{tt} (dt)^2 + \ldots$$
+
+Substitute $dX = a\, dt + b\, dW$:
+
+$$(dX)^2 = a^2 (dt)^2 + 2ab \, dt \, dW + b^2 (dW)^2$$
+
+Apply the multiplication rules: $(dt)^2 \to 0$, $dt \, dW \to 0$, $(dW)^2 \to dt$. So $(dX)^2 \to b^2 \, dt$. The $dt \, dX$ and $(dt)^2$ terms also vanish. We're left with
+
+$$df = f_t \, dt + f_x \, dX + \frac{1}{2} f_{xx} \cdot b^2 \, dt$$
+
+Substitute $dX = a\, dt + b\, dW$ and group:
+
+$$df = \left(f_t + a f_x + \frac{1}{2} b^2 f_{xx}\right) dt + b f_x \, dW$$
+
+That's Itō's lemma.
+
+### Worked application — derive d(ln S) under GBM
+
+Take $X = S$, $a = \mu S$, $b = \sigma S$, $f(S) = \ln S$. Then $f_t = 0$, $f_S = 1/S$, $f_{SS} = -1/S^2$.
+
+Plug in:
+
+$$d(\ln S) = \left(0 + \mu S \cdot \frac{1}{S} + \frac{1}{2} \sigma^2 S^2 \cdot \left(-\frac{1}{S^2}\right)\right) dt + \sigma S \cdot \frac{1}{S} \, dW$$
+
+$$= \left(\mu - \frac{\sigma^2}{2}\right) dt + \sigma \, dW$$
+
+The **variance drag** $-\sigma^2/2$ is the Itō correction surviving the $f_{SS} = -1/S^2$. It is *not* an artifact, an arbitrary convention, or a mistake. It is what makes geometric Brownian motion compatible with the lognormal distribution of prices.
+
+### Worked example — simulating a GBM path
+
+Suppose $S_0 = 100$, $\mu = 0.08$, $\sigma = 0.20$, $T = 1$ year, daily steps ($\Delta t = 1/252$).
+
+The exact discretization (no Euler error, because $\ln S$ is exactly Brownian under GBM):
+
+$$S_{t+\Delta t} = S_t \cdot \exp\!\left((\mu - \sigma^2/2) \Delta t + \sigma \sqrt{\Delta t} \, Z\right), \quad Z \sim \mathcal{N}(0,1)$$
+
+For our parameters: $\mu - \sigma^2/2 = 0.08 - 0.02 = 0.06$. Per day, $0.06/252 \approx 0.000238$. The vol per day is $0.20/\sqrt{252} \approx 0.0126$.
+
+So each day, $S$ multiplies by roughly $\exp(0.000238 + 0.0126 \cdot Z)$. After 252 days, you have a sample path. Run 10,000 of these and you have an empirical distribution of $S_T$ that matches $S_0 \cdot \mathrm{Lognormal}((\mu - \sigma^2/2)T, \sigma^2 T)$.
+
+```python
+import numpy as np
+S0, mu, sigma, T, n = 100, 0.08, 0.20, 1.0, 252
+dt = T / n
+Z = np.random.randn(10000, n)
+log_returns = (mu - 0.5*sigma**2)*dt + sigma*np.sqrt(dt)*Z
+S = S0 * np.exp(log_returns.cumsum(axis=1))
+# S[:, -1] is the empirical distribution of S_T
+print(np.mean(S[:, -1]), S0 * np.exp(mu*T))   # should match
+print(np.std(np.log(S[:, -1] / S0)), sigma*np.sqrt(T))  # should match
+```
+
+{/* CHART_NEEDED: name="GBM Path Sampler", description="Interactive GBM simulator: sliders for mu, sigma, T; renders 50 sample paths plus mean ± 1σ envelope. Used to make 'volatility' visceral.", inputs="mu in [-0.2, 0.4], sigma in [0.05, 1.0], T in [1/12, 5]" */}
+
+{/* CHART_NEEDED: name="Lognormal vs Normal PDF Comparison", description="Side-by-side PDF plots of normal(mu, sigma) and lognormal(mu, sigma) for matched parameters; highlights the right skew and the zero-floor. Used in §2 alongside the lognormal explanation.", inputs="mu in [-0.5, 0.5], sigma in [0.05, 1.5]" */}
+
+### Worked example — applying Itō to a forward contract
+
+A forward contract has value $V = S - K e^{-r(T-t)}$ for a forward struck at $K$ with delivery at $T$ (no dividends, for simplicity). Apply Itō to verify $V$ satisfies the BS PDE.
+
+Compute partials: $V_t = -r K e^{-r(T-t)}$, $V_S = 1$, $V_{SS} = 0$.
+
+Substitute into PDE: $V_t + r S V_S + \frac{1}{2}\sigma^2 S^2 V_{SS} = -r K e^{-r(T-t)} + r S + 0 = r(S - K e^{-r(T-t)}) = r V$. ✓
+
+The PDE is satisfied trivially because the forward has no convexity ($V_{SS} = 0$). This is why forwards have no theta-from-vol component and why hedging with a forward is delta-1 with no rebalancing — there's no gamma to rebalance against.
+
+### Worked example — d(S²) under GBM
+
+$f(S) = S^2$. $f_S = 2S$, $f_{SS} = 2$.
+
+$$d(S^2) = (0 + \mu S \cdot 2S + \frac{1}{2}(\sigma S)^2 \cdot 2) dt + \sigma S \cdot 2S \, dW$$
+
+$$= (2\mu S^2 + \sigma^2 S^2) dt + 2\sigma S^2 \, dW$$
+
+So $S^2$ has drift $(2\mu + \sigma^2) S^2$ and diffusion \\sigma S^2$. Note the extra $\sigma^2 S^2$ in the drift — that's the Itō correction. Without it, you'd get \\mu S^2$ from naive chain rule.
+
+This shows up if you ever try to price a derivative with payoff $S_T^2$ (a "power option"): the expected value involves the corrected drift, leading to $\mathbb{E}[S_T^2] = S_0^2 e^{(2\mu + \sigma^2)T}$, not $S_0^2 e^{2\mu T}$.
+
+## The Black-Scholes PDE
+
+We now derive the partial differential equation that any non-arbitrage-free derivative price must satisfy under GBM. The central trick is **delta-hedging**: a riskless replicating portfolio must earn the risk-free rate, no more, no less.
+
+### Setup — the replicating portfolio
+
+Assume:
+
+- The underlying $S$ follows GBM: $dS = \mu S \, dt + \sigma S \, dW$.
+- A risk-free rate $r$ exists, constant.
+- Continuous trading is possible at no cost.
+- $V(S, t)$ is the price of a derivative whose payoff depends only on $S$ at expiry.
+
+Form a portfolio $\Pi$ that is **long one option** and **short $\Delta$ shares of the stock**:
+
+$$\Pi = V - \Delta \cdot S$$
+
+The instantaneous change in $\Pi$ is
+
+$$d\Pi = dV - \Delta \, dS$$
+
+(We treat $\Delta$ as held fixed *over the instant* — this is "rebalanced continuously", so the position is held only for an infinitesimal moment before being adjusted.)
+
+### Apply Itō to V(S, t)
+
+With $V$ as the function and $S$ as the underlying GBM:
+
+$$dV = \left(V_t + \mu S V_S + \frac{1}{2} \sigma^2 S^2 V_{SS}\right) dt + \sigma S V_S \, dW$$
+
+Substitute into $d\Pi$:
+
+$$d\Pi = \left(V_t + \mu S V_S + \frac{1}{2} \sigma^2 S^2 V_{SS}\right) dt + \sigma S V_S \, dW - \Delta \cdot (\mu S \, dt + \sigma S \, dW)$$
+
+Group:
+
+$$d\Pi = \left(V_t + (\mu V_S - \mu \Delta) S + \frac{1}{2} \sigma^2 S^2 V_{SS}\right) dt + \sigma S (V_S - \Delta) \, dW$$
+
+### Eliminate the dW term — pick Δ = ∂V/∂S
+
+To make $\Pi$ instantaneously **riskless**, choose $\Delta = V_S$. The $dW$ term vanishes:
+
+$$d\Pi = \left(V_t + \frac{1}{2} \sigma^2 S^2 V_{SS}\right) dt$$
+
+This is the deep insight: by holding the right amount of stock, the option's random component is exactly canceled. The portfolio's only return is from $V_t$ (time decay) and the $\Gamma$-driven convexity term $\frac{1}{2} \sigma^2 S^2 V_{SS}$.
+
+### Equate to the risk-free return — no arbitrage
+
+A riskless portfolio must earn the risk-free rate, otherwise an arbitrage exists (borrow at $r$, invest in $\Pi$, pocket the difference, or vice versa). So
+
+$$d\Pi = r \Pi \, dt = r (V - V_S \cdot S) \, dt$$
+
+Setting the two expressions for $d\Pi$ equal:
+
+$$V_t + \frac{1}{2} \sigma^2 S^2 V_{SS} = r V - r S V_S$$
+
+Rearranging gives the **Black-Scholes PDE**:
+
+$$\boxed{\frac{\partial V}{\partial t} + r S \frac{\partial V}{\partial S} + \frac{1}{2} \sigma^2 S^2 \frac{\partial^2 V}{\partial S^2} = r V}$$
+
+### Reading the PDE
+
+- $V_t$ — time decay (negative for long options).
+- $r S V_S$ — drift of stock at risk-free rate (the *risk-neutral* drift; $\mu$ has vanished).
+- $\frac{1}{2} \sigma^2 S^2 V_{SS}$ — convexity-from-vol; positive for long-gamma positions.
+- $r V$ — funding cost of holding the option's value.
+
+The $\mu$ disappearance is the famous result: **option prices do not depend on the stock's expected return.** Two traders with different views on the stock's drift agree on the option's price (given they agree on $\sigma$ and $r$). This is *risk-neutral pricing* in disguise.
+
+### Risk-neutral pricing — the dual interpretation
+
+There's an equivalent, often more useful view of the BS solution: it's the discounted expected payoff under a probability measure $\mathbb{Q}$ in which $S$ has drift $r - q$ (instead of physical $\mu$).
+
+$$V(S, t) = e^{-r\tau} \mathbb{E}^{\mathbb{Q}}\!\left[\text{payoff}(S_T)\right]$$
+
+For a European call: $V = e^{-r\tau} \mathbb{E}^{\mathbb{Q}}[(S_T - K)^+]$, where under $\mathbb{Q}$, $\ln(S_T/S_0) \sim \mathcal{N}((r - q - \sigma^2/2)\tau, \sigma^2 \tau)$. Computing the expectation gives the closed-form formula in §6.
+
+Why this matters operationally:
+
+1. **Any payoff can in principle be priced** by Monte Carlo simulation under $\mathbb{Q}$. Generate $N$ paths with drift $r - q$ and vol $\sigma$, compute the average payoff, discount. This is how exotic options (barriers, Asians, lookbacks) without closed forms are priced.
+2. **The "risk-neutral probability of finishing ITM"** $\mathbb{Q}(S_T > K) = N(d_2)$ is what shows up in the BS formula. It is *not* the real-world probability — that one uses physical drift $\mu$ which is bigger.
+3. **Approximate "delta as probability"**: many practitioners say "25Δ put has roughly a 25% chance of finishing ITM". This is loosely true under risk-neutral measure (delta ≈ $N(d_1)$ ≈ $N(d_2)$ for very-short-dated ATM options), but for longer-dated or off-ATM options, $N(d_1)$ and $N(d_2)$ diverge. The closer-to-true statement is "$N(d_2)$ is the risk-neutral probability of expiring ITM, and delta-as-probability is a rule of thumb that works best for short-dated options".
+
+### Where the assumptions are deliberately wrong
+
+A second pass through the assumption list — this time emphasizing how each is *intentionally* a simplification that the dealer-flow framework respects.
+
+- **Continuous trading**: dealers actually rebalance discretely. The discretization error scales as $\sqrt{n}$ in $n$ rebalances, with the leading constant depending on gamma. For a 30-day option rebalanced daily, the discrete-hedging RMSE is meaningful but not catastrophic. The discrete error becomes huge for 0DTE positions.
+- **Constant vol**: this is the biggest hole. Local-vol models (Dupire 1994), stochastic-vol models (Heston 1993), and rough-vol models (Bayer-Friz-Gatheral 2016) are all attempts to relax it. The pragmatic dealer fix: use BS with a separate IV per strike (the "BS smile"), accept that the model is internally inconsistent, and re-calibrate daily.
+- **Lognormal prices**: closely tied to the constant-vol assumption. The real distribution has fat tails and asymmetric skew. The market prices these into the surface.
+- **No transaction costs**: dealers absolutely have transaction costs (their own bid-ask, settlement fees, financing spreads). Bid-ask widths in the underlying scale up the hedging cost, and the BS price is the price *before* this cost. Dealers quote a wider option bid-ask to recover the hedging cost.
+- **Constant rates**: for short-dated options, irrelevant. For LEAPS, you'd build a term-structure of rates into discounting and the rho calculation.
+- **No dividends**: the easy fix is the $q$-adjustment in §6.
+
+The framework's robustness comes from the fact that **the worst sins (constant vol, lognormal) are corrected at the surface level**: the vol surface absorbs the model errors. As long as the dealer recalibrates daily and prices everything off the calibrated surface, BS is "right enough" to hedge with.
+
+### Assumptions and where they break
+
+Worth listing explicitly because every later module's "real-world adjustment" is a relaxation of one of these:
+
+1. **Continuous trading at no cost.** Real markets have spreads, finite liquidity, and discrete time. → Module 3 covers discrete hedging error.
+2. **Constant $\sigma$.** Real IV varies by strike and expiry (skew + term structure). → §10 below; full treatment in Module 3.
+3. **Constant $r$.** Real rates move; for short-dated equity options this is negligible.
+4. **Lognormal prices.** Real returns have fat tails and jumps. → Heston / SABR / jump models exist; we'll mention them in Module 3.
+5. **No transaction costs, no shorting constraints.** Real dealers care about both. → Module 3, dealer inventory section.
+6. **No dividends.** Easy fix: replace $S$ by $S e^{-q\tau}$ where $q$ is the continuous dividend yield. We'll do this in §6.
+
+The PDE is "wrong" in all the usual senses — and yet every dealer prices off it (with adjustments for the surface). The reason: the *deltas and gammas* it produces are robust enough that hedging works, and the price errors live mostly in the surface, which is calibrated daily.
+
+## Closed-form Black-Scholes
+
+The PDE plus the European-call boundary condition $V(S, T) = \max(S - K, 0)$ has a closed-form solution. We won't re-derive it here (Hull §15 and Shreve Vol II §4.5 are the standard references); the result is what every greek formula is built on.
+
+### European call price
+
+For a non-dividend-paying stock:
+
+$$C(S, K, \tau, \sigma, r) = S \, N(d_1) - K e^{-r\tau} N(d_2)$$
+
+where
+
+$$d_1 = \frac{\ln(S/K) + (r + \sigma^2/2)\tau}{\sigma \sqrt{\tau}}, \qquad d_2 = d_1 - \sigma \sqrt{\tau}$$
+
+and $\tau = T - t$ is time to expiry.
+
+**With continuous dividend yield $q$**: replace $S$ by $S e^{-q\tau}$ (the forward-adjusted spot) wherever it appears, and adjust $d_1$:
+
+$$d_1 = \frac{\ln(S/K) + (r - q + \sigma^2/2)\tau}{\sigma \sqrt{\tau}}$$
+
+$$C = S e^{-q\tau} N(d_1) - K e^{-r\tau} N(d_2)$$
+
+### European put price
+
+By put-call parity (derived in §7) the put is
+
+$$P = K e^{-r\tau} N(-d_2) - S e^{-q\tau} N(-d_1)$$
+
+### Reading the formula
+
+- $N(d_1)$ is the **delta of the call** (we'll prove this in §8). Range $0$ to $1$.
+- $N(d_2)$ is the **risk-neutral probability the call finishes ITM** ($S_T > K$). Range $0$ to $1$.
+- The first term $S e^{-q\tau} N(d_1)$ is the *expected discounted value of the stock conditional on exercise*, weighted by the risk-neutral probability of exercise (in a measure-changing sense — the precise statement requires the technique of changing numéraire).
+- The second term $K e^{-r\tau} N(d_2)$ is the *PV of the strike paid conditional on exercise*.
+
+So a call is worth: (expected stock you'll receive) − (PV of cash you'll pay), each weighted by the chance you actually exercise. This is the cleanest one-line interpretation of BS.
+
+### Limits — sanity checks you should be able to do in your head
+
+1. **As $\sigma \to 0$**: there's no randomness; the call is worth $\max(S e^{-q\tau} - K e^{-r\tau}, 0)$, the discounted intrinsic. (Both $d_1, d_2 \to \pm \infty$ depending on whether $\ln(S/K) + (r-q)\tau$ is positive or negative; $N$ collapses to 0 or 1 accordingly.)
+2. **As $\tau \to 0$**: the call collapses to its intrinsic $\max(S - K, 0)$. (Same limit logic.)
+3. **Deep ITM, $S \gg K$**: $d_1, d_2 \to +\infty$, $N(d_1) \to 1$, $N(d_2) \to 1$. So $C \to S e^{-q\tau} - K e^{-r\tau}$ — full intrinsic plus financing/dividend adjustments. Delta $\to 1$.
+4. **Deep OTM, $S \ll K$**: $d_1, d_2 \to -\infty$, $N \to 0$, $N \to 0$. $C \to 0$. Delta $\to 0$.
+5. **As $r \to 0$, $q \to 0$**: $d_1 = \frac{\ln(S/K) + \sigma^2 \tau / 2}{\sigma \sqrt{\tau}}$. ATM ($S = K$): $d_1 = \sigma\sqrt{\tau}/2$, $N(d_1)$ is slightly above 0.5.
+
+### Bounds you should know
+
+These follow from no-arbitrage and don't require BS:
+
+- **Lower bound** for European call: $C \ge \max(S e^{-q\tau} - K e^{-r\tau}, 0)$ (the discounted intrinsic). If $C$ were less, you could buy the call, short stock, lend $K e^{-r\tau}$, and lock in a positive payoff at expiry.
+- **Upper bound** for European call: $C \le S e^{-q\tau}$. The call is bounded above by the (forward-discounted) stock price. Otherwise, sell the call, buy the stock — guaranteed profit.
+- **Lower bound** for European put: $P \ge \max(K e^{-r\tau} - S e^{-q\tau}, 0)$.
+- **Upper bound** for European put: $P \le K e^{-r\tau}$. The put is bounded above by the discounted strike (you can never receive more than $K$).
+
+These bounds are *model-free* — they hold for any underlying dynamics, not just BS. When debugging your option-pricer, check that BS prices respect these bounds (they do, by construction).
+
+### The implied volatility "smile vs surface" distinction
+
+A point of frequent confusion. The IV at a single strike at a single expiry is one number — call it $\sigma_{K, T}$. The IV across all strikes at a single expiry is the **smile** (or skew, for asymmetric shapes). The IV across all strikes and all expiries is the **surface** $\sigma(K, T)$.
+
+When practitioners say "the SPX skew is steepening", they mean the *slope* of the smile (in log-strike space) at a particular expiry has increased in magnitude. When they say "the term structure is inverting", they mean the IV at short expiries has risen relative to long expiries — a different axis of motion of the surface.
+
+A common dashboard summary:
+
+- **VIX**: weighted measure of 30-day SPX vol (roughly ATM smile, slightly wing-weighted).
+- **VIX9D / VIX9D**: 9-day version. VIX9D > VIX = backwardation; VIX9D < VIX = contango.
+- **VIX3M**: 3-month version. VIX/VIX3M = front-to-mid term structure.
+- **CBOE SKEW**: a single-number proxy for the 25Δ-vs-ATM SPX skew slope.
+
+Any one of these is a single coordinate on a much-higher-dimensional surface. None alone tells you the full story.
+
+### The forward as the "natural" reference point
+
+Notice that the BS formula is more cleanly written in terms of the **forward** $F = S e^{(r-q)\tau}$:
+
+$$d_1 = \frac{\ln(F/K) + \sigma^2 \tau / 2}{\sigma\sqrt{\tau}}, \qquad d_2 = d_1 - \sigma\sqrt{\tau}$$
+
+$$C = e^{-r\tau}\!\left[F N(d_1) - K N(d_2)\right]$$
+
+This is the **Black '76 formula** (Black 1976 — the futures-options version). It's how dealers actually think and quote: spot drifts to the forward at $r-q$; the option is priced off the forward.
+
+Why this matters operationally:
+
+- **Skew is reported around the forward**, not around spot. A "25Δ put" is 25Δ relative to forward-ATM, not spot-ATM.
+- **Log-moneyness $k = \ln(K/F)$** is the natural strike axis for surface fits.
+- **Forward-implied dividend yield**: when you back out $q$ from synthetic-forward (call − put + $K e^{-r\tau} = S e^{-q\tau}$) you're extracting the market's implied dividend rate, which can differ from the announced cash dividend on names where the corporate-action expectation matters.
+
+### Worked example — pricing a 1-month ATM SPX call
+
+Take $S = 5000$, $K = 5000$, $\tau = 30/365 \approx 0.0822$, $\sigma = 0.15$ (15% vol), $r = 0.05$, $q = 0.02$.
+
+$$d_1 = \frac{\ln(1) + (0.05 - 0.02 + 0.5 \cdot 0.15^2)(0.0822)}{0.15 \sqrt{0.0822}}$$
+
+$$= \frac{0 + (0.03 + 0.01125)(0.0822)}{0.15 \cdot 0.2867} = \frac{0.003392}{0.04300} \approx 0.0789$$
+
+$$d_2 = 0.0789 - 0.15 \cdot 0.2867 \approx 0.0789 - 0.0430 = 0.0359$$
+
+$N(0.0789) \approx 0.5314$, $N(0.0359) \approx 0.5143$.
+
+$$C \approx 5000 \cdot e^{-0.02 \cdot 0.0822} \cdot 0.5314 - 5000 \cdot e^{-0.05 \cdot 0.0822} \cdot 0.5143$$
+
+$$\approx 5000 \cdot 0.9984 \cdot 0.5314 - 5000 \cdot 0.9959 \cdot 0.5143$$
+
+$$\approx 2653.0 - 2561.5 \approx 91.5$$
+
+So a 1-month ATM SPX call at 15% vol is worth roughly 91.5 index points. Sanity check by the rule-of-thumb $C_{\text{ATM}} \approx 0.4 \cdot S \cdot \sigma \cdot \sqrt{\tau} = 0.4 \cdot 5000 \cdot 0.15 \cdot 0.287 \approx 86$. Close — the rule of thumb undershoots slightly because it ignores the $r-q$ drift correction and the fact that $d_1 > 0$ pulls $N(d_1)$ above 0.5.
+
+<Callout variant="info" title="The 0.4 σ √τ rule of thumb">
+The undiscounted BS ATM call ($r = q = 0$) is approximately $C \approx 0.4 \cdot S \cdot \sigma \cdot \sqrt{\tau}$. This is a good mental check whenever you're staring at an option chain. Memorize it. A 30%-vol stock at \$100, 1-month option: $C \approx 0.4 \cdot 100 \cdot 0.30 \cdot \sqrt{1/12} \approx 0.4 \cdot 100 \cdot 0.30 \cdot 0.289 \approx 3.46$. Real BS would give about \$3.45 — within a percent.
+</Callout>
+
+## Put-call parity
+
+A model-free relationship between European call and put prices that holds *regardless* of the underlying dynamics, as long as no-arbitrage holds.
+
+### The relationship
+
+For European call and put with same $K$ and $T$ on a stock with continuous dividend yield $q$:
+
+$$\boxed{C - P = S e^{-q\tau} - K e^{-r\tau}}$$
+
+If $q = 0$: $C - P = S - K e^{-r\tau}$.
+
+### Derivation by replication
+
+Consider two portfolios:
+
+- **A**: long one call, short one put (both strike $K$, expiry $T$).
+- **B**: long one share (with dividend reinvestment, so effectively long $e^{q\tau}$ shares at $T$, equivalent to long $e^{-q\tau} \cdot e^{q\tau} = 1$ share if you hold $e^{-q\tau}$ shares now), short $K$ in zero-coupon bonds maturing at $T$.
+
+Specifically: portfolio B is **$e^{-q\tau}$ shares** plus **$-K e^{-r\tau}$ in cash** today.
+
+At expiry $T$:
+
+- **A**: payoff is $\max(S_T - K, 0) - \max(K - S_T, 0) = S_T - K$ (regardless of whether $S_T$ is above or below $K$).
+- **B**: $e^{-q\tau}$ shares grown by reinvesting dividends becomes $e^{-q\tau} \cdot e^{q\tau} = 1$ share, worth $S_T$. The $-K e^{-r\tau}$ cash debt grows to $-K$. Net: $S_T - K$.
+
+Both portfolios have identical payoff $S_T - K$ at $T$. By no-arbitrage, they must have identical price today:
+
+$$C - P = S e^{-q\tau} - K e^{-r\tau}$$
+
+### What violations imply
+
+For European options on non-dividend stocks, the relationship is exact and the only "violations" you ever observe in real markets are:
+
+- **Bid-ask spread artifacts** — using mid prices on illiquid strikes can show small parity violations that disappear when you respect the spread.
+- **Borrow cost** — if the stock is hard to borrow (high HTB rate), the effective $r$ on the short-stock side is different. Real implied borrow can be backed out of the parity gap.
+- **Early-exercise premium for American options.** $P_{\text{Amer}} \ge P_{\text{Eur}}$ and $C_{\text{Amer}} \ge C_{\text{Eur}}$, with strict inequalities possible for deep-ITM American options on dividend stocks (calls) or in-the-money American puts when interest rates are high. Parity for American options becomes an inequality:
+
+$$S e^{-q\tau} - K \le C_{\text{Amer}} - P_{\text{Amer}} \le S - K e^{-r\tau}$$
+
+### Synthetic positions via parity
+
+Rearranging put-call parity gives synthetic equivalences that practitioners use constantly:
+
+$$S = C - P + K e^{-r\tau} \qquad (\text{long stock} = \text{long call} + \text{short put} + \text{cash})$$
+
+$$C = P + S - K e^{-r\tau} \qquad (\text{long call} = \text{long put} + \text{long stock} - \text{cash})$$
+
+$$P = C - S + K e^{-r\tau} \qquad (\text{long put} = \text{long call} + \text{short stock} + \text{cash})$$
+
+Why this matters operationally:
+
+- **Box spread** (long call A, short put A, short call B, long put B with $A < B$ both expiring at $T$): payoff is locked at $B - A$ regardless of $S_T$. Effectively a synthetic zero-coupon bond paying $(B - A)$ at expiry. Box spreads are how some institutional accounts borrow at near-treasury rates inside their margin accounts.
+- **Synthetic long** (long call + short put at same strike): payoff is $S_T - K$, identical to a long forward. Used when you want directional exposure without paying the full notional cost.
+- **Conversion / reversal** (long stock + short call + long put OR short stock + long call + short put): risk-free positions that lock in the parity gap. Market-makers use these to capture small parity dislocations.
+
+### Worked example — arbitrage if parity is violated
+
+Suppose $S = 100$, $K = 100$, $\tau = 0.25$ (3 months), $r = 0.05$, $q = 0$. Parity says $C - P = 100 - 100 \cdot e^{-0.05 \cdot 0.25} = 100 - 98.76 = 1.24$.
+
+Suppose the market is offering $C = 5.50$, $P = 4.00$. Then $C - P = 1.50 > 1.24$. The call is overpriced relative to the put.
+
+**Arbitrage**: sell the call, buy the put, buy one share, borrow $K e^{-r\tau} = 98.76$ at the risk-free rate.
+
+- Cash flow today: $+5.50 - 4.00 - 100 + 98.76 = +0.26$ (positive — free money today).
+- At expiry: short call payoff $-\max(S_T - K, 0)$, long put $+\max(K - S_T, 0)$, long stock $+S_T$, repay loan $-K$. Net: $-(S_T - K)^+ + (K - S_T)^+ + S_T - K = 0$ in all states.
+
+So we collected \$0.26 today with zero terminal exposure. Done. Real markets close this gap to within bid-ask in milliseconds.
+
+<Callout variant="info" title="Why parity matters operationally for a swing trader">
+You will rarely arbitrage parity. But you'll use it constantly to:
+- Convert call-greek formulas to put-greek formulas (just subtract $e^{-q\tau}$ from delta, etc.).
+- Back out borrow rates on hard-to-borrow names (HTB cost shows up in the parity gap).
+- Sanity-check option chain mid-prices: if $C_{\text{mid}} - P_{\text{mid}}$ deviates more than 1–2 ticks from $S e^{-q\tau} - K e^{-r\tau}$, one of the mids is bad — usually because one side is wide and you're misreading the fair value.
+</Callout>
+
+## First-order greeks
+
+Greeks are partial derivatives of the option price with respect to its inputs. They are *all* a dealer's risk vector — the dealer cares not only about the value of his book but about how that value changes when the market moves. Hedging is the act of zeroing out the greeks you don't want to be exposed to.
+
+We give every first-order greek with: definition, intuition, BS formula, a description of its shape vs the relevant variable, and how dealers use it.
+
+For all formulas below, the underlying is a stock with continuous dividend yield $q$, $r$ is the risk-free rate, and $d_1, d_2$ are as in §6.
+
+### Sign conventions and "long" vs "short" in greek terms
+
+Throughout this section, formulas are for **one long option** (call or put). When a dealer is **short** an option, all greeks flip sign:
+
+- Short call: $\Delta < 0$, $\Gamma < 0$, $\nu < 0$, $\Theta > 0$, $\rho < 0$.
+- Short put: $\Delta > 0$, $\Gamma < 0$, $\nu < 0$, $\Theta > 0$, $\rho > 0$.
+
+Note that **gamma and vega are negative for the short side** — the typical dealer position. Short-gamma means the dealer's hedge requires *adverse rebalancing* (buy high, sell low). Short-vega means the dealer benefits from vol decreasing. Long-theta means the dealer earns from time passing in calm markets.
+
+Aggregating across an option book gives the **dealer greek vector**, which is what GEX (gamma exposure), VEX (vega exposure), DEX (delta exposure) dashboards report.
+
+### Delta — Δ = ∂V/∂S
+
+**Definition**: change in option price per \$1 change in spot.
+
+**Intuition**: how many shares of stock does this option behave like? An ATM call has delta near 0.5 — it goes up about \$0.50 for every \$1 the stock goes up. A deep-ITM call has delta near 1 (it tracks the stock 1-for-1). A deep-OTM call has delta near 0 (it barely moves).
+
+**BS formula** (continuous dividend $q$):
+
+$$\Delta_C = e^{-q\tau} N(d_1), \qquad \Delta_P = e^{-q\tau} (N(d_1) - 1) = -e^{-q\tau} N(-d_1)$$
+
+For $q = 0$: $\Delta_C = N(d_1)$, $\Delta_P = N(d_1) - 1$.
+
+**Behavior**:
+
+| Region | Call delta | Put delta |
+| :--- | :---: | :---: |
+| Deep ITM ($S \gg K$) | $\to e^{-q\tau} \approx 1$ | $\to 0$ |
+| ATM ($S = K$) | $\approx 0.5$ | $\approx -0.5$ |
+| Deep OTM ($S \ll K$) | $\to 0$ | $\to -e^{-q\tau} \approx -1$ |
+
+As **time decreases** ($\tau \to 0$): delta becomes a step function — calls go from 0 to 1 at $K$; puts from $-1$ to 0. This step-function sharpening is the source of charm and gamma blow-ups near expiry (§9).
+
+As **vol increases**: deltas of OTM options *increase in magnitude* (the option is more likely to finish ITM). ATM delta hardly moves with vol.
+
+**Dealer use**: a dealer aggregates total $\Delta$ across the book and trades the underlying to keep it near zero. This is *delta hedging*. A market-maker who sells 100 ATM calls is short 50 deltas and buys 50 shares to neutralize. As spot moves, $\Delta$ changes (gamma), and the hedge must be rebalanced.
+
+### Gamma — Γ = ∂²V/∂S² = ∂Δ/∂S
+
+**Definition**: rate of change of delta per \$1 change in spot. *The convexity of the option in spot.*
+
+**Intuition**: how fast does my delta change as the stock moves? An ATM short-dated option has very high gamma — its delta swings dramatically with small spot moves. A deep ITM or deep OTM option has near-zero gamma.
+
+**BS formula** (same for calls and puts):
+
+$$\Gamma = \frac{e^{-q\tau} \phi(d_1)}{S \sigma \sqrt{\tau}}$$
+
+**Behavior**:
+
+| Region | Gamma |
+| :--- | :---: |
+| Deep ITM | $\to 0$ |
+| ATM | maximum |
+| Deep OTM | $\to 0$ |
+
+The peak shifts slightly above $K$ for forward-adjusted reasons but is essentially at $S = K$ for short-dated options.
+
+As **time decreases**: gamma at the ATM strike *increases* and concentrates in a tighter range around ATM. This is *color* (§9). At 0DTE, an ATM SPX option has astronomical gamma; a \ spot move can swing delta from 0.5 to 0.9.
+
+As **vol increases**: gamma falls (denominator has $\sigma\sqrt{\tau}$). Higher vol *spreads out* the gamma over a wider range of strikes.
+
+**Dealer use**: gamma determines how often the dealer must rebalance their delta hedge. Long gamma = dealer rebalances *with* the trend (sells highs, buys lows on a per-rebalance basis — but each rebalance is profitable). Short gamma = dealer rebalances *against* the trend (buys highs, sells lows — bleeds money in trending markets, makes money via theta in calm markets). **The aggregate dealer gamma position is the single most important state variable in the dealer-flow framework**, the subject of [Module 3](/docs/options-microstructure)'s GEX section.
+
+<GammaChart />
+
+### Theta — Θ = ∂V/∂t
+
+**Definition**: change in option price per unit decrease in time to expiry. By convention, theta is reported as the *negative* number representing daily P&L from time decay (long options have negative theta).
+
+**BS formulas**:
+
+$$\Theta_C = -\frac{S e^{-q\tau} \phi(d_1) \sigma}{2 \sqrt{\tau}} - r K e^{-r\tau} N(d_2) + q S e^{-q\tau} N(d_1)$$
+
+$$\Theta_P = -\frac{S e^{-q\tau} \phi(d_1) \sigma}{2 \sqrt{\tau}} + r K e^{-r\tau} N(-d_2) - q S e^{-q\tau} N(-d_1)$$
+
+**Intuition**: every passing day, the time-value piece of the option erodes. Theta is largest in absolute terms for short-dated ATM options, where gamma is also largest — there's no free lunch: high gamma is paid for in high theta.
+
+**Behavior**:
+
+| Region | Theta (calls) |
+| :--- | :--- |
+| Short-dated ATM | most negative |
+| Long-dated ATM | mildly negative |
+| Deep ITM | small negative or even positive (driven by $-rK e^{-r\tau} N(d_2)$ term — the strike's PV grows toward $K$) |
+| Deep OTM | small negative |
+
+Theta scales as $1/\sqrt{\tau}$ for ATM options (the dominant term). So theta on a 1-day option is $\sqrt{30}$ ≈ 5.5× the theta on a 30-day option of the same strike. **0DTE theta is enormous**.
+
+**Dealer use**: theta is the dealer's *income* if they are net short options (typical for retail-facing market-makers). It funds the cost of rebalancing the gamma hedge in a quiet market. The famous trade-off: dealers are paid theta to take gamma risk; if realized vol > IV, gamma losses exceed theta income; if realized vol < IV, dealer wins.
+
+### Vega — ν = ∂V/∂σ
+
+**Definition**: change in option price per 1% change in implied volatility (formally per unit, but reported per percentage point is standard).
+
+**BS formula** (same for calls and puts):
+
+$$\nu = S e^{-q\tau} \phi(d_1) \sqrt{\tau}$$
+
+**Behavior**:
+
+| Region | Vega |
+| :--- | :---: |
+| Deep ITM | $\to 0$ |
+| ATM | maximum |
+| Deep OTM | $\to 0$ |
+
+ATM vega scales as $\sqrt{\tau}$ — long-dated options have vastly more vega than short-dated. Vega on a 1Y ATM option is roughly $\sqrt{12}$ ≈ 3.46× a 1M ATM option of the same notional.
+
+As **time decreases**: vega at ATM falls (toward zero at expiry).
+
+**Dealer use**: vega is hedged via other options (you can't hedge vega with stock — stock has no vega). This is the *vega book* and it's the second main risk dimension for a vol dealer (after gamma). When IV rises, long-vega positions gain.
+
+**Worked example — vega on a 30-day vs 1-year ATM call**:
+
+For SPX at 5000, $\sigma = 0.16$, $r = 0.05$, $q = 0.02$:
+
+- 30-day ATM ($\tau = 30/365 \approx 0.0822$): $d_1 \approx 0.06$, $\phi(d_1) \approx 0.398$. $\nu = 5000 \cdot e^{-0.02 \cdot 0.0822} \cdot 0.398 \cdot \sqrt{0.0822} \approx 5000 \cdot 0.998 \cdot 0.398 \cdot 0.287 \approx 570$. Per 1 vol point (0.01): \$5.70 per contract per vol point.
+
+- 1-year ATM ($\tau = 1$): $d_1 \approx 0.235$, $\phi(d_1) \approx 0.388$. $\nu \approx 5000 \cdot 0.980 \cdot 0.388 \cdot 1.0 \approx 1900$. Per 1 vol point: \$19.00.
+
+So a 1-year ATM SPX call has about 3.3× the vega of a 30-day. If you're long 1-year vol and IV rises 2 points, you make ~\$38 per contract; if you're long 30-day and IV rises 2 points, you make ~\$11.40. Term structure in vega is the reason long-dated options are the natural vehicle for vol-direction trades.
+
+### Rho — ρ = ∂V/∂r
+
+**Definition**: change in option price per 1% change in risk-free rate.
+
+**BS formulas**:
+
+$$\rho_C = K \tau e^{-r\tau} N(d_2)$$
+
+$$\rho_P = -K \tau e^{-r\tau} N(-d_2)$$
+
+**Behavior**: rho is positive for calls (higher rates make calls more valuable; the synthetic-stock interpretation has cheaper financing), negative for puts. Magnitude scales with $\tau$ — short-dated options have small rho; LEAPS have meaningful rho.
+
+**Dealer use**: largely ignored by single-name traders for short-dated options. Becomes important for LEAPS, long-dated index options, and when rates are moving rapidly (as in 2022–2023). Index option desks track rho but rarely hedge it actively at the per-option level — rate exposure is netted at the desk level.
+
+### Worked example — full greek vector for a single option
+
+To make all of the above concrete, here's the full first-order greek vector for a representative SPX option.
+
+**Setup**: SPX at 5000, $K = 5050$ (1% OTM call), $\tau = 30/365$, $\sigma = 0.16$, $r = 0.05$, $q = 0.02$.
+
+Compute the auxiliary quantities:
+- $\sigma\sqrt{\tau} = 0.16 \cdot 0.287 = 0.0459$
+- $d_1 = [\ln(5000/5050) + (0.05 - 0.02 + 0.0128)(0.0822)] / 0.0459 = [-0.00995 + 0.00352] / 0.0459 \approx -0.140$
+- $d_2 = -0.140 - 0.0459 \approx -0.186$
+- $N(d_1) = N(-0.140) \approx 0.4443$
+- $N(d_2) = N(-0.186) \approx 0.4262$
+- $\phi(d_1) \approx 0.3951$
+
+Now the greeks:
+
+| Greek | Formula | Value |
+| :--- | :--- | ---: |
+| Price $C$ | $S e^{-q\tau} N(d_1) - K e^{-r\tau} N(d_2)$ | $5000(0.998)(0.4443) - 5050(0.996)(0.4262) \approx 2217.4 - 2143.5 \approx 73.9$ |
+| Delta $\Delta$ | $e^{-q\tau} N(d_1)$ | $0.998 \cdot 0.4443 \approx 0.443$ |
+| Gamma $\Gamma$ | $e^{-q\tau}\phi(d_1) / (S\sigma\sqrt{\tau})$ | $0.998 \cdot 0.3951 / (5000 \cdot 0.0459) \approx 0.00172$ |
+| Vega $\nu$ | $S e^{-q\tau}\phi(d_1)\sqrt{\tau}$ | $5000 \cdot 0.998 \cdot 0.3951 \cdot 0.287 \approx 565.5$ |
+| Theta $\Theta$ | (formula) | $\approx -1.61$ per day |
+| Rho $\rho$ | $K\tau e^{-r\tau} N(d_2)$ | $5050 \cdot 0.0822 \cdot 0.996 \cdot 0.4262 \approx 176.4$ |
+
+Interpretation:
+
+- **Price \$73.9**: at the multiplier of 100, that's \$7,390 per contract.
+- **Delta 0.44**: a 1-point SPX move adds $0.44 to the option (\$44 per contract per 1-point SPX move).
+- **Gamma 0.00172**: for each 1-point SPX move, delta changes by 0.00172. Over a 50-point SPX move, delta changes by ~0.086 (from 0.44 to ~0.53).
+- **Vega 565.5 per unit**: per 1 vol point (0.01), the option moves ~\$5.66 (\$566 per contract).
+- **Theta −1.61/day**: about \$161 per contract per day in time decay if all else holds.
+- **Rho 176.4 per unit**: per 1 percentage point (0.01) of rate change, ~\$1.76 (\$176 per contract). Mostly negligible at 30 days.
+
+These five numbers (plus a few of the second-order greeks in §9) are the dealer's risk vector for this single position. Multiply by the contract count and aggregate across the desk and you have the desk's exposure.
+
+### Behavior summary table
+
+For quick reference. Signs are for **long** call/put positions.
+
+| Greek | Long call | Long put | Largest where |
+| :--- | :---: | :---: | :--- |
+| Delta | $+$ | $-$ | Deep ITM (in magnitude) |
+| Gamma | $+$ | $+$ | ATM, short DTE |
+| Theta | $-$ | $-$ | ATM, short DTE (most negative) |
+| Vega | $+$ | $+$ | ATM, long DTE |
+| Rho | $+$ | $-$ | Long DTE |
+
+Dealer convention is *opposite* signs: a dealer short a call is short delta, short gamma, short vega, long theta. Most retail-facing option market-makers are *net short* options across their book — short gamma, short vega, long theta — which is why dealer hedging mechanically *suppresses* realized vol in calm regimes (long-theta income covers small gamma losses) and *amplifies* it in violent regimes (gamma losses overwhelm theta income).
+
+<Callout variant="info" title="The greek signs you must memorize">
+For a single long European call:
+- $\Delta > 0$, $\Gamma > 0$, $\nu > 0$, $\rho > 0$, $\Theta < 0$.
+
+For a single long European put:
+- $\Delta < 0$, $\Gamma > 0$, $\nu > 0$, $\rho < 0$, $\Theta < 0$.
+
+**Gamma and vega are always non-negative for long options.** Theta is always negative for long options (with the rare ITM-call exception when $q > 0$ and dividends loom). Sign confusion is the #1 source of error in dealer-flow narratives.
+</Callout>
+
+## Second-order greeks
+
+These are partial derivatives of the first-order greeks. They explain *how the first-order greeks change* when state variables move. For dealer-flow analysis they are essential — every "vanna rally", "charm pin", "vol-of-vol exposure" claim is a second-order-greek statement.
+
+### Vanna — ∂²V/∂S∂σ
+
+**Definition**: cross-partial of price in spot and vol. Equivalently, $\partial \Delta / \partial \sigma$ (how delta changes with vol) or $\partial \nu / \partial S$ (how vega changes with spot). The two are equal by Schwarz's theorem (mixed partials commute for smooth functions).
+
+**BS formula**:
+
+$$\text{Vanna} = \frac{\partial \Delta}{\partial \sigma} = -e^{-q\tau} \phi(d_1) \cdot \frac{d_2}{\sigma}$$
+
+**Sign**: positive for OTM calls and OTM puts have vanna of opposite signs depending on convention; for $\partial \Delta_{\text{call}} / \partial \sigma$, vanna is positive when $d_2 < 0$ (i.e., OTM calls and ITM puts) and negative when $d_2 > 0$.
+
+**Practical meaning**: when implied vol falls, OTM call delta falls (call is less likely to finish ITM). OTM put $|\Delta|$ falls toward zero (put is less likely to finish ITM, so it looks more like a worthless option).
+
+**Worked numerical example — vanna for a 25Δ put**:
+
+Take SPX at 5000, $\tau = 30/365$, $\sigma = 0.16$, $r = 0.05$, $q = 0.02$. A 25Δ put has $K \approx 4860$ (about 2.8% OTM). Then $d_1 \approx -0.67$, $d_2 \approx -0.72$, $\phi(d_1) \approx 0.318$.
+
+$$\text{vanna} = -0.998 \cdot 0.318 \cdot \frac{-0.72}{0.16} \approx 1.43$$
+
+This is per unit change in $\sigma$. Per 1 vol point (Δσ = 0.01): change in delta is ~0.0143. So a 5-vol-point IV crush moves the put's delta by ~0.072 — meaningful.
+
+For a dealer **long** this put, their position's delta becomes 0.072 *more positive* on the vol crush. To re-hedge to delta-neutral, dealer **sells $0.072 \times 100 = 7.2$ shares** per long-put contract. If the dealer is long 10,000 such puts, that's ~72,000 shares of selling pressure on the vol crush.
+
+But — and this is the punchline of the vanna-rally narrative — dealer is also typically *short* upside calls. The same vol crush *reduces* call deltas. Dealer's short-call delta becomes less negative → they need to *sell* their long-stock hedge against the calls. In aggregate, the call-side selling pressure from vanna often outweighs the put-side selling pressure, **but** the picture flips when you account for the put's delta being closer to ATM in magnitude.
+
+The actual sign of the net flow depends on the strike weighting of dealer book. The classic SPX vanna-rally framing is empirical: in vol-crush events, post-FOMC-style, the net effect tends to be supportive of spot. We'll dissect this carefully in [Module 3, §Vanna](/docs/options-microstructure).
+
+**When it matters in practice**: **after vol crush events** (FOMC, CPI, earnings). Implied vol drops sharply once the event passes. Dealer positioning is typically long OTM puts (sold to protective-put buyers) and short OTM calls (sold to overwriters). When IV falls:
+
+- Long-OTM-put delta moves toward zero (less negative). Dealer's delta from the put position becomes less negative → dealer sells stock to maintain the hedge? No wait — the dealer was *long* puts → has *negative* delta from the puts → as that delta moves toward zero, dealer's overall delta becomes *more positive* → dealer sells stock to neutralize. **But their put hedge against the put position was a long-stock hedge** which they now need less of → so they sell stock less aggressively. Net mechanical effect from the put leg: small spot upward pressure.
+- Short-OTM-call delta: dealer is short the call → has negative delta from the call. As IV falls, call delta drops → dealer's negative delta from the short call shrinks in magnitude → dealer needs less of the long-stock hedge against it → dealer sells stock.
+
+The full effect depends on the put–call balance of the dealer book. The classical "vanna rally" framing is: with dealers long puts and short calls (typical SPX), a vol-down event creates net buying pressure as dealers re-balance their delta hedges. We will work through this carefully in [Module 3, §Vanna](/docs/options-microstructure).
+
+### Charm — ∂²V/∂S∂t = ∂Δ/∂t
+
+**Definition**: how delta changes as time passes (at constant spot, vol). The "delta-decay per day".
+
+**BS formula** (calls):
+
+$$\text{Charm}_C = -\frac{\partial \Delta_C}{\partial \tau} = q e^{-q\tau} N(d_1) - e^{-q\tau} \phi(d_1) \cdot \frac{2(r-q)\tau - d_2 \sigma \sqrt{\tau}}{2 \tau \sigma \sqrt{\tau}}$$
+
+(Note: sign conventions vary across references. Some define charm as $\partial \Delta / \partial t$ — calendar time forward — others as $\partial \Delta / \partial \tau$ — time to expiry. The former is positive when delta is growing as time passes; the latter is its negative.)
+
+**Practical meaning**: an OTM option's delta drifts toward zero as expiry nears (if it stays OTM); an ITM option's delta drifts toward $\pm 1$. Dealers re-hedge as this happens.
+
+**When it matters in practice**: **OPEX week**. With substantial dealer positioning, the charm effect accelerates in the 5 trading days into a monthly expiry. The classical mechanical pattern: in a quiet, positive-gamma regime, dealer short-call delta shrinks → dealer sells less stock → systemic spot drift up. The fabled "OPEX-week drift" is mostly charm + vanna at work.
+
+**Worked example — charm-driven dealer flow over a calendar week**:
+
+Suppose a dealer is short an SPX 5050 call ($\Delta_C \approx 0.44$ per the §8 example) at 30 DTE. They hedge by being long 0.44 × 100 = 44 shares per contract.
+
+Five days pass with spot unchanged at 5000. Now $\tau = 25/365 \approx 0.0685$. Recompute: $d_1 \approx -0.155$ (slightly more negative because $(r-q+\sigma^2/2)\tau$ shrinks), $N(d_1) \approx 0.4385$, so $\Delta \approx 0.438$.
+
+Dealer's hedge needed is now 43.8 shares — they sell 0.2 shares per contract. Aggregate over 100,000 contracts (typical SPX OPEX-week single-strike open interest): the dealer sells 20,000 shares from charm alone *over five days*.
+
+Now consider an OTM call further out, $K = 5200$ (4% OTM): the delta-decay is much sharper. From $\Delta \approx 0.20$ to $\Delta \approx 0.16$ over the same 5 days. Per 100,000 contracts, that's 400,000 shares of dealer selling. Charm-flow is concentrated on the *moderately OTM* strikes where delta is changing fastest in absolute terms.
+
+**Sign reverses on the put side**: dealer short an OTM put → as charm decays delta toward zero (put becomes more clearly worthless), dealer's short-put delta becomes less negative → dealer needs less of the short-stock hedge → **buys** stock. In a typical SPX positioning regime with dealers short both wings, the put-side buying often dominates the call-side selling in dollar terms, which is one reason the OPEX-week net drift is *up*, not down.
+
+### Vomma / Volga — ∂²V/∂σ²
+
+**Definition**: convexity of price in volatility. $\partial \nu / \partial \sigma$.
+
+**Worked example — volga of an OTM strangle**:
+
+SPX 5000, 30-day, 16% IV. 25Δ put at $K = 4860$ ($d_1 \approx -0.67, d_2 \approx -0.72$). 25Δ call at $K \approx 5150$ (by symmetry roughly, $d_1 \approx 0.55, d_2 \approx 0.50$).
+
+For the put: $\nu \approx 5000 \cdot 0.998 \cdot 0.318 \cdot 0.287 \approx 455$. Volga = $455 \cdot (-0.67)(-0.72)/0.16 \approx 455 \cdot 3.015 \approx 1372$.
+
+For the call: $\nu \approx 5000 \cdot 0.998 \cdot 0.343 \cdot 0.287 \approx 491$. Volga = $491 \cdot (0.55)(0.50)/0.16 \approx 491 \cdot 1.72 \approx 844$.
+
+Total long-strangle volga $\approx 1372 + 844 \approx 2216$. Per unit $\sigma$ change, vega changes by 2216 — meaningful even on small IV moves. If IV jumps from 0.16 to 0.20 (4 vol points), vega gain alone is roughly $2216 \cdot 0.04 \approx 89$ per strangle, on top of the direct vega P&L from the IV move.
+
+**BS formula**:
+
+$$\text{Volga} = \nu \cdot \frac{d_1 d_2}{\sigma} = S e^{-q\tau} \phi(d_1) \sqrt{\tau} \cdot \frac{d_1 d_2}{\sigma}$$
+
+**Sign**: positive for OTM calls and OTM puts (where $d_1 d_2 > 0$ — both same sign). Near ATM, volga is near zero. Deep ITM has $d_1 d_2 < 0$ briefly then becomes irrelevant as $\phi(d_1) \to 0$.
+
+**Practical meaning**: vega itself changes when vol changes. Long-volga positions profit from *vol-of-vol* — moves in IV regardless of direction. The cleanest long-volga play is a long OTM strangle.
+
+**When it matters**: vol-shock environments. In March 2020, long-volga (OTM put + OTM call) wings repriced violently as IV blew out. Strangle owners with long volga did exceptionally well even when their delta was approximately neutral.
+
+### Speed — ∂³V/∂S³ = ∂Γ/∂S
+
+**Definition**: how gamma changes with spot.
+
+**Practical meaning**: as spot moves, gamma profile shifts. A dealer who was short max-gamma at $S = K$ now finds the gamma peak has shifted. Speed governs how much that peak shifts. Most relevant for short-dated options with steep gamma curves.
+
+For a swing trader: rarely needed quantitatively. Conceptually: it explains why dealer GEX-flip strikes are not perfectly stable — as spot moves toward them, the flip strike itself migrates a bit (because gamma profile changes). In practice GEX flip is robust enough as a level to be useful.
+
+### Color — ∂³V/∂S²∂t = ∂Γ/∂t
+
+**Definition**: how gamma changes with time.
+
+**Practical meaning**: as expiry approaches, gamma at ATM intensifies and concentrates. Color formalizes the rate. The familiar phenomenon — "gamma sharpens into expiry, especially OPEX week" — is color.
+
+**When it matters**: 0DTE; OPEX week pinning analysis; understanding why a 5-day-to-expiry SPX chain has a wildly different gamma profile from a 30-day chain.
+
+### Zomma — ∂³V/∂S²∂σ = ∂Γ/∂σ
+
+**Definition**: how gamma changes with vol.
+
+**Practical meaning**: vol changes reshape the gamma curve. Higher vol spreads gamma over wider strike range; lower vol concentrates it.
+
+**When it matters**: less commonly discussed than vanna/charm/volga. Comes up in vol-of-vol hedging desks and in modeling how a vol shock would change a dealer's gamma profile (and therefore their hedging mode).
+
+### Why second-order greeks aren't always reported
+
+Vendor dashboards typically only report delta, gamma, vega, and theta as standard. Vanna, charm, and volga are increasingly common on options analytics platforms (SpotGamma, Optionmetrics, SqueezeMetrics) because the dealer-flow narrative around them has gone mainstream. Speed and color are rare — too noisy and too narrow in application.
+
+If your vendor doesn't report a greek, you can compute it numerically by **finite differences**:
+
+$$\text{vanna} \approx \frac{\Delta(S, \sigma + \epsilon) - \Delta(S, \sigma - \epsilon)}{2\epsilon}$$
+
+For $\epsilon \approx 0.001$ (0.1 vol point), this gives a reliable estimate. Same for charm (perturb $\tau$), volga (perturb $\sigma$ on $\nu$), etc.
+
+### Cross-reference — where each shows up later
+
+| Greek | Where unlocked |
+| :--- | :--- |
+| Vanna | [Options Microstructure](/docs/options-microstructure) §Vanna; FOMC vol-crush spot rally; [Macro Overlay](/docs/macro-overlay) §rate-sensitivity vol effects |
+| Charm | [Options Microstructure](/docs/options-microstructure) §Charm; [Calendar & Mechanical Flows](/docs/calendar-mechanical-flows) §OPEX-week drift |
+| Volga | [Options Microstructure](/docs/options-microstructure) §Vol-of-vol; long-strangle structures |
+| Speed | [Options Microstructure](/docs/options-microstructure) §0DTE intraday gamma profile shift |
+| Color | [Options Microstructure](/docs/options-microstructure) §0DTE; [Calendar & Mechanical Flows](/docs/calendar-mechanical-flows) §expiry-week pinning |
+| Zomma | rarely; vol-of-vol regime modeling |
+
+<Callout variant="warning" title="Sign-convention warfare">
+The signs of second-order greeks vary across textbooks and vendor dashboards. The most common slip-up: vanna is sometimes given as $\partial \Delta / \partial \sigma$, sometimes as $\partial \nu / \partial S$ (these are equal in magnitude but get plotted with opposite sign axes), sometimes scaled per "1 vol point" vs "1 unit of $\sigma$". When you read a "GEX dashboard" or a research note, **always check the sign convention before reasoning about direction**. If the dashboard says "dealer vanna is +50M", you need to know whether that means dealers gain from vol-up or vol-down before the number tells you anything.
+</Callout>
+
+## Implied volatility and the vol surface
+
+Up to now we've treated $\sigma$ as a known input. In practice it's the *single hardest input to know* — and the entire dealer-flow framework hangs on how $\sigma$ varies across strikes and expiries.
+
+### What implied volatility is
+
+Black-Scholes gives an option price as a function of $(S, K, \tau, \sigma, r, q)$. All inputs except $\sigma$ are observable. So we can *invert* the formula: given a market price $C^*$ for a specific option, find the $\sigma$ such that $\text{BS}(S, K, \tau, \sigma^*, r, q) = C^*$. That $\sigma^*$ is the **implied volatility (IV)**.
+
+$$\sigma_{\text{imp}}(S, K, \tau) := \{\sigma : \text{BS}(S, K, \tau, \sigma, r, q) = \text{Market}(S, K, \tau)\}$$
+
+IV is *not* a forecast — it's a way to quote an option price in standardized units. A 30-day SPX ATM call quoted at "15 vol" tells you immediately what the option costs (roughly $0.4 \cdot S \cdot 0.15 \cdot \sqrt{30/365} \approx 0.017 S$). It also tells you what realized vol the market is "expecting" *if you assume the BS model is true* — which it isn't, exactly, but the IV is still a useful summary.
+
+### Newton-Raphson for IV
+
+BS price is monotonically increasing in $\sigma$ (vega is always positive for vanilla options), so the inversion has a unique solution. Newton-Raphson:
+
+$$\sigma_{n+1} = \sigma_n - \frac{\text{BS}(\sigma_n) - C^*}{\nu(\sigma_n)}$$
+
+Start with $\sigma_0 = 0.20$ (or a Brenner-Subrahmanyam approximation $\sigma_0 \approx \sqrt{2\pi/\tau} \cdot C^*/S$ for ATM). Three to five iterations typically converges to 1e-6 precision. Edge cases: very deep OTM where vega is tiny → use bisection on a bounded $[\sigma_{\min}, \sigma_{\max}]$; intrinsic-only prices → IV undefined.
+
+```python
+def implied_vol_call(C_market, S, K, tau, r, q=0, tol=1e-6, max_iter=50):
+    sigma = 0.20
+    for _ in range(max_iter):
+        d1 = (np.log(S/K) + (r-q+0.5*sigma**2)*tau)/(sigma*np.sqrt(tau))
+        d2 = d1 - sigma*np.sqrt(tau)
+        price = S*np.exp(-q*tau)*N(d1) - K*np.exp(-r*tau)*N(d2)
+        vega = S*np.exp(-q*tau)*phi(d1)*np.sqrt(tau)
+        diff = price - C_market
+        if abs(diff) < tol: return sigma
+        if vega < 1e-10: break  # avoid divide-by-zero
+        sigma -= diff/vega
+    return sigma
+```
+
+### Why IV varies by strike — the smile/skew
+
+Empirically, IV is *not* the same across strikes for a single expiry. For equity index options it forms a **skew** (or "smirk"): IV is higher for low-strike puts than for high-strike calls, with a relatively steep slope. Single-name equity options often show a **smile**: IV elevated on both wings, lowest near ATM.
+
+The shape of equity-index skew has a clean historical origin: **before October 1987, IV was nearly flat across strikes**. After Black Monday's tail event, OTM puts started commanding a permanent premium — investors were willing to pay extra for crash protection, even relative to a lognormal model's predictions. The skew has persisted ever since.
+
+Rubinstein (1994) documented this regime change definitively. The skew is now an embedded feature of equity index pricing — it implies that under the *risk-neutral* measure, the market is pricing in a fatter left tail than lognormal would imply.
+
+### Why IV varies by expiry — the term structure
+
+A second axis of variation: IV at the same moneyness varies with $\tau$. Typical normal-regime structure:
+
+- **Upward-sloping** (contango): short-dated IV < long-dated IV. The market is calm now but pricing in higher uncertainty later.
+- **Inverted** (backwardation): short-dated IV > long-dated IV. Indicates near-term stress (event risk, earnings, FOMC) that the market expects to subside.
+
+VIX vs VIX3M is one practitioner-grade ratio: VIX/VIX3M > 1 = backwardation = stress regime; VIX/VIX3M < 0.85 = steep contango = complacency. The full term structure is a series of these ratios across the curve.
+
+<VolTermStructureChart />
+
+### The vol surface
+
+Combining the strike axis (skew) and the expiry axis (term structure) gives a 2D surface $\sigma(K, \tau)$ — the **implied volatility surface**. This is the dealer's primary state variable. Every option in their book is priced by interpolating off this surface.
+
+Common parameterizations:
+
+- **Ad-hoc bilinear interpolation** in $(\log K, \tau)$ — the cheap method most software uses.
+- **SVI (Stochastic Volatility Inspired)** — Gatheral 2004's parametric form for total variance $w(k) = \sigma^2(k)\tau$ at fixed $\tau$:
+
+$$w(k) = a + b\!\left(\rho (k - m) + \sqrt{(k-m)^2 + \sigma^2}\right)$$
+
+  where $k = \log(K/F)$ is log-moneyness vs forward, and $a, b, \rho, m, \sigma$ are slice parameters fit to market data. SVI handles arbitrage constraints elegantly and is the dealer-grade industry standard. Calibration is non-trivial (we won't cover it here).
+
+- **SABR** — Hagan et al.'s stochastic-vol-with-skew model, popular in rates and FX.
+- **SSVI** — surface SVI, an extension that ties together term structure consistently.
+
+For a swing trader, you don't need to fit SVI yourself. You need to know:
+
+1. The dealer maintains a surface, updated continuously.
+2. The surface defines greeks for every strike via local IV.
+3. The *shape* of the surface (skew slope, term structure slope) is a tradeable signal in its own right.
+
+### ATM, 25Δ risk reversal, butterfly
+
+Three numbers vol traders quote to summarize a slice of the surface (one expiry):
+
+- **ATM IV**: vol of the ATM strike. Captures level.
+- **25Δ risk reversal (RR)**: $\sigma(25\Delta\, \text{call}) - \sigma(25\Delta\, \text{put})$. Captures the slope/skew at the 25Δ level. For equity indices, RR is typically negative (puts more expensive than calls).
+- **25Δ butterfly (BF)**: $\frac{1}{2}[\sigma(25\Delta\, \text{call}) + \sigma(25\Delta\, \text{put})] - \sigma_{\text{ATM}}$. Captures the curvature/kurtosis at the wings. Always positive in equities.
+
+These three numbers (ATM, RR, BF), per expiry, parameterize the smile. FX traders quote in this format universally; equity vol desks use it less but reference it constantly.
+
+<SkewChart />
+
+### Real-world surface noise
+
+Vendor IV surfaces always have artifacts — wide-spread strikes, low-OI strikes, stale quotes, bad bid-ask. Different fitting methods will smooth or downweight these differently. **Don't reason about a single low-OI strike's IV as if it's reliable.** Trust the surface only where there's volume and tight spreads.
+
+### A note on the volatility "smile" terminology
+
+The historical naming is messy and worth disambiguating once.
+
+- **Smile**: U-shaped IV across strikes. Both wings elevated, ATM lowest. Common in single-name equity, FX (especially crisis times), commodity options.
+- **Skew** (or "smirk"): asymmetric — typically negative-sloped in equity indices (puts more expensive than calls), positive-sloped in some commodity calls.
+- **Reverse skew**: positive-sloped (calls > puts), seen briefly in single-name biotech around binary catalysts or in crowded short-squeeze targets.
+
+Equity *index* options have skew, not smile. Equity *single-name* options often have a smile shape (call wings can be elevated due to acquisition speculation). The two effects coexist in the broader equity options ecosystem.
+
+### Reading the skew — what the slope tells you
+
+The slope of the IV curve in log-strike space encodes information about the *higher moments* of the risk-neutral distribution:
+
+- A flat IV curve → the market is pricing a near-lognormal distribution.
+- A negative slope (puts > calls, equity-style skew) → the market prices a left-tailed distribution. Equivalent to "negative risk-neutral skewness" of returns.
+- A positive slope (calls > puts, "smirk-inverted") → right-tailed risk-neutral distribution. Common in commodity calls, occasionally in single-name biotech around binary catalysts.
+
+**Quantitative shortcut**: the **skew slope** at ATM in delta-space is approximately the risk-neutral skewness of the log-return distribution (up to a constant). When SPX 25Δ RR moves from −2 vol points to −4 vol points, the market has *increased* its assessment of left-tail risk relative to right-tail.
+
+A practitioner-grade single-number skew metric is **SDEX** or the **CBOE SKEW index**. Both attempt to summarize the skew level. Use them with care: SKEW above 140 is sometimes pitched as a crash signal, but the empirical evidence is weak — see [Module 3, §Skew honestly](/docs/options-microstructure).
+
+{/* CHART_NEEDED: name="Vol Surface 3D", description="3D surface plot of σ(K, τ) for SPX with example parametric form (skew + term structure). Slider to cycle between 'normal contango', 'flat regime', 'inverted (stress)' presets. Used to make the 2D-surface concept visceral in §10.", inputs="regime in {normal, flat, stress}; ATM IV in [0.10, 0.40]; skew slope in [-0.05, 0]" */}
+
+### Calibrating the surface — an outline
+
+How a dealer's surface model is fit (high-level):
+
+1. **Pull the OPRA chain** for the underlying. For each expiry slice, get all listed strikes and their bid/ask mid-prices.
+2. **Filter** out illiquid strikes (zero volume, wide spread, stale quotes).
+3. **Convert prices to IV** via Newton-Raphson on each. Use put or call depending on which is OTM (deep-OTM bids are more reliable than deep-ITM bids).
+4. **Fit a parametric form** (SVI, SABR, polynomial in $k$) per expiry slice. Minimize squared deviation between fit IV and market IV, weighted by vega or by inverse spread.
+5. **Tie expiries together** with a no-calendar-arbitrage constraint: forward variance must be non-negative ($T_2 \sigma^2(T_2) \ge T_1 \sigma^2(T_1)$ for $T_2 > T_1$ at each strike).
+6. **Refit during the day** as the surface moves. Some desks refit every minute; some only at hourly snapshots.
+
+The SVI form $w(k) = a + b(\rho(k - m) + \sqrt{(k-m)^2 + \sigma^2})$ has 5 parameters per expiry. The **butterfly arbitrage condition** (positive risk-neutral density at every strike) constrains the parameters — see Gatheral & Jacquier 2014 for the exact inequalities.
+
+You will not implement this for swing trading. You should know that the surface you see on a vendor dashboard (SpotGamma, Optionmetrics, etc.) is *some specific calibration*, and different vendors' calibrations can give visibly different greeks — especially for low-volume strikes.
+
+### Local volatility vs implied volatility
+
+A frequent confusion point. Two different "vol" objects:
+
+- **Implied volatility** $\sigma_{\text{imp}}(K, T)$: a *constant* IV in the BS formula that produces the market price of the option struck at $K$ expiring at $T$. This is the surface dealers calibrate.
+- **Local volatility** $\sigma_{\text{loc}}(S, t)$: an instantaneous volatility *function of spot and time* such that, when you simulate $dS = (r-q) S \, dt + \sigma_{\text{loc}}(S, t) S \, dW$ under $\mathbb{Q}$, you reproduce all the IV-surface prices.
+
+Dupire (1994) gave the formula extracting local vol from the IV surface:
+
+$$\sigma_{\text{loc}}^2(K, T) = \frac{\partial_T C + (r-q) K \partial_K C + q C}{\frac{1}{2} K^2 \partial_{KK} C}$$
+
+Local vol is internally consistent (a single SDE prices everything). Implied vol is a per-option parameterization that's not internally consistent across strikes (you'd get inconsistencies if you tried to model a portfolio of different-strike options with different IVs in the same simulation).
+
+For our purposes: **dealers think and quote in implied vol**; risk systems often run local-vol or stochastic-vol models in the background to produce internally-consistent greeks. The numbers on a chain or dashboard are implied vols.
+
+### The vol surface as the dealer's state variable
+
+Every dealer-flow narrative — vanna rallies, gamma flips, charm decay, skew compressions — is ultimately a statement about how the surface is moving and what hedging that movement requires. We won't push the surface analysis further here; [Module 3, §Skew and term structure](/docs/options-microstructure) builds it out fully. What you need from this section:
+
+- IV is a function of $K$ and $\tau$, not a single number.
+- Equity index surfaces have a persistent negative skew (puts > calls) and a typical contango term structure that flips to backwardation in stress.
+- All greek formulas in §8 use *the local IV at that strike*, not a single ATM IV. Plugging the ATM IV into a deep-OTM put's greek formula will give you the wrong gamma, vega, vanna.
+
+### Sticky-strike vs sticky-delta surfaces
+
+A subtle point that creates a surprising amount of confusion about greek hedging.
+
+When spot moves, the surface $\sigma(K, \tau)$ may move with it in different ways:
+
+- **Sticky-strike**: IV at each fixed strike $K$ stays the same. So if SPX moves from 5000 to 4950, the IV of the 5050 call is unchanged.
+- **Sticky-delta** (or sticky-moneyness): IV at each fixed delta level (say 25Δ put) stays the same. So if SPX moves down, the IV of *what is now the 25Δ put* (a different absolute strike) stays the same — equivalent to the surface translating in strike-space with spot.
+- **Sticky-local-vol**: more complex, derived from a local-vol model.
+
+Real markets sit somewhere between sticky-strike and sticky-delta, depending on regime. **Sticky-strike is the typical short-run convention for small spot moves**; sticky-delta is closer to the truth over multi-day horizons or large spot moves.
+
+Why this matters for greeks: the BS delta $N(d_1)$ assumes the IV doesn't change when spot moves. In reality, on a large spot move, IV moves too — and that's an extra delta exposure (vanna times implied vol move). Practitioners distinguish:
+
+- **BS delta** ($\partial V/\partial S$ at fixed $\sigma$): the textbook delta.
+- **Effective delta** or "smile delta": $\partial V/\partial S$ accounting for how $\sigma(K)$ tends to move when $S$ moves — which depends on the assumed sticky-ness rule.
+
+For a downside put under sticky-strike, BS delta is the answer. Under sticky-delta with a fixed surface shape, the effective put delta is *more negative* than BS delta because the put's IV will rise as spot drops, increasing the put's price further. This adjustment is non-trivial for index options and is why dealers don't run pure BS-delta hedges on long-dated index books.
+
+## Moneyness and contract anatomy
+
+You can't trade options without knowing exactly what a contract represents. This section is the prosaic but critical "how a contract is defined" inventory. Skim if you've live-traded options for years; read carefully if you haven't.
+
+### Strike, expiry, multiplier
+
+- **Strike $K$**: the price at which the option holder has the right to buy (call) or sell (put) the underlying.
+- **Expiry $T$**: the date after which the contract no longer exists.
+- **Multiplier**: the number of underlying units per contract. **100** for standard US equity and ETF options; **100** for SPX options too (so 1 SPX contract on a 5000 level is \$500,000 of notional). Mini and micro contracts have different multipliers.
+
+### Moneyness — formal definitions
+
+- **In-the-money (ITM)**: would yield positive payoff if exercised now. Call: $S > K$. Put: $S < K$.
+- **At-the-money (ATM)**: $S \approx K$. The strict definition is $S = K$; a more useful one is $S = F = S e^{(r-q)\tau}$ (the **forward**), which gives the highest gamma and is what dealers call "ATM-forward".
+- **Out-of-the-money (OTM)**: opposite of ITM.
+
+The cleanest scalar measure is **log-moneyness**:
+
+$$k = \ln(K/F)$$
+
+At-forward $\iff k = 0$. OTM calls have $k > 0$; OTM puts have $k < 0$. SVI and most surface fits use $k$ as the strike axis.
+
+### Intrinsic and extrinsic value
+
+- **Intrinsic value** = $\max(S - K, 0)$ for a call, $\max(K - S, 0)$ for a put. The amount you'd pocket by exercising right now (ignoring time value of money).
+- **Extrinsic value** = total option price − intrinsic value. The "time value" piece. For an OTM option, the entire price is extrinsic.
+
+### OCC option symbol format
+
+US-listed options use the OCC standardized symbol format:
+
+```
+ROOT yymmdd C/P xxxxxxxx
+```
+
+- **ROOT**: 1–6-character underlying symbol (e.g., AAPL, SPX, SPXW, NVDA). Padded with spaces to 6 chars in the official format.
+- **yymmdd**: expiration date.
+- **C/P**: 'C' for call, 'P' for put.
+- **xxxxxxxx**: strike × 1000, zero-padded to 8 digits. So a \$150 strike becomes `00150000`; a \$3.50 strike becomes `00003500`.
+
+Example: `NVDA  260918C00500000` = NVDA \$500 call expiring September 18, 2026.
+
+### AM vs PM settlement
+
+This catches everyone at least once.
+
+- **PM-settled**: option settles at the closing price of the underlying on expiration day. The norm for SPY, single-name equities, SPXW (SPX Weekly), and any contract whose root has a 'W' suffix.
+- **AM-settled**: option settles at the *opening* price on expiration day, calculated via a special opening procedure. SPX (3rd-Friday monthly) is AM-settled. NDX too.
+
+This matters because the AM settlement print is *not* the cash open of the index — it's a derived "Special Opening Quotation (SOQ)" computed from the opening trades of all index constituents. The SOQ can deviate from the cash open by a few index points. **You cannot hedge an AM-settled SPX expiry into the close of the prior day**; the settlement is on the morning *of* expiry.
+
+### Cash-settled vs physically-settled
+
+- **Cash-settled**: at expiry, the writer pays the holder the difference between settlement price and strike, in cash. No shares exchange hands. SPX, NDX, RUT, and most index options are cash-settled.
+- **Physically-settled**: at expiry, the option results in actual delivery of the underlying. SPY, QQQ, all single-name equity options. ITM contracts are auto-exercised; you wake up Monday with 100 shares per call assigned, cash debited.
+
+The auto-exercise threshold at OCC is technically \$0.01 ITM but brokers often have higher thresholds (\$0.05). If you're long an ITM call you don't want to take delivery of, you must close it before market close on expiry day or send a "do not exercise" instruction.
+
+### Options on futures
+
+E-mini S&P 500 futures (ES) options trade on CME. They are **physically settled into the futures contract**, not the cash index. Multiplier is \$50 × ES (vs \$100 for SPX cash). Margin is portfolio-style (SPAN) not Reg-T. Trading hours are nearly 24×5. ES options are the institutional choice for index exposure outside RTH.
+
+VIX options are cash-settled into the **VIX settlement value (VRO)** at the open on Wednesday of expiry — a calculated index value, not the spot VIX. The VRO can differ materially from VIX cash close the night before, which is the source of many "VIX expiry surprise" stories.
+
+### Differences between options on futures and options on cash indices
+
+A subtlety worth knowing because it affects greeks and pricing:
+
+| Feature | SPX cash options | ES futures options |
+| :--- | :--- | :--- |
+| Underlying | S&P 500 cash index | ES futures contract |
+| Drift under $\mathbb{Q}$ | $r - q$ | $0$ (forwards already incorporate carry) |
+| Pricing formula | BS with continuous $q$ | Black '76 — uses $F$ directly |
+| Settlement | Cash, at the index level | Physical, into the futures contract |
+| Trading hours | RTH (9:30–4:15 ET) plus extended for SPXW | ~24/5 |
+| Notional per pt | \$100 (multiplier) | \$50 |
+| Style | European | American |
+
+The Black '76 formula for ES options:
+
+$$C = e^{-r\tau}\!\left[F N(d_1) - K N(d_2)\right], \quad d_1 = \frac{\ln(F/K) + \sigma^2\tau/2}{\sigma\sqrt{\tau}}$$
+
+Effectively, "set $S = F$ and $q = r$" in the BS formula. This is why some references call BS the "spot version" and Black '76 the "forward version" — they're the same equation in different parameterizations.
+
+For greeks: ES option delta is delta with respect to the *futures price*, not the cash index. Because ES = SPX × (small basis), the deltas are nearly identical at the contract level — but if you're hedging an ES option position with SPX shares, you need to adjust for the basis, which is small but nonzero.
+
+### Margin and capital efficiency basics
+
+A short note on how margin works for options because it influences which structures are practical.
+
+- **Reg-T margin** (default for retail equity accounts in the US): long options require full premium paid; short uncovered calls/puts require collateral roughly equal to (premium received) + 20% of the underlying notional minus OTM amount. Box spreads and verticals get spread-margined (only the max loss is held). Defined-risk strategies are far more capital-efficient than naked shorts.
+- **Portfolio margin (PM)**: available to accounts with \$125k+ equity at most US brokers. Computes margin from a 1-day stress scenario over a $\pm 15\%$ spot grid. Vastly more efficient for hedged option books — a delta-neutral strangle might use 1/10th the margin under PM vs Reg-T.
+- **SPAN margin**: for futures and futures options. Uses a 16-scenario stress test. Typically more efficient than Reg-T but less than PM for some structures.
+
+Capital efficiency matters for swing trading because it determines how many contracts you can hold for a given P&L target. A "short volatility" strategy on Reg-T can cost 5× the margin it would on PM, which dramatically alters the appeal.
+
+### Settlement-time gotchas
+
+A few practical-trading items that catch new options traders:
+
+- **Friday afternoon close**: SPXW (PM-settled SPX weeklies) settle at the SPX 4:00 PM ET print. SPY settles at the SPY 4:00 PM print. These can differ by a few hundredths of a percent (basis). For an ITM option, that small difference is real money on size.
+- **Monthly SPX (3rd Friday) AM settlement**: the SOQ is computed from the *opening* trades of all 500 SPX constituents. Some constituents may not open until 9:31–9:45 ET due to opening-cross delays; the SOQ reflects this. **You cannot accurately predict the SOQ from the prior close** — gaps of 5–15 SPX points between Thursday-close and SOQ are routine.
+- **Early exercise on Thursday for monthly SPX**: SPX is European; not an issue. For SPY and single-name, ITM options held overnight risk being assigned. If you're short an ITM put on a name and you don't want the long-stock assignment, close the position by Thursday close.
+- **Auto-exercise threshold**: OCC auto-exercises ITM options unless instructed otherwise. Brokers may have higher thresholds (\$0.05 vs OCC's \$0.01). If you have a long ITM option on Friday close that you forgot about, you wake up assigned.
+
+### Contract specifications — the index/ETF set you'll see most
+
+| Symbol | Underlying | Multiplier | Settlement | Notes |
+| :--- | :--- | :---: | :--- | :--- |
+| SPX | S&P 500 cash index | 100 | AM (3rd Fri); PM (others) | Cash-settled, European. Standard 3rd-Fri is AM; weeklies are PM. |
+| SPXW | S&P 500 cash | 100 | PM | All weekly SPX series; 0DTE expiries (Mon/Tue/Wed/Thu/Fri). |
+| SPY | SPY ETF | 100 | PM | Physical; American-style. 1/10 the notional of SPX. |
+| QQQ | QQQ ETF | 100 | PM | Physical; American-style. |
+| NDX | Nasdaq 100 cash | 100 | AM (3rd Fri); PM (weeklies) | European, cash-settled. |
+| VIX | VIX index | 100 | AM Wed (VRO) | European, cash-settled, VRO settlement. |
+| /ES | E-mini S&P fut | 50 | Physical | Options-on-futures; CME-listed. |
+| Single-name (e.g., NVDA) | Stock | 100 (usually) | PM | American, physical. |
+
+Multipliers can change after corporate actions (splits, special divs); always confirm in the OCC's contract details.
+
+### Worked example — reading an OPRA chain entry
+
+Suppose your platform shows the following row for an SPX option chain on May 9, 2026:
+
+```
+SPX 260619C05500000   Bid 145.20  Ask 146.80  Last 145.90  Vol 1240  OI 18,540  IV 14.8%
+```
+
+Decode:
+- Symbol: SPX June 19, 2026 \$5500 call.
+- Bid \$145.20, Ask \$146.80 — the spread is \$1.60 (1.1% of mid \$146).
+- Last trade \$145.90.
+- Today's volume: 1,240 contracts.
+- Open interest: 18,540 contracts.
+- Implied vol: 14.8% (annualized).
+
+If SPX is at 5450, this option is OTM by \$50 (1.0% of spot). With ~6 weeks to expiry and 14.8% IV, expected absolute move ≈ $5450 \cdot 0.148 \cdot \sqrt{6/52} \approx 274$ pts, so the strike is well within a 1-sigma move and delta should be moderate (you can verify with the formulas in §8).
+
+Notional per contract: \$5500 strike × 100 multiplier = \$550,000 (notional underlying); premium per contract: \$146 × 100 = \$14,600.
+
+### Open interest, volume, and what they mean
+
+Two numbers you'll see on every chain:
+
+- **Volume**: number of contracts traded *today* at this strike/expiry. Resets daily.
+- **Open interest (OI)**: number of contracts currently outstanding (not closed out). Updates overnight.
+
+Volume is a flow measure; OI is a stock measure. The change in OI from one day to the next reflects net new positions: if today's volume is 1000 and OI rose by 600, then 600 contracts of net new positioning was added (and 400 contracts were "round-tripped" — opened and closed within the day).
+
+Why this matters for dealer-flow analysis: **OI is the basis for GEX and dealer-positioning estimates**. A dealer-flow dashboard takes OI per strike, applies an assumption about the dealer's side (typically "dealers short calls, long puts" for SPX), and computes the dealer's gamma exposure. Volume by itself doesn't move dealer positioning; OI changes do.
+
+A useful diagnostic: **OI concentration at a strike** is the precondition for pinning. If 50% of an expiry's OI is at one strike, that strike is a magnet. If OI is dispersed across many strikes, no single magnet exists.
+
+### Bid-ask spread and effective fill
+
+The midpoint of bid and ask is the *theoretical* fair value. Real fills happen at or near the bid (for sell orders) or ask (for buy orders), unless the order is sized to access midpoint via auction or hidden liquidity.
+
+Effective fill costs:
+
+- **Tight ATM SPX**: spreads of 0.05–0.10 points. Cost per round trip: 0.10–0.20 points. On a \$70 option, that's 0.15–0.3% slippage.
+- **Wide single-name long-dated**: spreads of 0.20–1.00 dollars on a \$2–\$10 option. Cost per round trip: 4–10% of premium. Substantial.
+- **Wide deep-OTM**: spreads can be 50% of mid. Trading deep-OTM options at retail liquidity is expensive.
+
+Practitioner lesson: never compute P&L off mid-prices for trades you'd actually have to execute. Your real fill is closer to the touch (ask if buying, bid if selling), particularly on size.
+
+## American vs European, and early exercise
+
+European options can only be exercised at expiry; American options can be exercised at any time. In US markets, single-name equity options are American; index options (SPX, NDX, etc.) are European; ETF options (SPY, QQQ) are American.
+
+### Boundary conditions
+
+For a European call with payoff $\max(S_T - K, 0)$ at expiry:
+
+- $C_E(S, T) = \max(S - K, 0)$ at $t = T$ (terminal condition).
+- $C_E(0, t) = 0$ (zero stock price absorbs).
+- $C_E(S, t) \to S - K e^{-r\tau}$ as $S \to \infty$ (asymptotic).
+
+For an American call: same boundary plus the **early-exercise inequality** $C_A(S, t) \ge \max(S - K, 0)$. This is what makes American option pricing harder — there's no closed form in general; you solve a free-boundary PDE or a binomial/trinomial tree.
+
+### When American calls should be early-exercised
+
+For a **non-dividend-paying** stock, the answer is **never**. The intuition: exercising early gives up the time value of the option (extrinsic) and accelerates payment of the strike (forfeiting the interest you'd earn on $K$ until $T$). On a non-dividend stock, $C_A = C_E$ — the early-exercise feature is worthless.
+
+For a **dividend-paying** stock, early exercise of a call can be optimal *just before the ex-dividend date*. Exercising captures the dividend; not exercising means the dividend reduces the stock by the dividend amount, hurting the call. The decision rule:
+
+> Exercise the American call just before ex-div if the dividend exceeds the *interest on the strike from ex-div to expiry plus the remaining extrinsic value*.
+
+Roughly: **exercise if (dividend) > (extrinsic value of the call) + (carry cost of $K$ over remaining life)**. For deep-ITM calls with little extrinsic and a chunky dividend, exercise; for OTM calls or low-dividend names, don't.
+
+### When American puts should be early-exercised
+
+American puts are early-exercise candidates more often than calls. The reason: exercising a put early gives up extrinsic but **accelerates receipt of $K$ in cash**, which can then earn interest. When the put is sufficiently ITM, the interest earned exceeds the extrinsic forfeited.
+
+The exercise boundary is below some critical stock price $S^*(t)$ — when $S < S^*(t)$, exercise. $S^*$ depends on $r$, $\sigma$, $q$, $\tau$, and is computed numerically (no closed form). For high $r$ and low $\sigma$, $S^*$ is closer to $K$ → more exercise. For low $r$ and high $\sigma$ (modern equity environment for most of the post-GFC period), $S^*$ is well below $K$ → less exercise.
+
+### Worked example — should you early-exercise this AVGO call before ex-div?
+
+Setup: AVGO trading at \$1500. You hold an American call, strike \$1300, expiring in 30 days. Tomorrow is ex-dividend day; the dividend is \$5.00 per share. Current call price: \$202 (intrinsic \$200, extrinsic \$2). Risk-free rate: 5%.
+
+Decision: compare dividend to (extrinsic + carry on strike for remaining life).
+
+- Dividend: \$5.00.
+- Extrinsic forfeited: \$2.00.
+- Carry cost on \$1300 strike for 30 days at 5%: $1300 \cdot 0.05 \cdot 30/365 \approx \$5.34$.
+
+Hmm — \$5.00 dividend vs \$2.00 extrinsic + \$5.34 carry forfeited. Net: $5.00 < 7.34$. **Don't exercise.** The carry on \$1300 over a month (\$5.34) exceeds the dividend (\$5.00), even before counting the lost extrinsic.
+
+Now suppose the dividend is \$8 instead. Then $8 > 2 + 5.34 = 7.34$ — exercise.
+
+The intuitive version: a deep-ITM call with little extrinsic should be exercised early when **the dividend is large enough to exceed the carry cost of the strike** plus the small extrinsic you give up. Single-name dividend-call exercise is a regular event for high-dividend names; for low/no-dividend names like NVDA, never.
+
+<Callout variant="warning" title="The short side of early exercise">
+If you're *short* an American call on a dividend stock, the holder may exercise just before ex-div to capture the dividend. You'd be assigned, lose the dividend (paid to the new holder), and find yourself short stock. Always know which of your shorts are at risk of early exercise around dividend dates and monitor them.
+</Callout>
+
+## Volatility — implied vs realized vs forward
+
+Volatility comes in several flavors. They are not the same number, and confusing them is a common error.
+
+### Realized (historical) volatility
+
+The standard deviation of past log returns, annualized:
+
+$$\sigma_{\text{RV}} = \sqrt{252} \cdot \text{stdev}\!\left(\ln(S_t/S_{t-1})\right)$$
+
+(252 trading days/year is convention.) Computed over a window — RV(20), RV(30), RV(60), RV(252) being typical.
+
+Alternative estimators (Parkinson high-low, Garman-Klass OHLC, Yang-Zhang) use intraday high/low/open/close and are more efficient but conventionally less reported.
+
+### Why several RV estimators exist — efficiency
+
+If returns are truly Gaussian and independent, the close-to-close estimator is unbiased but noisy. With $n$ days, the relative error in $\sigma_{\text{RV}}$ is roughly $1/\sqrt{2n}$. For 20-day RV, that's ~16% relative error — substantial.
+
+Better estimators use intraday data:
+
+- **Parkinson (1980)**: uses high-low ranges. About 4× more efficient than close-to-close. Formula: $\sigma_{\text{Parkinson}}^2 = \frac{1}{4 \ln 2} \langle (\ln H/L)^2 \rangle$.
+- **Garman-Klass (1980)**: uses OHLC. About 7× more efficient than close-to-close.
+- **Yang-Zhang (2000)**: handles overnight gaps and drift. About 14× more efficient than close-to-close. The current best-practice estimator.
+
+Practitioners often use Yang-Zhang for short-window RV estimates (20-day or less) where close-to-close is too noisy. For long windows (60+ days) the estimators converge.
+
+The choice of RV estimator matters when comparing IV to RV: a noisy RV estimate can falsely suggest "IV is way above RV" when in reality IV is close to a properly-estimated RV. Variance risk premium calculations should use a low-noise RV estimator.
+
+### Implied volatility
+
+Defined in §10 — the $\sigma$ that makes BS price = market price. **A forward-looking, risk-neutral quantity**.
+
+### Forward variance and forward vol
+
+Forward variance over $[T_1, T_2]$ is the variance the market is implying for that *future* window, given today's surface. From put-call parity and the variance-swap replication argument, forward variance is observable model-free from the surface.
+
+$$\sigma_{\text{fwd}}^2(T_1, T_2) = \frac{T_2 \sigma^2(T_2) - T_1 \sigma^2(T_1)}{T_2 - T_1}$$
+
+(Using ATM IV as a proxy; the true model-free formula uses the variance-swap-replicated value at each expiry.)
+
+**Worked example — forward variance from VIX and VIX3M**:
+
+VIX = 16 (1-month implied vol), VIX3M = 18 (3-month). Forward variance over month 2 + 3 (the implied vol of the period from 30 days from now to 90 days from now):
+
+- Total variance over 3 months: $0.18^2 \cdot (90/365) = 0.00799$.
+- Total variance over 1 month: $0.16^2 \cdot (30/365) = 0.00210$.
+- Forward variance over months 2–3 (60 days): $(0.00799 - 0.00210) / (60/365) = 0.0359$.
+- Forward vol: $\sqrt{0.0359} \approx 0.190$ or 19.0%.
+
+So even though VIX is only 16, the *forward* IV implied by the term structure for the 30–90 day window is 19. If you sell the front month and buy the third month (a calendar/term-structure trade), you're implicitly long the forward variance.
+
+### The variance risk premium (VRP)
+
+Empirically, **implied volatility is persistently higher than subsequently-realized volatility**:
+
+$$\mathbb{E}^{\mathbb{P}}[\text{RV}] < \mathbb{E}^{\mathbb{Q}}[\text{IV}]$$
+
+For SPX, average IV is ~17–19%, average RV is ~13–15%, a gap of 3–5 vol points that has persisted for decades. This gap is the **variance risk premium**.
+
+The VRP exists because options buyers (institutional protective-put buyers, retail call-buyers) are systematically willing to overpay for vol. Selling vol short is profitable in expectation but has severe tail risk — every short-vol blow-up (Feb 2018 XIV, March 2020, every vol-short fund 2022) is the VRP carry strategy hitting its tail event.
+
+For a swing trader, VRP shows up as:
+
+- The natural P&L of premium-selling strategies (cash-secured puts on names you'd own).
+- The expected drag on outright long-vol portfolio hedges held through calm regimes (they bleed continuously).
+
+### The HV/IV ratio as position sizing
+
+A simple practitioner heuristic: divide *recent* realized vol by *current* implied vol.
+
+$$\text{HV/IV} = \frac{\sigma_{\text{RV}}(20\text{d})}{\sigma_{\text{IV}}(\text{ATM 30d})}$$
+
+When HV/IV > 1: realized has been higher than implied — short-vol structures are unattractive (you're getting paid less than the realized risk).
+
+When HV/IV < 0.7: realized has been low vs implied — vol crush risk to long vol; favorable to short vol *if* you can size for tail risk.
+
+This is not a signal in the alpha sense — it's a position-sizing input. Use as a regime classifier, not as a buy/sell trigger.
+
+### Worked example — annualizing realized vol from daily returns
+
+You have 21 trading days of daily SPX log returns: $r_1, \ldots, r_{21}$. Compute realized vol:
+
+$$\hat{\sigma}_{\text{daily}} = \sqrt{\frac{1}{n-1} \sum_{i=1}^n (r_i - \bar{r})^2}, \quad \hat{\sigma}_{\text{annual}} = \hat{\sigma}_{\text{daily}} \cdot \sqrt{252}$$
+
+Concrete numbers: suppose the mean daily return is 0.0005 and the daily standard deviation is 0.0084. Annualized: $0.0084 \cdot \sqrt{252} \approx 0.0084 \cdot 15.87 \approx 0.133$, or 13.3%.
+
+Compare to current VIX (proxy for 30-day implied vol on SPX). Suppose VIX = 17. HV/IV = 13.3/17 ≈ 0.78.
+
+**Interpretation**: realized has been below implied recently (positive VRP regime). Short-vol structures (e.g., put credit spreads on SPX) are getting paid more than recent realized would justify. Long-vol structures are bleeding. This doesn't tell you direction, but it tells you which side of vol pays you in expectation.
+
+### The ATM IV ≈ realized + premium decomposition
+
+A useful mental model:
+
+$$\sigma_{\text{IV, ATM}} \approx \mathbb{E}^{\mathbb{P}}[\sigma_{\text{RV, future}}] + \text{VRP}$$
+
+So the implied vol of an ATM 30-day option is approximately the *expected* future 30-day realized vol *plus* the variance risk premium. The premium is typically 3–5 vol points for SPX in normal regimes; it can compress to near zero in melt-up regimes (often a warning sign) and blow out to 10+ points in stress regimes.
+
+You can estimate the expected future realized as a simple combination of recent realized and a long-term mean:
+
+$$\mathbb{E}[\text{RV future}] \approx 0.6 \cdot \text{RV}_{20\text{d}} + 0.4 \cdot \text{RV}_{\text{long-term mean}}$$
+
+(The exact weights are empirical and depend on the lookback. Mean-reversion of vol is well-documented; HAR-RV models like Corsi 2009 give more refined weights.)
+
+### The VIX, briefly
+
+VIX is a model-free index calculated from a strip of SPX options across strikes. It estimates the **30-day forward variance under the risk-neutral measure** as
+
+$$\sigma_{\text{VIX}}^2 = \frac{2}{\tau} \sum_i \frac{\Delta K_i}{K_i^2} e^{r\tau} Q(K_i) - \frac{1}{\tau}\!\left(\frac{F}{K_0} - 1\right)^2$$
+
+where the sum is over OTM SPX option mid-prices $Q(K_i)$, $\Delta K_i$ is the strike spacing, $K_0$ is the strike just below forward $F$. (The CBOE white paper has the exact formula.)
+
+Two takeaways:
+
+1. VIX is **not the IV of any single SPX option**. It's a strip-weighted variance proxy. Hence "VIX spiking but ATM SPX IV barely moving" can happen — wing IVs (where the OTM strikes live) can move independently of the ATM.
+2. VIX is the **square root of a variance**, so its level is in vol units. The "VIX = 20" is roughly "the market's implied annualized vol of SPX over the next 30 days, as priced by the strip".
+
+[Module 3, §VIX and term structure](/docs/options-microstructure) digs deeper.
+
+### Why the VIX formula has that strip-weighted form
+
+A brief intuition for the formula. The replication argument from Demeterfi-Derman-Kamal-Zou (1999) shows that *realized variance* of a price process can be perfectly replicated, model-free, by:
+
+- A continuous strip of OTM puts (for the downside contribution to variance), each weighted by $1/K^2$.
+- A continuous strip of OTM calls (for the upside contribution), each weighted by $1/K^2$.
+- A short position in a forward-priced log-contract.
+
+In the limit of a continuous strip across all strikes:
+
+$$\mathbb{E}^{\mathbb{Q}}[\text{Var}(\ln S)] = \frac{2}{\tau}\!\left[\int_0^F \frac{P(K)}{K^2} dK + \int_F^{\infty} \frac{C(K)}{K^2} dK\right] e^{r\tau} - \text{small forward correction}$$
+
+VIX is a discrete-strip approximation of this integral, restricted to listed SPX options. The $1/K^2$ weighting is what comes out of the math — it's not arbitrary; it's the kernel that makes the strip price exact variance.
+
+This is why VIX is sometimes called a **variance swap fair value**: it's directly the price (in vol units) of a 30-day SPX variance swap, model-free.
+
+### What VIX cannot tell you
+
+Three things VIX is not:
+
+1. **Not a forecast of realized vol**. It's the *risk-neutral* forward variance, which by VRP is persistently above the *physical-measure* expected RV. VIX = 20 ↛ "realized vol will be 20%".
+2. **Not the IV of an ATM SPX option**. As noted above, it's a strip integral, weighted toward wings by the $1/K^2$ kernel. ATM SPX 30-day IV and VIX are correlated but not equal — the gap is the contribution of wing IV.
+3. **Not directly tradeable on its own**. You trade VIX *futures* (expiring monthly) and VIX *options* (settling on the VRO at the open of expiry Wednesday). The cash VIX index itself has no underlying; it's a calculation, not a security.
+
+For volatility-product trading, VIX futures' relationship to spot VIX is itself a spread to monitor — VIX1M futures vs spot VIX, VIX3M vs VIX1M, etc., form a term structure that drives the convergence behavior of products like VXX.
+
+## Hedging and replication intuition
+
+The whole point of greeks — and of dealer-flow analysis — is that *somebody* is doing the hedging in the background, and that hedging mechanically moves spot. This section gives you the operational picture before [Module 3](/docs/options-microstructure)'s full treatment.
+
+### What "delta-hedge" means operationally
+
+A market-maker who sells you 100 ATM calls (each 100 shares notional) is short 0.5 × 100 × 100 = 5,000 deltas. To neutralize, they buy 5,000 shares.
+
+Spot moves up \$1. The calls' delta climbs from 0.50 to, say, 0.55 (gamma effect). The market-maker is now short 0.55 × 100 × 100 = 5,500 deltas. They buy another 500 shares to re-neutralize.
+
+Spot moves up another \$1. Delta climbs to 0.60. Buy another 500 shares.
+
+The market-maker is **buying as the market rises** — a textbook short-gamma hedge. The mechanical selling of OTM call premium translates into mechanical *spot buying* on rallies.
+
+The reverse on a sell-off: short-gamma dealer sells stock as the market falls, amplifying the move down.
+
+{/* CHART_NEEDED: name="Dealer Hedge P&L Distribution", description="Histogram of P&L outcomes for a delta-hedged short-call position over realized vol scenarios; shows the long-theta-short-gamma asymmetry and the tail risk. Used in §14 alongside the gamma scalping example.", inputs="hedge frequency in {hourly, daily}; realized vol distribution params" */}
+
+### Long-gamma vs short-gamma flow signs
+
+Tabulating the signs because it's easy to confuse oneself:
+
+| Dealer position | Spot up → Dealer | Spot down → Dealer | Effect on realized vol |
+| :--- | :--- | :--- | :--- |
+| Long gamma | Sells (lock-in profit) | Buys (lock-in profit) | Damping (mean-reverting) |
+| Short gamma | Buys (forced re-hedge) | Sells (forced re-hedge) | Amplifying (trending) |
+
+**A long-gamma dealer is a counter-trend liquidity provider.** They lean against the move — sell rallies, buy dips. This makes realized vol *lower* than it would be in their absence.
+
+**A short-gamma dealer is a trend follower against their will.** They are forced to chase the market — buy rallies, sell dips. This makes realized vol *higher*.
+
+The aggregate sign of dealer gamma — positive or negative — is therefore a regime classifier for realized volatility. This is the **GEX (gamma exposure)** framework, the centerpiece of [Module 3](/docs/options-microstructure). Sign of GEX > 0: dealers are net long gamma → systemic vol-suppression. Sign of GEX < 0 (the "short-gamma regime"): dealers are net short → systemic vol-amplification.
+
+Approximate empirical thresholds for SPX (these vary by methodology):
+
+- Strongly positive GEX (> +\$5B per 1% move): low realized vol, mean-reverting tape, range-bound days.
+- Near zero GEX: regime transition; either direction can dominate.
+- Strongly negative GEX (< −\$2B per 1% move): high realized vol, trending tape, gap-prone.
+
+### Discrete-time hedging error
+
+Black-Scholes assumes *continuous* re-hedging. In practice, dealers re-hedge at discrete intervals (every spot move of $X$ basis points; every $T$ minutes; or by trigger). Discrete hedging introduces an error term:
+
+$$\text{P\&L of hedged position over interval} \approx \frac{1}{2} \Gamma S^2 \!\left[(\Delta \ln S)^2 - \sigma^2 \Delta t\right]$$
+
+This is the **gamma scalping equation** in disguise: when realized variance $(\Delta \ln S)^2$ exceeds expected variance $\sigma^2 \Delta t$, the long-gamma hedger profits; when realized variance is less, they lose.
+
+For a *short-gamma* dealer (the typical case), the signs flip: they profit when realized < implied (the variance risk premium accrues to them) and lose when realized > implied.
+
+### The "instantaneous" hedge fiction
+
+A reminder worth keeping front-of-mind. BS assumes hedges are *instantaneous* — when delta changes, the hedge updates without time delay. In real life, hedge orders take time to execute, prices move during execution, and the hedge ends up imperfect. For very large dealers in fast-moving markets, this slippage is real and is part of the cost of running an option book.
+
+This is the operational reason dealers prefer to be *long* gamma when possible: long-gamma rebalancing locks in profits at each step regardless of small execution slippage; short-gamma rebalancing locks in losses, with slippage adding insult to injury.
+
+### Hedging frequency in practice — three regimes
+
+Real dealer hedging frequency depends on (a) regime gamma magnitude, (b) realized vol, and (c) cost of execution.
+
+- **Calm regime, low absolute gamma**: hedge once or twice a day at session boundaries. Discrete-hedging error is small relative to overall P&L.
+- **Normal regime, modest gamma**: hedge every $X$ basis points of spot move OR every $T$ minutes, whichever comes first. Typical $X = 50$ bp, $T = 30$ min on SPX-sized desks.
+- **Stress regime, high absolute gamma + high vol**: continuous hedging, sometimes triggered by every tick if the gamma magnitude is severe. Cost goes up but the alternative — running unhedged short gamma in a vol shock — is worse.
+
+The hedge-frequency choice is itself a P&L decision: hedging too often pays bid-ask repeatedly; hedging too rarely lets discrete-hedging error accumulate. The optimal frequency depends on the cost of execution vs. the gamma-times-realized-variance benefit of more frequent rebalancing.
+
+### How big is the discrete-hedging error?
+
+Black-Scholes assumes infinitely-frequent rebalancing. In practice, dealers rebalance hourly, daily, or on triggers. Each rebalance interval contributes an error term whose *standard deviation* scales as
+
+$$\text{SD}(\text{discrete hedge error}) \propto \frac{1}{\sqrt{n}} \cdot \frac{1}{2}\sigma^2 S^2 |\Gamma| \tau$$
+
+where $n$ is the number of rebalances over the option's life. So:
+
+- Hedging once → huge error (proportional to the BS price).
+- Hedging $n = 30$ times over a 30-day option (daily) → error roughly 18% of the option's price for a typical BS setup.
+- Hedging $n = 252$ times (essentially intraday) → error ~6% of the price.
+
+For a short-gamma dealer with a balanced book of options across many strikes and expiries, the *aggregate* discrete-hedging error is much smaller because errors at different strikes are uncorrelated and average out.
+
+For a single-strike long-gamma trade ("buy this strangle and gamma scalp it") run by a small trader, the discrete error is *real and large* — and is on top of the bid-ask cost of every hedge. This is one reason gamma scalping as a retail strategy is rarely profitable: the structural negative VRP plus discrete-hedging cost plus bid-ask cost overwhelm the gross gamma profit unless realized vol substantially exceeds implied.
+
+### The path-dependence that BS hedging eliminates
+
+A subtlety. The BS framework says: the *expected* P&L of a continuously-delta-hedged option is exactly zero (after fees). The realized P&L depends on the *realized variance over the period*, which is the same regardless of which path the underlying took to get there.
+
+So a dealer holding a delta-hedged short straddle through a trending market and a dealer holding it through a chop-the-same-spot-into-the-same-realized-variance market should have the same hedged P&L. The *path* doesn't matter — only the *realized variance* does. This is the deep lesson of BS hedging: the option converts a path into its variance.
+
+In reality, discrete hedging breaks this. With fewer rebalances, two paths with identical realized variance but different "shapes" (e.g., big-move-then-reverse vs. small steady drift) can produce different hedged P&L because the gamma is non-linear and the rebalance points sample the path differently. Most of dealer-trade-attribution is decomposing P&L into "vol P&L" (the variance piece) and "rebalance P&L" (the path-shape piece).
+
+### Gamma scalping intuition
+
+A long-gamma trader (long options) re-hedges a moving spot by:
+
+- Buying low (when spot drops, their delta drops — they buy stock to maintain the hedge).
+- Selling high (when spot rises, their delta rises — they sell stock to neutralize).
+
+Each rebalance locks in a small profit proportional to $\frac{1}{2}\Gamma (\Delta S)^2$. Aggregate over many rebalances, that's the gamma scalp's P&L — and it directly equals realized variance times gamma.
+
+Long gamma is paid for via theta. So:
+
+$$\text{Long-gamma P\&L over a period} \approx \frac{1}{2} \Gamma S^2 \sigma_{\text{RV}}^2 \Delta t - |\Theta| \Delta t = \frac{1}{2} \Gamma S^2 (\sigma_{\text{RV}}^2 - \sigma_{\text{IV}}^2) \Delta t$$
+
+(Using the BS relation $|\Theta| = \frac{1}{2} \Gamma S^2 \sigma_{\text{IV}}^2$ for the ATM case with $r = q = 0$.) **The long-gamma trader's P&L is proportional to realized minus implied variance.**
+
+Symmetrically, the short-gamma dealer earns when realized < implied. Across SPX history, that's the typical condition (positive VRP) — which is one mechanism by which the VRP is a structural feature.
+
+### What dealers actually hedge — a partial list
+
+Beyond delta and gamma, dealer desks track and hedge varying subsets of:
+
+- **Vega buckets** — vega aggregated by expiry tenor (e.g., 0-30d, 30-90d, 90-180d, 180-365d, 365d+). Each bucket has independent IV-driver risk.
+- **Skew exposure** — net P&L sensitivity to a parallel skew steepening (the 25Δ RR moving). Hedged by adjusting the put-vs-call balance.
+- **Volga / vol-of-vol** — desks that warehouse vol-of-vol risk hedge at the surface-level by trading wings.
+- **Vanna by tenor** — for SPX at 30-day, vanna is critical (FOMC-style flows); for LEAPS, vanna is negligible.
+- **Charm** — only meaningful within ~10 days of expiry, but in those windows it's substantial.
+- **Cross-asset basis** — VIX vs SPX, SPX vs futures, etc. Mispricings get arbed.
+
+The internal desk language for these is "what's our X-greek exposure" where X is delta, gamma, vega, vanna, charm, or one of the bucketed versions. A lot of dealer-flow narrative in [Module 3](/docs/options-microstructure) is essentially a real-time read on these aggregates.
+
+### Worked example — gamma scalping a 30-day ATM call
+
+Buy 1 SPX 30-day ATM call at \$91.50 (the §6 example) with $\Gamma = 0.0017$ per-share-equivalent. IV: 15%. Spot: 5000.
+
+Day 1: SPX moves +30 points to 5030. Your delta was 0.53 (slightly above 0.5 for ATM-forward). New delta: $0.53 + 0.0017 \cdot 30 \cdot 100 \approx 0.53 + 0.05 = 0.58$. (The factor of 100 is for the SPX point, not the multiplier — gamma is per spot unit.)
+
+You sell $\Delta_{\text{new}} \cdot 100 - \Delta_{\text{old}} \cdot 100 = 5$ "shares" of SPX at 5030 (in practice, sell 0.05 ES contracts or equivalent SPY shares).
+
+Day 2: SPX reverts to 5000. Delta back to 0.53. You buy 5 "shares" back at 5000. Profit on the round trip: $5 \times 30 = \$150$ per option contract per round trip.
+
+Day 3: theta hits — option lost ~\$3.10 (\$310 per contract per day at 30 DTE ATM). Across 5 days, theta is ~\$1500 per contract.
+
+For the gamma scalp to break even on theta, you need realized variance equal to implied: $\sigma_{\text{RV}} \sqrt{T_{\text{period}}} \approx \sigma_{\text{IV}} \sqrt{T_{\text{period}}}$, which means daily moves consistent with the implied vol. For 15% IV, that's daily moves of ~$5000 \cdot 0.15 / \sqrt{252} \approx 47$ points per day. Five days of ±47-point round trips would *just cover* the theta. Bigger moves = scalper wins; smaller moves = scalper loses.
+
+This is exactly the dealer's economics in reverse. A short-gamma dealer collects theta and pays gamma; a long-gamma scalper pays theta and earns gamma. Over the long run, IV > RV (positive VRP), so dealers win, scalpers lose. **Gamma scalping is a structurally negative-expectancy trade unless you can systematically buy mispriced gamma**, which is hard.
+
+### Why dealers care about more than delta
+
+A pure delta-hedger is ignoring: gamma (their hedge profile changes with spot), vega (their position's price changes with vol), theta (income/decay), vanna (delta moves with vol), charm (delta moves with time), volga (vega moves with vol). Each of these is a real risk dimension that shows up in the desk's daily P&L attribution.
+
+Some greeks can be hedged with stock (delta only). The rest must be hedged with other options — and sourcing the right options at the right strike to neutralize, say, vega without changing gamma, is the operational core of vol trading. The unhedged residual is the dealer's risk exposure that everyone in the dealer-flow framework cares about. **It's what produces the mechanical flows we'll spend the rest of the guide quantifying**.
+
+### Lead-in to Module 3
+
+[Module 3](/docs/options-microstructure) takes everything in this section and pushes it further:
+
+- Aggregate dealer gamma exposure (GEX) — the sum of hedged-gamma across all strikes for SPX/single names.
+- The gamma flip strike — where dealer aggregate gamma changes sign.
+- Vanna/charm flow into expiry weeks.
+- 0DTE-specific dynamics (extreme color, intraday gamma profile shifts).
+- Pinning at high-OI strikes.
+- The full skew-and-term-structure framework as a state object.
+
+Read this module's §8 and §9 carefully; that's the math base for all of it.
+
+## Multi-leg structures and combined greeks
+
+Most non-trivial option positions are *combinations* of vanilla calls and puts. Their greeks are the sum (signed) of the constituent greeks. This section enumerates the structures you'll meet most often in the rest of the guide and gives their characteristic greek profile.
+
+### Verticals (debit and credit spreads)
+
+A **call vertical** is long one call at $K_1$ and short one call at $K_2 > K_1$ (debit spread, bullish) — or short the lower and long the higher (credit spread, bearish on a call vertical, but the more common trade is a put credit spread).
+
+Greek profile of a long bull-call spread (long $K_1$, short $K_2$, $K_1 < S < K_2$):
+
+- Delta: $\Delta(K_1) - \Delta(K_2) > 0$ but bounded.
+- Gamma: $\Gamma(K_1) - \Gamma(K_2)$ — could be positive or negative depending on whether spot is closer to $K_1$ or $K_2$.
+- Vega: $\nu(K_1) - \nu(K_2)$ — partially netted; verticals have less vega than outright options.
+- Theta: $\Theta(K_1) - \Theta(K_2)$ — partially netted.
+
+The vertical is a **bounded, lower-vega, lower-gamma** version of the outright. Used when you want directional exposure with reduced premium outlay (and reduced upside).
+
+### Straddles and strangles
+
+A **straddle** is long one call and one put at the *same strike* (typically ATM). A **strangle** is long one OTM call and one OTM put.
+
+Greek profile (long ATM straddle at $K$):
+
+- Delta: $\Delta_C(K) + \Delta_P(K) = N(d_1) + N(d_1) - 1 \approx 0$ for ATM (slightly positive for forward-ATM).
+- Gamma: \\Gamma$ — twice an outright.
+- Vega: \\nu$ — twice an outright.
+- Theta: \\Theta$ — twice the bleed.
+- Volga: positive (more so for strangle).
+
+Straddles and strangles are **bets on volatility, not direction**. Long-straddle wins if realized vol > implied; loses if realized vol < implied. Modulo theta vs. gamma scalping mechanics.
+
+### Iron condor and iron butterfly
+
+**Iron condor**: short OTM call vertical + short OTM put vertical, all same expiry. Net credit. Profits if spot stays in a range.
+
+**Iron butterfly**: short ATM straddle + long OTM put + long OTM call. Net credit. Maximum profit at the central strike.
+
+Both are **short-vol structures** with capped tail loss. Greek profile: short gamma, short vega, long theta. Each has a characteristic "wings up" payoff diagram.
+
+### Calendar (horizontal) spreads
+
+Long one option at expiry $T_2$, short one at expiry $T_1 < T_2$, same strike.
+
+Greek profile:
+
+- Long-vega (long-dated has more vega than short-dated).
+- Vega-decay differential — the calendar bleeds slowly (long-dated theta is small) but earns from skew/term-structure changes.
+- Useful for taking views on the *term structure* of vol, not on level.
+
+### Why combined greeks are aggregated, not signed
+
+A common confusion: how does a "delta-neutral straddle" behave when spot moves? Answer: it doesn't move *initially*, because delta is zero. But it has positive gamma, so if spot moves, delta becomes non-zero, and the position picks up exposure. The position is "delta-neutral at this instant", not "delta-neutral always".
+
+This is why dealers think in greek-vector terms: their book has a delta, gamma, vega, theta, vanna, etc., all summed across positions. Hedging means zeroing out (or constraining) the dimensions they don't want exposure to.
+
+## Common pitfalls — debugging your first dealer-flow analyses
+
+A short list of mistakes that are universal to people new to this material. Worth reading before §15 even though it's a "back of the module" section.
+
+1. **Confusing $\sigma$ as a percentage vs as a decimal.** "20% vol" = $\sigma = 0.20$, not 20. Plug in 20 and your $d_1$ will be enormous. Always check units.
+
+2. **Forgetting to annualize.** RV from daily returns is in *daily* units; multiply by $\sqrt{252}$ for annualized comparison to IV.
+
+3. **Confusing call/put delta signs.** $\Delta_C \in [0, 1]$, $\Delta_P \in [-1, 0]$. A "25-delta put" has $\Delta = -0.25$. Loose talk like "the 25-delta put has delta 25" is universal but technically wrong.
+
+4. **Plugging ATM IV into greek formulas for off-ATM options.** Each strike has its *own* IV from the surface. The greeks must use the local IV, not a single number.
+
+5. **Confusing per-unit-σ vs per-vol-point conventions for vega.** BS gives $\nu$ per unit of $\sigma$; vendors often report per 0.01 (1 vol point), which is $\nu/100$.
+
+6. **Confusing $\tau$ (calendar days/365) vs $\tau$ (trading days/252) in vol scaling.** Both conventions exist. Be consistent within a calculation. Most BS implementations use calendar days; vol scaling for realized vol uses trading days. The mismatch is a frequent source of small bugs.
+
+7. **Computing intrinsic value for an OTM option and getting confused when it's zero.** OTM options have only extrinsic value. The whole price is time value.
+
+8. **Treating dealer-flow narratives as predictions.** A "vanna rally" or "charm pin" is a *flow regime*, not a guaranteed price move. The mechanism creates pressure; whether it shows up depends on whether other flows oppose it.
+
+9. **Ignoring the bid-ask spread in P&L estimates.** Your real fill is at the touch, not mid. P&L computed off mids is fictitious.
+
+10. **Conflating sticky-strike and sticky-delta delta.** BS delta is sticky-strike (fixed-σ delta). Real-world effective delta accounts for the surface moving with spot. The two can differ by 5–15% for downside puts.
+
+11. **Mistaking $N(d_1)$ for risk-neutral exercise probability.** $N(d_2)$ is the risk-neutral probability of finishing ITM. $N(d_1)$ is *delta*. They're related but not the same number.
+
+12. **Forgetting the $e^{-q\tau}$ on dividend stocks.** For SPY, this matters; SPY dividends ~1.3% per year. For NVDA (~0.03% yield), negligible.
+
+## Glossary of symbols and terms
+
+For reference. Cross-checked across the rest of the guide.
+
+| Symbol | Meaning |
+| :--- | :--- |
+| $S$, $S_t$ | Spot price (at time $t$). |
+| $K$ | Strike price. |
+| $T$ | Expiration date. |
+| $\tau$ | Time to expiration ($T - t$), in years. |
+| $r$ | Risk-free rate (continuously compounded, annualized). |
+| $q$ | Continuous dividend yield (annualized). |
+| $\sigma$ | Volatility (standard deviation of log returns, annualized). |
+| $\sigma_{\text{IV}}$ | Implied volatility. |
+| $\sigma_{\text{RV}}$ | Realized (historical) volatility. |
+| $W_t$ | Standard Brownian motion. |
+| $\mu$ | Drift of stock price under physical measure. |
+| $F$ | Forward price, $F = S e^{(r-q)\tau}$. |
+| $C$, $P$ | Call and put prices. |
+| $V$ | Generic option (or derivative) price. |
+| $d_1$, $d_2$ | BS auxiliary variables. |
+| $N(z)$, $\Phi(z)$ | Standard normal CDF. |
+| $\phi(z)$, $n(z)$ | Standard normal PDF. |
+| $\Delta$ | Delta — $\partial V/\partial S$. |
+| $\Gamma$ | Gamma — $\partial^2 V/\partial S^2$. |
+| $\Theta$ | Theta — $\partial V/\partial t$. |
+| $\nu$, $\mathcal{V}$ | Vega — $\partial V/\partial \sigma$. |
+| $\rho$ | Rho — $\partial V/\partial r$. |
+| $k$ | Log-moneyness, $\ln(K/F)$ (sometimes $\ln(K/S)$). |
+| $\Pi$ | A portfolio (typically the BS replicating portfolio). |
+| $\mathbb{E}[\cdot]$ | Expectation. |
+| $\mathbb{P}$, $\mathbb{Q}$ | Physical and risk-neutral probability measures. |
+
+| Term | Meaning |
+| :--- | :--- |
+| GBM | Geometric Brownian motion, the BS underlying model. |
+| Itō calculus | Stochastic calculus suited to processes driven by $W_t$. |
+| SDE | Stochastic differential equation. |
+| PDE | Partial differential equation. |
+| Risk-neutral pricing | Pricing as expectation under $\mathbb{Q}$, under which $S$ has drift $r-q$. |
+| Replicating portfolio | A portfolio of stock + bonds that produces the same payoff as a derivative. |
+| Delta-hedge | Holding $-\Delta$ shares against a long option to neutralize spot risk. |
+| Gamma scalp | Profit from re-hedging a long-gamma position as spot moves. |
+| ATM, ITM, OTM | At-/in-/out-of-the-money, as defined in §11. |
+| Skew | IV varies by strike (typically puts > calls in equity index). |
+| Smile | IV elevated on both wings (single-name pattern). |
+| Term structure | IV varies by expiry. |
+| Vol surface | $\sigma(K, \tau)$ as a 2D function. |
+| RR | Risk reversal — call IV minus put IV at fixed delta. |
+| BF | Butterfly — average wing IV minus ATM IV. |
+| VRP | Variance risk premium — IV minus subsequently-realized vol. |
+| GEX | Gamma exposure — aggregate dealer gamma position, signed. |
+| OPEX | Options expiration (typically 3rd Friday monthly). |
+| 0DTE | Zero-days-to-expiration option (expires same day). |
+| OPRA | Options Price Reporting Authority — the consolidated US options tape. |
+| OCC | Options Clearing Corporation — issues and clears US listed options. |
+| AM/PM settlement | Settlement at open vs close on expiry day. |
+| Cash-settled | Settled in cash (index options). |
+| Physically settled | Delivers underlying shares (single-name, ETF). |
+
+## Exercises
+
+A mix of algebra, numerical computation, and conceptual problems. Difficulty noted; *(N)* requires Python or a spreadsheet.
+
+<Callout variant="exercise" title="Probability and GBM">
+**1.** *(algebra)* Show that for $X \sim \mathcal{N}(\mu, \sigma^2)$, the moment-generating function is $\mathbb{E}[e^{tX}] = \exp(\mu t + \sigma^2 t^2/2)$. Use this to derive $\mathbb{E}[S_T]$ when $\ln S_T \sim \mathcal{N}(m, s^2)$.
+
+**2.** *(algebra)* For a stock with $\mu = 12\%$, $\sigma = 25\%$ under GBM, compute the probability that $S_{2y} < S_0$. Then compute the same thing for $\sigma = 50\%$. Why does higher $\sigma$ make a "down at the end" outcome more likely *despite* the same drift?
+
+**3.** *(N)* Simulate 10,000 paths of GBM with $S_0 = 100$, $\mu = 0.10$, $\sigma = 0.30$, $T = 1$, daily steps. Compare the empirical mean and median of $S_T$ to their theoretical values. Note the gap — that's the variance drag visualized.
+</Callout>
+
+<Callout variant="exercise" title="Itō and Black-Scholes">
+**4.** *(algebra)* Apply Itō's lemma to $f(S) = S^n$ under GBM and write down $d(S^n)$. Show that $\mathbb{E}[S_T^n] = S_0^n \exp(n\mu T + \tfrac{1}{2} n(n-1)\sigma^2 T)$.
+
+**5.** *(algebra)* Verify by direct substitution that the BS European call price $C = S N(d_1) - K e^{-r\tau} N(d_2)$ (with $q = 0$) satisfies the BS PDE $C_t + r S C_S + \tfrac{1}{2} \sigma^2 S^2 C_{SS} = r C$. (You'll need to differentiate carefully and use the identity $S \phi(d_1) = K e^{-r\tau} \phi(d_2)$.)
+
+**6.** *(algebra)* Derive the European put formula from the call formula using put-call parity.
+</Callout>
+
+<Callout variant="exercise" title="Greeks">
+**7.** *(N)* Implement BS price and all 5 first-order greeks plus vanna, charm, and volga in your language of choice. Verify against a published reference (e.g., a CBOE calculator or an established library). For $S = 100, K = 100, \tau = 30/365, r = 0.05, q = 0, \sigma = 0.20$: report $C, \Delta, \Gamma, \nu, \Theta, \rho, \text{vanna}, \text{charm}, \text{volga}$.
+
+**8.** *(algebra)* Show that for a portfolio of European calls and puts on the same stock and expiry, total gamma equals total volga × constant + something — i.e., explore the relation between $\Gamma$ and volga at fixed strike. Hint: differentiate the BS formula carefully.
+
+**9.** *(N)* Plot delta vs spot for a single call, $K = 100$, $\sigma = 0.20$, $r = 0.05$, $q = 0$, for $\tau \in \{1/365, 7/365, 30/365, 90/365, 365/365\}$. Observe the step-function-like sharpening as $\tau \to 0$.
+
+**10.** *(N)* Plot gamma vs spot for the same parameter set as #9. Note where gamma peaks and how it concentrates near $K$ as $\tau \to 0$. Plot vega vs spot for the same — note that vega peaks near ATM but does *not* spike at expiry; it falls toward zero.
+
+**11.** *(algebra)* Show that when $S = K e^{(r-q+\sigma^2/2)\tau}$ (the "vega-max" or strict ATM-forward), $d_1 = \sigma\sqrt{\tau}$ and $\Delta_C = e^{-q\tau} N(\sigma\sqrt{\tau})$. Compute $\Delta_C$ for $\sigma = 0.20$, $\tau = 1$, $q = 0$.
+</Callout>
+
+<Callout variant="exercise" title="IV, surface, and contracts">
+**12.** *(N)* Implement a Newton-Raphson IV solver. Apply it to the SPX option chain (e.g., from `yfinance` or your broker). Plot IV by strike for the front-month expiry. Observe the skew shape.
+
+**13.** *(N)* Compute and plot the term structure of ATM IV across expiries for SPX. (Use the $K$ closest to $F$ for each expiry.) Identify the regime: contango, flat, or backwardation.
+
+**14.** *(N)* For one of your watchlist names with a meaningful dividend (e.g., AVGO or KO), find the ITM call with the most extrinsic value going into the next ex-div date. Compute the early-exercise decision: dividend vs. (extrinsic + carry). Determine whether you (or a rational holder) should exercise.
+
+**15.** *(conceptual)* Decode the OCC symbol `SPXW 261218P05000000`. What does it represent? What's the multiplier? What's the settlement style?
+</Callout>
+
+<Callout variant="exercise" title="Hedging and integration">
+**16.** *(N)* Simulate discrete delta-hedging of a long ATM SPX call. Inputs: $S_0 = 5000$, $K = 5000$, $\tau = 30/365$, $\sigma_{\text{IV}} = 0.16$, daily rebalancing. Generate 1000 paths under GBM with $\sigma_{\text{realized}}$ varied across $\{0.10, 0.13, 0.16, 0.20, 0.25\}$. For each, compute the hedged P&L. Verify that mean P&L $\approx \frac{1}{2} \Gamma S^2 (\sigma_{\text{RV}}^2 - \sigma_{\text{IV}}^2) \tau$.
+
+**17.** *(N)* For SPX (using SPY as a proxy), compute the historical relationship: VIX/VIX3M ratio at $t$ vs. realized SPX vol over $[t, t+20]$ trading days. Plot the scatter. Does VIX/VIX3M < 0.85 systematically precede vol expansions? Does the relationship hold post-2020?
+
+**18.** *(conceptual)* If a market-maker is short 10,000 SPX 5050 calls (the §8 example) and SPX moves from 5000 to 5050 over a single day (no time decay), what is the total hedging adjustment in shares (or SPX units)? What is the dealer's mark-to-market loss on the gamma if you ignore vega?
+
+**19.** *(algebra)* Show that for a delta-hedged long-call position, the instantaneous P&L over $dt$ is $\frac{1}{2} \Gamma S^2 \sigma^2 (Z^2 - 1) dt$ where $Z \sim \mathcal{N}(0, 1)$. Use this to derive the variance of the hedged P&L across $n$ daily rebalances over a 30-day period.
+
+**20.** *(N)* Pick two SPX expiries (e.g., front-month and 3-month-out). For each, compute 25-delta call IV and 25-delta put IV. Compute the 25Δ RR for both. Compare. Is the term structure of skew (RR longer-dated vs RR shorter-dated) stable, or does one expiry have meaningfully steeper skew? Why might this be?
+</Callout>
+
+### Solutions sketch (selected)
+
+For **#2** (zero-skill prediction of being down at the end): with $\mu = 0.12, \sigma = 0.25, T = 2$: drift in log space is $(\mu - \sigma^2/2)T = (0.12 - 0.03125)(2) = 0.1775$. Standardized: $-0.1775/(0.25 \cdot \sqrt{2}) \approx -0.502$. So $P(\ln(S_T/S_0) < 0) = \Phi(-0.502) \approx 0.308$. With $\sigma = 0.50$: drift is $(0.12 - 0.125)(2) = -0.01$, std is $0.5\sqrt{2} \approx 0.707$. Standardized: $0.01/0.707 \approx 0.014$. So $P(\text{down}) = \Phi(0.014) \approx 0.506$. The variance drag rotated the median below the start.
+
+For **#11**: at $S = K e^{(r-q+\sigma^2/2)\tau}$, $\ln(S/K) = (r-q+\sigma^2/2)\tau$, so $d_1 = [(r-q+\sigma^2/2)\tau + (r-q+\sigma^2/2)\tau]/(\sigma\sqrt{\tau}) = 2(r-q+\sigma^2/2)\sqrt{\tau}/\sigma$. Hmm that's not quite $\sigma\sqrt{\tau}$ unless $r = q = 0$. Re-state for the $r=q=0$ case: at $S = K e^{\sigma^2\tau/2}$, $\ln(S/K) = \sigma^2\tau/2$, so $d_1 = (\sigma^2\tau/2 + \sigma^2\tau/2)/(\sigma\sqrt{\tau}) = \sigma\sqrt{\tau}$. With $\sigma = 0.20, \tau = 1$: $d_1 = 0.20$, $\Delta_C = N(0.20) \approx 0.5793$.
+
+For **#15**: SPXW 261218P05000000 = SPX Weekly \$5000 put expiring December 18, 2026. Multiplier 100. **PM-settled, European, cash-settled** (the W-suffix root means weekly = PM-settled SPX series).
+
+For **#18**: dealer is short 10,000 contracts × 100 multiplier × 0.443 delta = 443,000 short deltas. After spot moves to 5050, delta is now ~0.50 (roughly +0.06). New short deltas: ~500,000. Dealer must buy 57,000 SPX-units to re-hedge. Mark-to-market loss on gamma alone: $\frac{1}{2} \Gamma S^2 (\Delta S/S)^2 \cdot 10000 \cdot 100 = 0.5 \cdot 0.0017 \cdot 5000^2 \cdot 0.01^2 \cdot 1{,}000{,}000 \approx \$2.1M$ loss.
+
+## Primary sources
+
+<Sources items={[
+  { authors: "Fischer Black & Myron Scholes", year: "1973", title: "The Pricing of Options and Corporate Liabilities", venue: "Journal of Political Economy 81(3), 637–654", note: "The original derivation. The PDE argument here is essentially what we walk through in §5." },
+  { authors: "Robert C. Merton", year: "1973", title: "Theory of Rational Option Pricing", venue: "Bell Journal of Economics and Management Science 4(1), 141–183", note: "Companion to Black-Scholes; treats American options, dividends, and rigorous boundary conditions." },
+  { authors: "John C. Hull", year: "2021", title: "Options, Futures, and Other Derivatives (11th ed.)", venue: "Pearson", note: "The standard derivatives textbook. Chapters 14–17 cover the BS framework; chapters 19–20 cover the greeks. If you read one supplement to this module, this is it." },
+  { authors: "Sheldon Natenberg", year: "2014", title: "Option Volatility and Pricing (2nd ed.)", venue: "McGraw-Hill", note: "Less mathematical than Hull; better for building intuition on greeks and vol-surface trading. The practitioner-style complement to a textbook treatment." },
+  { authors: "Steven E. Shreve", year: "2004", title: "Stochastic Calculus for Finance II: Continuous-Time Models", venue: "Springer", note: "If you want the rigorous measure-theoretic version of §3–§5. Volume I covers binomial models if you prefer the discrete approach first." },
+  { authors: "Paul Wilmott", year: "2006", title: "Paul Wilmott on Quantitative Finance (2nd ed., 3 vols.)", venue: "Wiley", note: "Comprehensive applied treatment with extensive material on PDEs, finite-difference methods, and exotics. Volume 1 is the most relevant for this module." },
+  { authors: "Euan Sinclair", year: "2013", title: "Volatility Trading (2nd ed.)", venue: "Wiley", note: "The best practitioner book on volatility from a former market-maker. Read alongside Natenberg for §10 and §13." },
+  { authors: "Jim Gatheral", year: "2006", title: "The Volatility Surface: A Practitioner's Guide", venue: "Wiley", note: "Definitive treatment of the vol surface, SVI, and stochastic-vol models. Background reading for §10's SVI mention." },
+  { authors: "Jim Gatheral", year: "2004", title: "A Parsimonious Arbitrage-Free Implied Volatility Parameterization with Application to the Valuation of Volatility Derivatives", venue: "Presentation, Global Derivatives & Risk Management, Madrid", note: "The original SVI paper." },
+  { authors: "Steven L. Heston", year: "1993", title: "A Closed-Form Solution for Options with Stochastic Volatility with Applications to Bond and Currency Options", venue: "Review of Financial Studies 6(2), 327–343", note: "The standard stochastic volatility model. Background for understanding why constant-σ BS is an approximation." },
+  { authors: "Mark Rubinstein", year: "1994", title: "Implied Binomial Trees", venue: "Journal of Finance 49(3), 771–818", note: "Documents the post-1987 emergence of the equity index volatility skew. Cited in §10." },
+  { authors: "Kresimir Demeterfi, Emanuel Derman, Michael Kamal & Joseph Zou", year: "1999", title: "More Than You Ever Wanted to Know About Volatility Swaps", venue: "Goldman Sachs Quantitative Strategies Research Notes", url: "https://emanuelderman.com/more-than-you-ever-wanted-to-know-about-volatility-swaps-the-journal-of-derivatives/", note: "The variance-swap replication argument behind the VIX construction. Background for §13." },
+  { authors: "Peter Carr & Liuren Wu", year: "2009", title: "Variance Risk Premiums", venue: "Review of Financial Studies 22(3), 1311–1341", note: "Definitive academic treatment of VRP. Background for §13." },
+  { authors: "CBOE", title: "VIX White Paper — CBOE Volatility Index", url: "https://cdn.cboe.com/api/global/us_indices/governance/Volatility_Index_Methodology_Cboe_Volatility_Index.pdf", note: "The full formula and methodology behind VIX. Reference for §13's brief VIX section." },
+  { authors: "OCC (Options Clearing Corporation)", title: "Options Symbology Initiative (OSI) reference", url: "https://www.theocc.com/", note: "Authoritative source for OCC option symbol format and contract specifications cited in §11." },
+]} />
+
+## Where to go next
+
+You should now be able to read [Market Structure Fundamentals](/docs/market-structure-fundamentals) and [Limit Order Book Dynamics](/docs/limit-order-book-dynamics) without friction (those modules use very little BS-greek math anyway). The big payoff is when you reach [Options Microstructure](/docs/options-microstructure): every formula in §1 of that module is in §6–§8 here, every second-order greek in its §2 is in §9 here, and every dealer-flow narrative in its §3 onward is built on the hedging intuition in §14 here.
+
+If a single subsection of this module is shaky, the right fix is almost always to *work the exercises for that subsection*, not to re-read. The math is small in volume; what makes it stick is using it.
+
+### A self-test before you move on
+
+Before you turn the page, you should be able to do all of the following without looking back at this module:
+
+1. Write down the BS PDE.
+2. Write the formulas for $\Delta_C, \Gamma, \nu, \Theta_C$ in terms of $S, K, \tau, \sigma, r, q, d_1, d_2$.
+3. Explain (in one sentence each) what charm and vanna are and why they create dealer-hedging flows.
+4. State put-call parity and use it to find a put price given a call price.
+5. Explain why GBM gives lognormal prices, and why the log-drift is $\mu - \sigma^2/2$ rather than $\mu$.
+6. Compute the rough price of an ATM SPX call given $S$, IV, and $\tau$ using the $0.4 S \sigma \sqrt{\tau}$ rule.
+7. Decode an OCC option symbol like `NVDA  260918C00500000`.
+8. Distinguish AM-settled (SPX monthly) from PM-settled (SPXW, SPY).
+9. Explain why a long-gamma trader is paid via gamma scalping but bleeds via theta, and the equation that ties them.
+10. State the variance risk premium and why it persists.
+
+If any of these takes more than 30 seconds to recall, re-read the corresponding section. Mastery is fast retrieval, not familiarity.
+
+### What this module deliberately leaves out
+
+So you know what to expect to learn elsewhere:
+
+- **Pricing of exotic options** (barriers, Asians, lookbacks, baskets). Hull §27, Wilmott §22+ for full coverage.
+- **Stochastic volatility models in detail** (Heston, SABR, rough vol). Gatheral 2006 is the standard reference.
+- **Jump-diffusion and Lévy-process pricing**. Cont & Tankov "Financial Modelling with Jump Processes" (2003) is the classic.
+- **Numerical methods** (finite differences, binomial/trinomial trees, FFT methods). Wilmott vols 2–3.
+- **Risk-neutral measure change formalism** (Girsanov, Radon-Nikodym derivative). Shreve vol 2 §5–§7 is the cleanest treatment.
+- **Continuous local-vol model fitting** (Dupire's formula in detail, no-arb constraints). Gatheral 2006 §1–§4.
+- **Stochastic interest rate models** (Vasicek, CIR, HJM, BGM). For long-dated equity options, you'd want at least Vasicek-flavored rho hedging.
+- **Equity-specific financing details** (HTB rates, locate fees, recall risk on shorts). Real-world practitioner material that Hull & Natenberg both lightly cover.
+
+Each of those topics is a self-contained sub-discipline. None is required for the dealer-flow framework that powers Modules 1–7. If your interest extends to building a vol desk or pricing exotics, that's the next reading list.

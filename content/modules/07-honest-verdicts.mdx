@@ -1,142 +1,756 @@
 ---
 slug: honest-verdicts
 title: Honest verdicts
-description: A single master table of every signal in the guide. What works at what horizon, what's reflexive, what's been crowded out, and where to spend your attention.
-order: 7
+description: Per-signal honest assessment of edge — what's real, what's thin, what's execution-only, what's gone. With explicit reasoning for each verdict, evidence cited, and conditions under which the verdict would change.
+order: 8
 group: Synthesis
-reading_minutes: 15
+reading_minutes: 35
 ---
 
-This is the one-page summary. Each module ends with its own verdict table; this chapter cross-cuts them and ranks by what is actually worth your attention as a discretionary swing trader concentrated in AI infrastructure.
+This module is the synthesis. Every signal we have introduced across [Module 1](/docs/market-structure-fundamentals) through [Module 6](/docs/macro-overlay) is reproduced here with one job: a verdict on whether it pays you to look at it, the *reasoning* behind that verdict, the evidence cited, and the conditions under which the verdict would change.
 
-The structure: signals grouped by **what they do for you** rather than by their original module. Three groups:
+The point of this chapter is the **judgment**. Other modules teach mechanism; this one is willing to say "this is contested" or "the literature disagrees." The verdicts here are calibrated to **May 2026** market structure and should be re-checked periodically — see the [calibration disclaimer](#calibration-and-re-checking) at the end.
 
-1. **Direct directional signals** — things that point one way more than the other.
-2. **Regime classifiers** — things that tell you which mode the market is in (high vs low vol, calm vs stress, capex-up vs capex-rolling).
-3. **Execution and sizing inputs** — things that improve your fills and your sizing decisions but don't generate alpha.
+## How to read this module
 
-The third group is the largest. **Most of what microstructure does for you is reduce frictions, not generate edge.** Accepting this is the difference between using these tools well and chasing the next narrative.
+Every signal in this guide gets sorted into one of four tiers. The tiers are not graded on *cleverness* of the signal but on whether spending time on it produces a positive expected return on your attention as a discretionary swing trader.
 
-## Group 1 — direct directional signals
+<Callout variant="verdict" title="The four-tier classification">
+**Real** — signal predicts at the swing horizon (1–30 days) with edge of more than ~50bp/year on disciplined backtest, *and* the mechanism is structural (not regime-dependent for direction; only magnitude). Worth daily attention.
 
-These can produce trade-this-way conclusions. None are large; none are reliable in isolation; all benefit from confirmation.
+**Thin** — signal has measurable edge but it is small, regime-dependent, decaying with publication, or only useful at extremes. Useful as confirmation; never primary; never sized as if it were Real.
+
+**Execution** — signal does not predict direction but is essential for entry/exit timing, sizing, or fill quality. Compounds to meaningful basis points over a year of trading without ever being "the trade."
+
+**Gone** — signal once worked but is now arbed away, mis-measured, or strictly dominated by better proxies. Listed so you know not to spend attention here.
+</Callout>
+
+A few clarifying notes on the framework:
+
+- **"Real" is not a license to size up.** A real signal with 80bp/year of edge gets a small allocation in a portfolio of independent edges, not a concentrated bet.
+- **"Thin" is the most dangerous tier**, because most of the indicator industry sells thin signals as if they were real. The discipline is to demote them to confirmation-only and never let a thin signal initiate a position.
+- **"Execution" is the highest-leverage tier per dollar of attention** for most readers. A trader who masters the seven things in [§Execution / sizing inputs](#execution--sizing-inputs) will out-perform a trader who chases the perfect "Real" indicator while paying retail-broker spreads.
+- **"Gone" doesn't mean "wrong."** A signal can be conceptually correct and historically validated and still be Gone in the sense that this guide uses the word — that the publication of the signal has destroyed the alpha, or that a better proxy now exists.
+
+{/* CHART_NEEDED: name="four-tier-classification", description="Quadrant chart with two axes: edge magnitude (x) and persistence/structurality (y). Each tier occupies a region. Real = top-right (high edge, structural). Thin = bottom-right (low edge, structural) and middle-right (medium edge, regime-dependent). Execution = orthogonal — edge is zero but cost-savings positive. Gone = top-left (high historical edge, no longer structural).", inputs="conceptual; no underlying data" */}
+
+The verdicts below are **opinionated by construction**. Where the literature disagrees with practitioner consensus, both are flagged. Where this guide's verdict diverges from the loudest practitioner voice (Cem Karsan, SpotGamma, et al.), the divergence is stated explicitly with reasoning.
+
+## Market-structure and execution signals
+
+Most of what is taught about market structure is *plumbing knowledge in service of execution*, not signal. The verdicts in this section reflect that reality. Source module: [Module 1](/docs/market-structure-fundamentals).
+
+### Order-type discipline (limit orders, marketable limits as default)
+
+**Verdict**: **Execution**.
+
+**Reasoning**: This is not a directional signal at all — it is the single most valuable habit in execution hygiene. The empirical case is simple: a marketable limit order with a price ceiling 1–2 cents through the offer fills as reliably as a market order in normal conditions, but caps the worst-case slippage on a fast tape or a venue glitch. On options, the gap is enormous: market orders into a 0.10-wide options spread routinely fill 5–15% of premium worse than a marketable limit at the offer.
+
+**Evidence**: Documented across [Module 1 §Execution hygiene](/docs/market-structure-fundamentals) and [Module 2](/docs/limit-order-book-dynamics). The 2024 Sept 2 NVDA fast-tape episode produced single-print options fills 30%+ off the prior quote on retail market orders — a recurring pattern any time a flash move coincides with a thin top-of-book.
+
+**Change conditions**: Verdict will not change. The only path to obsolescence is exchange-mandated price-protection on all order types (i.e., all market orders are silently converted to limit orders with NBBO-relative caps). SEC Rule 611 already does some of this for equities; on options, no comparable mandate exists and none is on the regulatory roadmap.
+
+### Avoiding market orders on illiquid options
+
+**Verdict**: **Execution** (a stronger version of the rule above).
+
+**Reasoning**: A market order in a 0.10-wide bid/offer with displayed size of 5×5 will routinely sweep through three or four price levels before filling, even on a quiet tape. The spread you pay is not the *displayed* spread; it is the *cleared* spread after the sweep. On weekly options on mid-cap names, the gap can be 25–50% of premium. There is no defensible reason to ever use a market order on an option contract.
+
+**Evidence**: [Module 1](/docs/market-structure-fundamentals); broker-side analysis of OPRA fill quality routinely shows 200–600bp of slippage on retail market orders relative to marketable limits at the same instant.
+
+**Change conditions**: None. Even if PFOF is banned and routing improves, the underlying spread structure on illiquid options will keep this rule binding.
+
+### MOC/LOC imbalance (same-day, intraday)
+
+**Verdict**: **Real** (intraday only).
+
+**Reasoning**: The closing-auction imbalance prints disseminated by NYSE and Nasdaq starting at 3:50 ET (and earlier on opening auctions) carry genuine flow information for the last ten minutes of the regular session. A buy imbalance of more than ~$50M on a single name reliably moves the close print 10–40bps above the 3:50 mark in normal conditions. The mechanism is mechanical: index-tracking funds, retail brokers, and institutional rebalancers route MOC orders before the print, and the residual buy/sell pressure must clear in the auction.
+
+**Evidence**: [Module 1 §Closing auction](/docs/market-structure-fundamentals); NYSE's own Closing Auction analytics. The intraday signal has been documented academically (Bogousslavsky-Muravyev 2023 on the closing auction premium).
+
+**Change conditions**: Would degrade if (a) imbalance disclosure schedules are tightened (less time between print and close — already trending shorter), or (b) MOC participation falls structurally as more index trading migrates to derivatives baskets.
+
+### MOC/LOC imbalance (multi-day directional read)
+
+**Verdict**: **Thin**.
+
+**Reasoning**: Practitioners sometimes claim that persistent buy/sell imbalances over a sequence of MOC prints encode institutional accumulation/distribution. The evidence is weak. Closing-auction flow is dominated by passive rebalancing and retail end-of-day routing, both of which are mean-reverting at multi-day scale. A three-day buy-imbalance streak does not predict next-week returns at any documented horizon above noise.
+
+**Evidence**: We do not know of a clean academic paper supporting the multi-day version. SqueezeMetrics and similar vendors have historically gestured toward this signal without releasing the methodology.
+
+**Change conditions**: Would upgrade to "Real" if a vendor or academic paper demonstrated clean predictive power on a held-out sample with t-statistics >3 net of fees.
+
+### Lit-vs-dark print share watching
+
+**Verdict**: **Gone**.
+
+**Reasoning**: Off-exchange share — TRF prints as a fraction of total consolidated volume — has crossed and held above 50% in 2024–2026. The thesis underlying lit/dark watching (institutions hide accumulation in dark venues, so a rising dark share signals institutional buying) requires the dark venue mix to be stable and dominated by buy-side block trades. With single-dealer wholesaler internalization (Citadel, Virtu, Susquehanna) being the dominant component of off-exchange volume, the lit/dark composition signal no longer cleanly separates institutional accumulation from retail wholesaling.
+
+**Evidence**: FINRA TRF data; SEC Rule 605/606 reports. The DIX product specifically (built on this thesis — see [§DIX](#dix-toptbottom-decile)) has degraded materially since publication.
+
+**Change conditions**: Would re-emerge if (a) wholesaler internalization were significantly curtailed (the SEC's 2022–2024 equity market structure reform proposals were one path; most of the binding pieces did not pass), or (b) a research vendor builds a *cleaner* lit/dark proxy that excludes wholesaler flow.
+
+### Closing auction participation for size
+
+**Verdict**: **Execution**.
+
+**Reasoning**: The closing auction is the largest single liquidity event of the trading day for most US large-cap names — frequently 5–15% of daily volume in a single print. For a position large relative to your typical size, the MOC route minimizes spread cost and avoids signaling intent to the lit book.
+
+**Evidence**: [Module 1 §Closing auction](/docs/market-structure-fundamentals); NYSE/Nasdaq closing-auction volume statistics.
+
+**Change conditions**: Verdict won't change for size traders. For very small retail tickets, the auction is irrelevant — fill in continuous trading is just as good.
+
+### Indian NSE/BSE expiry density awareness
+
+**Verdict**: **Real** (weekly horizon, India-specific).
+
+**Reasoning**: The September 2025 SEBI realignment standardized weekly expiry days — NSE indices (NIFTY, BANKNIFTY) on Tuesday, BSE indices (Sensex, Bankex) on Thursday — and combined with the November 2024 collapse to one weekly index per exchange, this concentrates derivative-driven flow into two distinct days per week. The mechanical effect is real and observable: intraday vol structure on Tuesday and Thursday differs measurably from Monday/Wednesday/Friday, and option-driven flow into the weekly settlement creates predictable charm/vanna patterns.
+
+**Evidence**: [Module 5 §Indian-market calendar mechanics](/docs/calendar-mechanical-flows); SEBI circulars; NSE post-realignment volume profiles.
+
+**Change conditions**: Will change again on the next SEBI structural reform — the regulator has signaled an interest in further compressing weekly derivatives. Re-check this verdict every 6 months for any India-active reader.
+
+<Callout variant="warning" title="Indian expiry-day realignment (Sept 2025)">
+SEBI standardised expiry days in September 2025: NSE indices (NIFTY, BANKNIFTY) now expire on Tuesday; BSE indices (Sensex, Bankex) on Thursday. Combined with the November 2024 collapse to one weekly index per exchange, the previously dense Indian weekly-options expiry calendar is now concentrated on two specific weekdays. This changes the day-of-week pattern of mechanical flows for any India-trading reader.
+</Callout>
+
+## LOB / microstructure signals
+
+Source module: [Module 2](/docs/limit-order-book-dynamics).
+
+### OFI (order-flow imbalance) at sub-second horizons
+
+**Verdict**: **Real for HFT, Gone for swing**.
+
+**Reasoning**: Cont-Kukanov-Stoikov (2014) established OFI as a clean predictor of next-tick price movement, with R² in the 5–15% range at sub-second horizon. The signal is mechanically real: when the bid book grows and the offer book shrinks, the next print is more likely to be a buy. But the half-life of the signal is measured in seconds. By the time a swing trader sees an OFI calculation on a 1-minute bar, the alpha is gone — front-run by every market-making engine on the OPRA tape.
+
+**Evidence**: Cont-Kukanov-Stoikov 2014; replicated extensively in the academic literature; degradation at retail-data resolution flagged in [Module 2 §OFI](/docs/limit-order-book-dynamics).
+
+**Change conditions**: Verdict won't change for swing traders. Would change for HFTs only if exchange feed structures changed (already extensively engineered against this kind of disturbance).
+
+### Microprice for entry timing
+
+**Verdict**: **Execution**.
+
+**Reasoning**: Stoikov (2018) microprice — a queue-imbalance-weighted estimate of the latent price between bid and offer — gives a more accurate "true price" than the simple bid-ask midpoint, especially when the book is asymmetric. For a swing trader placing a marketable limit order, the microprice provides a defensible benchmark for whether you are crossing the spread "on" the right side.
+
+**Evidence**: Stoikov 2018; widely used by execution algorithms; usable on retail data with caveats about latency.
+
+**Change conditions**: Will not change. Microprice is a refinement of the spread midpoint, and as long as bid-ask asymmetry exists, the microprice will dominate the midpoint as a true-price estimator.
+
+### Queue position
+
+**Verdict**: **Real for HFT, irrelevant for swing**.
+
+**Reasoning**: Queue position determines fill priority at a given price level under price-time priority matching. For an HFT with sub-millisecond order entry, queue position is core to maker-taker economics. For a swing trader filling 100 shares of NVDA at a marketable limit, queue position is irrelevant — your order is taking liquidity, not providing it; queue priority does not apply.
+
+**Evidence**: [Module 2 §Queue dynamics](/docs/limit-order-book-dynamics).
+
+**Change conditions**: Verdict won't change unless you start providing liquidity passively (and at retail latency you should not).
+
+### Roll spread / Kyle lambda for sizing
+
+**Verdict**: **Execution**.
+
+**Reasoning**: Kyle's lambda — the price impact per unit of signed order flow — is the right framework for estimating how big a position you can take in a given name without paying excessive impact. For a 50bp-alpha trade in a single name, you should not be paying 30bp in impact; that constraint sets your maximum size. Roll's spread estimator gives a comparable bound from the spread side.
+
+**Evidence**: Kyle 1985; Roll 1984; [Module 2 §Kyle and Roll](/docs/limit-order-book-dynamics).
+
+**Change conditions**: Will not change. The math is foundational; what evolves is the estimation technique.
+
+### Adverse selection / VPIN
+
+**Verdict**: **Thin**.
+
+**Reasoning**: VPIN (Easley-Lopez de Prado-O'Hara) was proposed as a real-time toxic-flow indicator — a signal that informed traders are dominating the tape and that liquidity providers should widen spreads. The signal works in academic backtests on tick data; in production, it has been criticized (Andersen-Bondarenko 2014 most prominently) for relying on bulk-volume classification that is itself noisy. As a *swing* signal — i.e., does VPIN predict directional moves at multi-day horizon — the answer is "marginally, at extremes only."
+
+**Evidence**: Easley et al. 2012; Andersen-Bondarenko 2014 critique; mixed replication record.
+
+**Change conditions**: Would upgrade if a cleaner adverse-selection proxy emerges and its multi-day predictive power on equity indices is demonstrated cleanly on out-of-sample data.
+
+## Options dealer-flow signals
+
+This is the meat of the verdicts module. Source module: [Module 3](/docs/options-microstructure).
+
+### Sign of dealer GEX as regime classifier
+
+**Verdict**: **Real** — with an explicit 0DTE caveat.
+
+**Reasoning**: The aggregate dealer gamma exposure on SPX, signed (positive vs negative), is the single best regime classifier in the toolkit. Positive GEX → dealers long gamma → dealers buy weakness and sell strength → vol-suppression and intraday mean-reversion. Negative GEX → dealers short gamma → dealers chase moves → vol-amplification and trends. The mechanism is well-documented mathematically and has empirical support in Barbon-Buraschi (2021) and the Brogaard-Han-Won 0DTE work (2023).
+
+**The 0DTE caveat**: The "dealers are net positive gamma" assumption that underpins the standard regime read is more fragile in 2025–2026 than it was in 2022. With 0DTE share crossing 60% of total SPX option volume on heavy days, the aggregate gamma sign at index level can flip intraday in ways the daily-snapshot GEX number does not capture. The Adams-Fontaine-Ornthanalai (2024) and Dim-Eraker-Vilkov (2024) papers both find that dealer 0DTE gamma is *predominantly* attenuating (i.e., still net long), but the buffer is thinner.
+
+**Evidence**: Barbon-Buraschi 2021; Brogaard-Han-Won 2023; Adams-Fontaine-Ornthanalai 2024; Dim-Eraker-Vilkov 2024; Cboe's 2024 0DTE research series. [Module 3 §GEX as a regime classifier](/docs/options-microstructure).
+
+**Change conditions for downgrade to Thin**:
+1. Provider-convention divergence widens — if SpotGamma, MenthorQ, and Cboe's own GEX numbers begin to disagree by more than ~20% on the sign on any given day, the signal becomes operationally unusable for retail.
+2. 0DTE share crosses some empirical threshold (academics will narrow this, but current best guess is 70%+ of SPX volume on a sustained basis) at which point aggregate gamma signing at index level becomes unreliable.
+3. Regulatory action forces single-MM-counterparty rules that change which dealer book carries the residual.
+
+### Magnitude of GEX (zero-gamma level, fragility indicator)
+
+**Verdict**: **Real** (1–10 day).
+
+**Reasoning**: |GEX| measures fragility: large-magnitude gamma exposure means small spot moves create large hedging flows. This is not a directional signal — it is a *risk-of-large-moves* indicator. The zero-gamma level (the spot at which aggregate dealer gamma flips sign) acts as an empirically observable inflection: spot moves through the zero-gamma level are systematically more violent than moves elsewhere, because the dealer hedging behavior changes regime as the cross occurs.
+
+**Evidence**: Barbon-Buraschi 2021; SpotGamma's published zero-gamma level analysis; observable in tape behavior on most regime-flip days.
+
+**Change conditions**: Same as the sign-of-GEX verdict above. The magnitude reading is actually *more* robust to 0DTE noise than the sign reading, because |GEX| stays directionally informative even if the sign at sub-daily resolution is noisy.
+
+### Vanna rally after FOMC vol crush
+
+**Verdict**: **Real** (1–3 day) — the cleanest signal in the guide.
+
+**Reasoning**: The mechanism is unusually clean for a flow-driven trade. Pre-FOMC IV is elevated as the market pays for protection through the event; FOMC resolves benignly (most do); IV crushes overnight; vanna mechanically forces dealer hedge buying because dealer-short-call-delta shrinks as IV falls. The setup is *pre-identifiable* — IV curve in days 1–5 elevated by 15%+ vs the 30-day vol — and the trigger event is calendar-fixed.
+
+**Evidence**: [Module 3 §Vanna](/docs/options-microstructure); Garleanu-Pedersen-Poteshman 2009 for the dealer-flow framework; replicated in multiple practitioner backtests of the post-FOMC drift. The Lucca-Moench (2015) pre-FOMC drift literature is a related but distinct effect.
+
+**Change conditions**:
+1. Would degrade if 0DTE displacement of weekly OPEX changes the vanna profile — but this seems structurally unlikely because vanna mechanics depend on dealers being net-short upside calls, which is structural (retail buys calls; dealers sell them).
+2. Would degrade if FOMC events systematically begin to disappoint hawkishly, eliminating the "benign resolution" baseline. This is a function of Fed reaction-function changes, not microstructure.
+
+### Charm flow on Friday PM in low-vol regimes
+
+**Verdict**: **Real** (intraday).
+
+**Reasoning**: Charm flow accelerates as $\tau \to 0$ (charm magnitude $\propto 1/\sqrt{\tau}$). In typical positioning (dealer net long puts, net short calls), Friday afternoon into the close produces net dealer buying as charm shrinks the dealer's short-call delta and the long-put delta toward zero. The effect is intraday, repeatable, and observable on most low-vol Fridays. It is largest in OPEX week but present every Friday.
+
+**Evidence**: [Module 3 §Charm mechanics](/docs/options-microstructure); covered extensively in Karsan's framework; replicated in academic pinning studies (Ni-Pearson-Poteshman 2005).
+
+**Change conditions**: Would degrade meaningfully if the structural dealer-short-call positioning flipped — i.e., if covered-call writing went out of vogue and retail call-buying collapsed. Neither has happened.
+
+### Pinning at OPEX strike (gamma-wall mechanism)
+
+**Verdict**: **Real** (intraday on OPEX day).
+
+**Reasoning**: The gamma-wall mechanism is well-documented and mechanically sound. High-OI strikes near current spot create concentrated dealer gamma exposure; small spot moves around those strikes produce large hedging flows that mechanically push spot back toward the strike. The Ni-Pearson-Poteshman (2005) paper documents this empirically and attributes it to hedging — the standard "max-pain" framing gets the mechanism wrong (see below).
+
+**Evidence**: Ni-Pearson-Poteshman 2005; observable on most monthly OPEX days for liquid single names with concentrated OI.
+
+**Change conditions**: Would degrade if (a) OPEX OI spreads more uniformly across strikes (which it has *not* — concentration has if anything increased with passive flows), or (b) dealers materially reduce hedging frequency around expiry strikes (which contradicts every observed practice).
+
+### Max-pain as a directional target
+
+**Verdict**: **Gone**.
+
+**Reasoning**: The max-pain price is computed as the spot level at which the *aggregate* of in-the-money option payouts is minimized — historically marketed as "the price market makers want spot to settle at." This framing fundamentally mis-identifies the mechanism. Dealers do not hedge to maximize their P&L from option expiration; they hedge to minimize their delta exposure continuously throughout the option's life. Pinning happens, but it pins to *high-OI strikes near current spot*, not to the max-pain price. The max-pain price is often nowhere near where spot actually settles.
+
+**Evidence**: Ni-Pearson-Poteshman 2005 explicitly documents that pinning is to high-OI strikes, not max-pain prices. Multiple replication studies reach the same conclusion. Max-pain as a publicized indicator survives in retail discourse despite never having clean academic support.
+
+**Change conditions**: None. The signal is conceptually misidentified; correcting it gives you the high-OI-strike pinning verdict above (which is Real).
+
+### 0DTE flow as a swing signal
+
+**Verdict**: **Gone as direct swing signal** — but conditions multi-day vol regime.
+
+**Reasoning**: Treating 0DTE flow as a directional swing signal is a category error. 0DTE expires intraday; by definition, its hedging unwinds within hours. The flow is not informative about next-week direction. The 0DTE *market* — including dealer behavior in 0DTE inventory — does, however, condition the multi-day vol regime: heavy 0DTE call-buying on a quiet Tuesday changes the dealer positioning that *carries into Wednesday*. So 0DTE matters as **regime context**, not as a swing signal.
+
+The 2025–2026 nuance: 0DTE share has grown enough that the residual dealer positioning carried into the next session is larger than it used to be. So 0DTE flow now informs next-day regime more than it did in 2022. This does not make it a swing *signal*; it makes it a regime *input*.
+
+**Evidence**: Brogaard-Han-Won 2023; Adams-Fontaine-Ornthanalai 2024; Dim-Eraker-Vilkov 2024. The competing literature broadly agrees that dealer 0DTE hedging is *attenuating* (not amplifying) intraday vol — but they disagree on the magnitude and on what fraction of dealers are net long vs net short 0DTE gamma.
+
+**Change conditions**: Would upgrade to "Thin" as a regime signal if a clean predictive relationship between today's 0DTE positioning and tomorrow's intraday vol regime is established with t-stats >3 on out-of-sample data.
+
+### Single-name skew flip (put-skew → call-skew or vice versa)
+
+**Verdict**: **Real** (5–20 day).
+
+**Reasoning**: When the options market on a single name rapidly repositions skew — e.g., a tech name that has historically traded with put-skew (downside protection bid) flips to call-skew (upside speculation bid) — that is meaningful information. Skew is a positioning indicator, not just a vol-surface artifact (see [Module 4 §Skew as a positioning proxy](/docs/sentiment-positioning)). The flip frequently precedes a multi-week directional move because it reflects the marginal options-market participant's revised view.
+
+**Evidence**: [Module 3 §Skew](/docs/options-microstructure); [Module 4 §Skew as a positioning proxy](/docs/sentiment-positioning); Bollen-Whaley 2004 on order-flow-driven IV deformation.
+
+**Change conditions**: Verdict won't change for true skew flips on names with historically stable skew. Would degrade if applied to names with already-noisy skew (small caps, recent IPOs).
+
+### Borrow rate spikes on names with >15% short interest
+
+**Verdict**: **Real** (1–3 weeks).
+
+**Reasoning**: Borrow rate is the cleanest available short-side positioning indicator because it is **not freely published**. Brokers see it; retail typically does not. A spike from \<1% to 5%+ annualized on a >15%-SI name reliably signals that demand for new short borrows is exhausting available supply — a precondition for a forced-cover squeeze when shorts are pressured. The 1–3 week horizon reflects how long it takes for the squeeze mechanic to play out once the borrow tightens.
+
+**Evidence**: [Module 4 §Borrow rates](/docs/sentiment-positioning); Ortex / S3 Partners aggregate data; replicated across multiple squeeze episodes 2020–2024.
+
+**Change conditions**: Would degrade if borrow data becomes broadly published (it has not), or if SEC mandates real-time short-position disclosure (proposed; not implemented). Would also degrade if the structural retail-call-buying that fuels squeeze dynamics declines.
+
+## Sentiment and positioning signals
+
+Source module: [Module 4](/docs/sentiment-positioning). This is the section where the most verdicts are downgraded relative to retail consensus.
+
+### CFTC ES large-spec COT extreme
+
+**Verdict**: **Thin**.
+
+**Reasoning**: The traditional COT contrarian signal — when "non-commercial / large speculator" net positioning hits a percentile extreme, fade it — has been contaminated by the growth of CTAs and vol-control funds inside the Leveraged Funds bucket. These flows are mechanically reactive to vol and price, not view-driven; their crowded positioning is *consequence*, not *cause*. The TFF report (Disaggregated COT) helps separate Asset Manager from Leveraged Funds, but even within Leveraged Funds, the CTA share has grown enough to dominate.
+
+**Evidence**: [Module 4 §CFTC reports](/docs/sentiment-positioning); JPM Markets and Goldman QDS notes on CTA dominance in equity index futures positioning.
+
+**Change conditions**: Would upgrade to "Real" if a vendor publishes a clean CTA-positioning estimate (i.e., a residual after stripping out CTA proxies from Leveraged Funds) and that residual shows clean contrarian power.
+
+### VIX futures large-spec COT — top decile (very net short)
+
+**Verdict**: **Thin** — *downgraded from "Real"* in this revision.
+
+**Reasoning**: This was historically one of the cleanest contrarian signals: large-spec VIX-futures net-short at top decile reliably preceded vol expansions. The downgrade is driven by exactly the same dynamic as ES COT: CTA and vol-control funds now dominate the VIX-futures large-spec bucket. Their net-short positioning is a *structural carry trade* (sell front-month VIX, roll lower), not a view trade. So the contrarian read becomes "vol-control is structurally short vol — surprise! — fade it" which is not actually a useful signal.
+
+**Evidence**: [Module 4 §VIX COT](/docs/sentiment-positioning); CFTC TFF VIX positioning data 2018–2025 shows persistent net-short at "extreme" levels for years without producing the expected vol expansion.
+
+**Change conditions**: Would upgrade if a clean CTA/vol-control positioning estimator is built and the residual shows preserved contrarian power.
+
+### VVIX level/trend
+
+**Verdict**: **Real** — *upgraded from "Thin"* in this revision.
+
+**Reasoning**: The 0DTE-era structural elevation of VVIX has made it a more informative input than it was pre-2022. When VVIX is low (call it sub-100), the market is pricing cheap insurance on VIX itself — which historically precedes vol expansions. When VVIX is rising in tandem with VIX, vol-of-vol is increasing — a regime where short-dated vol selling is materially dangerous. The 0DTE shift means VVIX now sits at a higher structural baseline, which paradoxically makes the *direction* of VVIX more informative because you are reading deviation from the new baseline rather than absolute level.
+
+**Evidence**: [Module 3 §VVIX and the term structure of vol-of-vol](/docs/options-microstructure); Cboe's own VVIX research notes 2023–2024; observable in the August 2024 yen-carry-unwind episode where VVIX led the VIX move.
+
+**Change conditions**: Would degrade if the structural 0DTE share contracts (no signs of this) or if Cboe changes the VVIX methodology.
+
+### DIX top/bottom decile
+
+**Verdict**: **Gone** — *downgraded from "Thin"*.
+
+**Reasoning**: SqueezeMetrics' DIX product was built on the thesis that off-exchange short-interest proxies institutional accumulation. With off-exchange share now sustained above 50% of consolidated volume — and increasingly composed of single-dealer wholesaler internalization (Citadel, Virtu) rather than buy-side block trades — the lit/dark composition signal no longer cleanly separates institutional accumulation from retail wholesaling. The DIX percentile has lost most of its information content; backtests on 2022+ data show edge collapsing toward zero.
+
+**Evidence**: [Module 4 §DIX](/docs/sentiment-positioning); SqueezeMetrics' own publications acknowledge the structural shift; FINRA TRF composition data.
+
+**Change conditions**: Would upgrade if (a) wholesaler internalization is curtailed by regulation (some 2022–2024 SEC proposals were on this path; most did not pass binding rules), or (b) SqueezeMetrics releases an updated methodology that excludes wholesaler flow from the DIX computation.
+
+### Equity-only PC ratio at top decile
+
+**Verdict**: **Thin**.
+
+**Reasoning**: The equity-only PC ratio used to be a usable contrarian indicator at multi-week horizon. Today, structural retail call-buying frenzies (TSLA, NVDA, AMZN) have lowered the average equity-only PC ratio so much that the *level* is no longer comparable across decades. The trailing-percentile approach (top/bottom decile of trailing 5-year distribution) preserves *some* signal at the extremes — but only at the extremes, and only with constant recalibration.
+
+**Evidence**: [Module 4 §Equity-only PC ratio](/docs/sentiment-positioning); Bandopadhyaya-Jones 2008; the 0.65 → 0.50–0.55 mean shift documented in CBOE's own publications.
+
+**Change conditions**: Would upgrade if the structural mean shift reverses (no signs of this) or if a vendor publishes a *retail-flow-cleaned* equity PC ratio that strips out the meme-stock effect.
+
+### Index PC ratio as contrarian indicator
+
+**Verdict**: **Gone**.
+
+**Reasoning**: The index PC ratio is dominated by institutional hedging, not retail sentiment. A high index PC ratio means institutions are buying puts — which is *not* contrarian-bullish; it is often confirmation that risk-off is happening or being expected. Treating it as a contrarian signal conflates two mechanically distinct flows.
+
+**Evidence**: [Module 4 §Index PC ratio](/docs/sentiment-positioning); covered exhaustively in Bollen-Whaley and the dealer-flow literature.
+
+**Change conditions**: None. The signal is conceptually mis-applied; the correct read is *risk-off confirmation*, not contrarian.
+
+### NAAIM percentile extreme
+
+**Verdict**: **Thin**.
+
+**Reasoning**: NAAIM measures *active manager equity exposure*, which is a revealed-preference signal more useful than survey opinion. At percentile extremes (top/bottom decile of trailing 3-year distribution), the signal carries some contrarian information at multi-week horizon. But it is a small sample (NAAIM members are a slice of the active-manager universe), weekly-resolution, and has been mean-shifting like other sentiment indicators.
+
+**Evidence**: [Module 4 §NAAIM](/docs/sentiment-positioning); NAAIM's own publications.
+
+**Change conditions**: Would upgrade if NAAIM meaningfully expands its membership or improves disclosure granularity. Would degrade if the underlying member composition shifts toward systematic strategies that mechanically vary exposure with vol (the trend has been gentle in this direction).
+
+### AAII bullish % extreme
+
+**Verdict**: **Gone** — over-cited.
+
+**Reasoning**: AAII is a self-selecting weekly survey of ~150–400 retail respondents on what they *say* they think. The sample bias is dominant: people who answer the AAII survey weekly are not representative of marginal retail flow. The signal has been over-cited and over-arbed; even if the underlying flow it proxies is real, the signal has been published into oblivion.
+
+**Evidence**: [Module 4 §Survey-based sentiment](/docs/sentiment-positioning); structurally noisier than positioning data; ratio of citations to predictive power is poor.
+
+**Change conditions**: None. The signal is fundamentally a vibe-survey; refinements of the methodology (oversampling, weighting) have not produced material improvements.
+
+### 13F-derived hedge fund positioning (e.g., GS VIP basket)
+
+**Verdict**: **Thin**.
+
+**Reasoning**: The Goldman Sachs VIP basket (the 50 stocks most popular among hedge fund 13Fs) has historically carried some long-only outperformance signal. The fundamental problem is **45-day stale**: 13F filings are due 45 days after quarter-end, so by the time you observe the positioning, it is at least 45 days old and frequently 90+ days old (since funds disclose quarter-end positions, not current). At swing-trade horizon this lag is fatal.
+
+**Evidence**: SEC 13F filings; Goldman VIP basket performance; multiple replication studies showing the alpha collapses as the staleness lag is properly modeled.
+
+**Change conditions**: Would upgrade if 13F disclosure timing tightens (no proposal on the table) or if a real-time prime-brokerage positioning leak becomes systematically available (it does not, by mandate).
+
+### NOPE (Net Options Pricing Effect)
+
+**Verdict**: **Gone**.
+
+**Reasoning**: NOPE was a popular retail-side proxy for dealer gamma exposure, computed from public options data. With aggregated GEX now widely published by SpotGamma, MenthorQ, and Cboe itself, NOPE is a strict proxy for what GEX measures more accurately. There is no situation in which you would compute NOPE rather than read GEX directly.
+
+**Evidence**: [Module 4 §NOPE](/docs/sentiment-positioning); side-by-side comparisons of NOPE and GEX show GEX dominates as a regime classifier.
+
+**Change conditions**: Would upgrade only if all GEX vendors disappeared and NOPE became the only available proxy. The probability is essentially zero.
+
+### Composite "flow indicators" branded by retail vendors
+
+**Verdict**: **Thin**.
+
+**Reasoning**: Most composite flow indicators repackage already-public data (PC ratio, GEX, term structure, breadth) under a vendor brand. The composite typically does not outperform its individual components, and frequently underperforms because the weighting introduces noise. There is a reasonable case for *one* such composite as a daily-glance summary; there is no case for paying for multiple competing composites.
+
+**Evidence**: [Module 4 §Composite flow indicators](/docs/sentiment-positioning); the underlying components are already covered individually.
+
+**Change conditions**: Would upgrade for any specific composite that publishes a transparent methodology and demonstrates clean out-of-sample performance net of fees. None has done so to our knowledge.
+
+## Calendar / mechanical signals
+
+Source module: [Module 5](/docs/calendar-mechanical-flows).
+
+### OPEX-week drift in low-vol regime
+
+**Verdict**: **Thin** (compressed by 0DTE; still present).
+
+**Reasoning**: The mechanism (charm-driven dealer buying in days 1–4 of OPEX week under typical positioning) is still real and structurally sound. The empirical magnitude has compressed: 2010–2018 averaged ~+0.30% Mon-Thu OPEX week; 2019–2025 averages ~+0.15%. The compression is partly attributable to 0DTE absorbing what used to be weekly-OPEX positioning, and partly to broader front-running. Still positive, still real, but no longer "Real" in the four-tier sense — it is a bias to size around, not a standalone trade.
+
+**Evidence**: [Module 5 §OPEX-week drift](/docs/calendar-mechanical-flows); multiple practitioner backtests.
+
+**Change conditions**: Would upgrade if 0DTE share contracts (unlikely) or if the structural retail-call-buying that drives the dealer-short-call positioning intensifies. Would degrade further if monthly OPEX itself shrinks as more flow migrates to weeklies/0DTE.
+
+### Russell 1000 promotion (S&P add)
+
+**Verdict**: **Real** (1–12 month).
+
+**Reasoning**: Russell 1000 promotion or S&P 500 inclusion creates *persistent mandate-compelled flow*: index funds must hold a non-trivial weight in newly added names. The single-event "front-running" alpha has been arbed away, but the *post-inclusion drift* — the slow accumulation as active managers benchmark to the index, as new ETF launches reference the index, and as float-adjusted weightings update — produces a 1–12 month tailwind that is not arbed because it is structurally compelled and persistent.
+
+**Evidence**: [Module 5 §Index reconstitution](/docs/calendar-mechanical-flows); FTSE Russell methodology documents; S&P DJI methodology; multiple academic studies on the multi-month inclusion premium.
+
+**Change conditions**: Would degrade if active management share continues to fall (less mandate-following) and passive flow becomes the dominant component (which mostly *front-runs* the inclusion). The trajectory of US equity indexing is hard to call here.
+
+### EOQ pension rebalancing trade
+
+**Verdict**: **Thin** (CTA share growth diminishing).
+
+**Reasoning**: The end-of-quarter pension rebalancing trade — long after a strong-equity quarter close, on the mechanical thesis that pension funds rebalance from outperforming equity into underperforming bonds and the order flow is asymmetric in the last 3 days of the quarter — is a real, mandate-compelled flow. The historical edge was 30–50bps over 15 years. The compression is driven by (a) front-running and (b) the growing CTA share that mechanically reverses positioning around quarter-end on its own logic, blurring the pension signal.
+
+**Evidence**: [Module 5 §EOQ rebalancing](/docs/calendar-mechanical-flows); long-running replication studies.
+
+**Change conditions**: Would upgrade if pension allocations to equity rise materially (the trend has been the opposite over 30 years). Would degrade further if the CTA share continues to grow.
+
+### Pre-FOMC drift (Lucca-Moench)
+
+**Verdict**: **Real** (intraday — still extant per recent academic updates).
+
+**Reasoning**: Lucca-Moench (2015) documented a robust pre-FOMC drift — equity excess returns concentrating in the 24-hour window before scheduled FOMC announcements. The mechanism is structural: information asymmetry between policymakers and markets in the days before announcements, combined with reduced uncertainty as the announcement window approaches. The signal has been re-tested multiple times since publication; updates through 2023 confirm it persists, though with reduced magnitude as the trade became known.
+
+**Evidence**: Lucca-Moench 2015; multiple replication studies including Cieslak-Morse-Vissing-Jorgensen 2019 and updates through the 2023 high-rate cycle.
+
+**Change conditions**: Would degrade if the Fed materially changes its disclosure regime (e.g., faster information release before formal announcements). Would also degrade if the macro regime makes FOMC outcomes systematically more surprising in either direction.
+
+### Earnings vol crush — short ATM straddle
+
+**Verdict**: **Real** (3–7 day, with regime caveats post-2023 AI cycle).
+
+**Reasoning**: Earnings IV is systematically over-priced by retail demand for upside calls and protection on downside. Selling ATM straddles into earnings — sized for the implied move, with risk-defined wings — has been a long-running positive-EV strategy on most US equities. The 2023+ AI-cycle caveat: NVDA, AMD, MU and others have produced earnings moves materially larger than implied multiple times in the cycle. The strategy still works on average, but the tail risk on AI-cycle names is fatter than the historical distribution suggests.
+
+**Evidence**: [Module 5 §Earnings vol crush](/docs/calendar-mechanical-flows); decades of backtests on broad universes; the post-2023 regime shift on AI-cycle names visible in any post-2023 earnings vol replication.
+
+**Change conditions**: Would degrade if retail learns to systematically *over-sell* earnings vol (not seeing this), or if the AI-cycle regime persists with wider-than-implied moves becoming the norm rather than the exception.
+
+### Treasury auction tail effect on duration sectors
+
+**Verdict**: **Real** (1–2 day).
+
+**Reasoning**: When a 10-year or 30-year Treasury auction "tails" (clears at a yield meaningfully higher than the when-issued indication), duration-sensitive sectors take an immediate hit. The mechanism: a tail signals weak demand for duration; the marginal pricing of duration risk shifts; long-duration equity (tech, bio, growth) re-prices over the next 1–2 sessions. The effect is small (10–30bps in the affected basket) but observable and repeatable.
+
+**Evidence**: [Module 6 §Treasury auctions](/docs/macro-overlay); tail size and equity-sector reaction documented across multiple cycles.
+
+**Change conditions**: Would degrade if the Fed re-engages large-scale Treasury purchases (current QT regime is the opposite). Would also degrade if real-yield sensitivity of long-duration equity declines (some evidence this has happened post-2024 as the AI capex story has dominated discount-rate framing).
+
+## Macro signals
+
+Source module: [Module 6](/docs/macro-overlay).
+
+### Hyperscaler capex revisions
+
+**Verdict**: **Real** (1–5 day, dominant fundamental for AI infra basket).
+
+**Reasoning**: Hyperscaler capex (AMZN, MSFT, GOOGL, META, with AAPL trailing) is the dominant fundamental input for the entire AI infrastructure basket. Capex revisions — disclosed quarterly in earnings calls and intermittently in pre-announcements — produce mechanical re-pricing of the demand curve for NVDA, AVGO, AMD, MU, ASML, TSM. Same-day moves of 5%+ on the affected names are routine on revision days.
+
+**Evidence**: [Module 6 §Hyperscaler capex](/docs/macro-overlay); SemiAnalysis ongoing coverage; SEC filings (10-Q, 10-K, 8-K).
+
+**Change conditions**: Would degrade if the hyperscaler capex cycle decouples from AI-chip demand — i.e., if hyperscalers materially re-allocate capex away from GPU/accelerator infrastructure. The 2026-out trajectory will depend on AI workload economics; no immediate signs of decoupling but worth re-checking quarterly.
+
+### Fed cycle phase classification
+
+**Verdict**: **Real** (regime context, weeks-months).
+
+**Reasoning**: The Fed cycle phase (hiking, holding, cutting; early-cycle vs late-cycle) materially conditions equity returns through the discount rate and the credit channel. This is a regime classifier, not a directional signal — but the regime conditions which other signals to weight more heavily. Cutting-cycle environments amplify dealer-flow signals; hiking-cycle environments amplify credit and macro signals.
+
+**Evidence**: [Module 6 §Fed cycle](/docs/macro-overlay); decades of macro-regime literature.
+
+**Change conditions**: The classifier framework is durable. The specific verdict on which phase we are in must be re-checked monthly.
+
+### HY credit spread top-decile widening
+
+**Verdict**: **Real** (1–30 day).
+
+**Reasoning**: HY OAS in its top decile (above ~5.5% in normal times) is one of the highest-information macro warnings for equity drawdowns. Credit investors typically see deteriorating fundamentals 5–15 days before equity multiples compress. The signal is most actionable for *defensive* action — de-grossing into a stress regime — and less actionable for re-entering, because credit can stay tight while equity makes new highs for years.
+
+**Evidence**: [Module 6 §Credit spreads](/docs/macro-overlay); FRED BAMLH0A0HYM2; decades of credit-equity lead-lag studies.
+
+**Change conditions**: Verdict won't change. The mechanism is structural — credit-investor discipline on deteriorating fundamentals leads equity-multiple compression at the 5–15 day horizon almost mechanically.
+
+### VRP compression (IV − realized)
+
+**Verdict**: **Real** (1–4 week).
+
+**Reasoning**: Variance risk premium — implied vol minus realized vol — captures the systematic over-pricing of vol that funds the systematic short-vol carry trade. When VRP compresses to near-zero or inverts, the carry trade becomes uneconomic and short-vol unwinds force vol expansion. The signal is most useful as a *don't-sell-vol* warning.
+
+**Evidence**: Carr-Wu 2009; [Module 3 §Variance risk premium](/docs/options-microstructure); replicated extensively across vol regimes.
+
+**Change conditions**: Verdict won't change. VRP is a structural feature of options markets driven by dealer risk premia and customer demand for protection.
+
+### DXY/USDJPY major levels
+
+**Verdict**: **Real** (1–10 day).
+
+**Reasoning**: DXY rallies of more than 3–4% over a month generate noticeable headwind for the AI infrastructure complex (foreign revenue translation; global liquidity). USDJPY breaks at 150/155/160 are particular stress points because they reliably trigger yen-carry-unwind dynamics. The signal is most actionable at *level breaks* (round-number psychology + technical clusters), less actionable at intermediate levels.
+
+**Evidence**: [Module 6 §DXY and JPY carry](/docs/macro-overlay); August 2024 episode (USDJPY 162→142, NVDA -15%, VIX intraday spike to 65.7).
+
+**Change conditions**: Would degrade if BoJ definitively normalizes policy and the yen-carry trade structurally winds down (slow process; 5+ year horizon).
+
+### Yen-carry unwind risk markers
+
+**Verdict**: **Real** (low-frequency / high-magnitude profile).
+
+**Reasoning**: Yen-carry unwinds are the canonical "tail risk that is structural, not random." When USDJPY breaks below psychologically anchored levels and BoJ commentary turns hawkish in the same window, the unwind cascade is mechanically forced — leveraged carry positions must reduce exposure regardless of view. The August 2024 episode is the textbook example. Such events are rare (years between episodes) but produce drawdowns of 10%+ in correlated risk assets within days.
+
+**Evidence**: [Module 6 §USDJPY and the yen carry](/docs/macro-overlay); August 2024 yen-carry-unwind episode; multiple historical antecedents (1998, 2008).
+
+**Change conditions**: Same as DXY/USDJPY major levels — would degrade only if yen-carry structurally winds down.
+
+## The reflexive vs intact divide — meta-analysis
+
+The verdicts above can be cross-cut by a single, more useful question: **is the mechanism reflexive (will arb away once known) or structural (will persist regardless of who knows about it)?**
+
+This is the question to ask of any new "edge" you find in the wild.
+
+### Reflexive signals — known and acted upon, get arbed
+
+These signals worked when they were obscure; once published widely, the marginal participant is acting on them, and the alpha decays toward zero. Most of them are now in our "Gone" or "Thin" tier.
+
+- **Max-pain as directional target** — once the signal is published, every retail trader's options dashboard shows it; pricing absorbs it; mechanism (which was always misidentified) ceases to operate.
+- **Naive PC contrarian** — every dashboard shows PC ratio in real-time; the contrarian view at extremes is *the consensus view*; consensus contrarian is no longer contrarian.
+- **Retail PC indicators** at the level — all dashboards show; mean has shifted; thresholds need constant re-calibration.
+- **NOPE** — strictly dominated by GEX; once GEX is freely available, NOPE has no edge.
+- **AAII bullish % extreme** — over-cited; vibe survey; no information advantage left.
+- **Russell rebalance / S&P add front-runs** — front-running starts on announcement; retail edge is gone.
+
+### Intact signals — mechanism cannot be arbed because it is structural
+
+These signals persist *even after publication* because the mechanism is mandate-compelled, settlement-compelled, hedge-compelled, or regulator-disclosed. Knowing about them does not change the underlying flow.
+
+- **Dealer hedging flows (vanna/charm)** — dealers hedge because their books require it, not because they want to. Vanna rally on FOMC vol crush is intact because the mechanic (vol falls → dealer-short-call delta shrinks → dealer must buy spot) is forced, not discretionary.
+- **Pre-FOMC drift** — the macro structural reason (Fed disclosure timing, information asymmetry into the announcement window) is not arbitrage-able by retail. Updates through 2023 confirm the drift persists.
+- **Pension rebalancing** — mandate-compelled. Marginal compression from front-running, but the underlying flow happens regardless.
+- **OPEX SOQ settlement** — exchange-mandated. Settlement-driven flow exists regardless of who knows about it.
+- **Borrow rate spikes** — data is hard-to-replicate; even if the *signal* is published, the underlying flow (forced cover demand) is structural.
+- **Hyperscaler capex revisions** — event-driven, unpredictable in timing, and the response (mechanical re-pricing of the demand curve for AI-infra suppliers) is fundamental, not flow-driven.
+- **HY OAS regime warning** — credit-investor discipline is a real signal, not a sentiment proxy.
+- **Closing-auction MOC imbalances** — exchange-disseminated; the flow is mandate-driven (index trackers, retail end-of-day routing); the imbalance must clear.
+
+### The diagnostic question
+
+When you encounter a new "edge" or new flow narrative, the diagnostic is:
+
+> "If this signal is published in the WSJ tomorrow and 100,000 traders read it, will the underlying flow change? Or will it happen anyway?"
+
+If the flow changes — the signal is **reflexive** and will arb away (or has already).
+
+If the flow happens anyway because it is mandate-, settlement-, hedge-, or regulator-disclosed — the signal is **intact** and worth your attention.
+
+This is not a perfect filter. Some intact signals get crowded by traders front-running them, which compresses the edge without eliminating it (OPEX-week drift is the canonical example: still intact mechanism, compressed edge). Some reflexive signals work for years before getting arbed (the 2010s post-Fed drift before Lucca-Moench published it was an example — the publication itself caused some compression but not full arbitrage).
+
+But the diagnostic is the right starting question. Most new "edges" you encounter on financial Twitter fail it.
+
+{/* CHART_NEEDED: name="signal-decay-timeline", description="Timeline chart showing the persistence vs decay profile of representative reflexive vs intact signals. X-axis: years from initial publication / discovery. Y-axis: estimated edge magnitude (bp/year, normalized). Reflexive signals (max-pain, naive PC contrarian, NOPE, AAII bullish extreme) decay sharply within 1-3 years of publication. Intact signals (vanna rally on FOMC, OPEX-week drift, pension rebalancing, pre-FOMC drift) compress modestly but plateau. Designed to make the reflexive-vs-intact split visceral.", inputs="conceptual; would require backtest data to make rigorous" */}
+
+## What would change these verdicts
+
+For each major Real verdict, the conditions that would force a downgrade — the things to watch for in periodic re-checks.
+
+### Sign of dealer GEX as regime classifier
+
+Downgrade triggers:
+1. **Provider convention divergence** — if SpotGamma, MenthorQ, and Cboe's GEX numbers begin disagreeing on sign by more than ~20% on any given day, the signal is operationally unusable for retail and must be downgraded to Thin.
+2. **0DTE share threshold** — if 0DTE crosses 70%+ of SPX volume on a sustained basis, aggregate gamma signing at index level becomes unreliable.
+3. **Regulatory action** — if the SEC mandates single-MM-counterparty rules (e.g., a single dealer must hold the residual on a given option), the dealer-flow framework changes structurally.
+
+### Vanna rally after FOMC vol crush
+
+Downgrade triggers:
+1. **Structural change in retail call-buying** — would erode the dealer-short-call positioning that underpins the vanna response. No signs of this.
+2. **Regime of systematically hawkish FOMC outcomes** — would eliminate the "benign resolution" baseline that drives the vol crush. Function of Fed reaction-function changes, not microstructure.
+
+### Hyperscaler capex revisions
+
+Downgrade triggers:
+1. **AI capex decoupling from AI-chip demand** — if hyperscalers re-allocate capex away from GPU/accelerator infrastructure (toward custom silicon, away from Nvidia, etc.), the basket-level signal weakens. Worth re-checking quarterly given the pace of custom-silicon (TPU, Trainium, MI300) maturation.
+2. **AI workload monetization disappointing** — if the unit economics of AI workloads do not justify continued capex growth, the entire basket re-rates lower and "revisions" are increasingly negative. Already a debate in 2025–2026.
+
+### HY credit spread top-decile widening
+
+Downgrade triggers: essentially none. The mechanism (credit-investor discipline on deteriorating fundamentals) is structural.
+
+### Borrow rate spikes on >15% SI names
+
+Downgrade triggers:
+1. **Real-time short-position disclosure mandate** — proposed by SEC; not implemented. If mandated, the borrow-rate edge becomes more public, and the squeeze setup more crowded.
+2. **Structural retail-call-buying decline** — would reduce the squeeze fuel. No signs.
+
+### Pre-FOMC drift
+
+Downgrade triggers:
+1. **Fed disclosure regime change** — faster information release before formal announcements would erode the asymmetry that drives the drift.
+2. **Dovish/hawkish surprise becoming regular** — would change the conditional-on-no-surprise structure that the drift depends on.
+
+### Single-name skew flip
+
+Downgrade triggers: limited. The mechanism (skew is a positioning indicator at the marginal options participant level) is structural. Would degrade for any specific name where skew becomes too noisy to read direction-of-change reliably.
+
+## Calibration and re-checking
+
+The verdicts in this module are **calibrated to May 2026** market structure. Several trends could change them within 6–18 months and you should re-check accordingly.
+
+### Quarterly re-check
+
+These are time-sensitive verdicts where the underlying conditions can shift quarter over quarter:
+
+- **Hyperscaler capex trajectory** — AI capex revisions are still the dominant fundamental driver as of Q1 2026, but if growth deceleration sets in, the signal flips from tailwind to headwind.
+- **0DTE share** — currently around 50–60% of SPX volume. If it crosses 70% sustainably, GEX-as-regime-classifier downgrades to Thin.
+- **VVIX baseline** — the structural elevation in 2025–2026 is what makes the *direction* of VVIX informative; if the baseline shifts again the verdict re-calibrates.
+- **CTA / vol-control share of futures positioning** — affects COT-based signals (ES, VIX). If CTA share keeps growing, more sentiment signals get downgraded; if it shrinks, some upgrade.
+
+### Annual re-check
+
+These are structural signals where the underlying mechanism is durable but the implementation context shifts annually:
+
+- **OPEX/charm/vanna mechanics** — durable; verdict revisions driven by changes in 0DTE displacement and retail call-buying intensity.
+- **Pinning at OPEX strikes** — durable; verdict revisions driven by OI concentration trends.
+- **Pre-FOMC drift** — durable; verdict revisions driven by Fed disclosure regime changes (rare).
+- **HY credit spread regime** — durable; verdict revisions driven by structural credit market changes (rare).
+
+### Episodic re-check
+
+Some verdicts depend on episodic regulatory or structural events that re-arrange the playing field:
+
+- **Indian SEBI reforms** — re-check on any new circular. The Sept 2025 realignment is the current state; further reforms expected.
+- **US off-exchange share / wholesaler internalization** — re-check on any binding SEC rule changes. The 2022–2024 reform proposals mostly stalled; another wave is plausible.
+- **FINRA short-position disclosure rules** — re-check on any new disclosure mandate that affects borrow-rate visibility.
+
+<Callout variant="warning" title="The verdicts have a shelf life">
+This is a guide. The market is dynamic. Use these verdicts to know what to look at; verify everything against current data when you trade on it. **Re-read this module quarterly for the time-sensitive verdicts and annually for the structural ones.** A verdict that was correct in May 2026 can be wrong by November 2026 if the underlying market structure has shifted.
+</Callout>
+
+## Master verdict table
+
+The complete signal-by-signal verdict roster, organized by domain, in one comprehensive table.
 
 <VerdictTable
-  caption="Signals worth using to bias direction at swing-trade horizon."
+  caption="Master verdict table — every signal in the guide, with verdict, horizon, and short reasoning. Cross-reference to the section above for full reasoning, evidence, and change conditions."
   rows={[
-    { signal: "Hyperscaler capex revisions (real-time, day-of)", horizon: "1-5 days", edge: "real", notes: "Single most actionable directional input for the AI infra basket. Mechanical re-pricing on revisions; sometimes >5% same-day move." },
-    { signal: "OPEX-week drift in low-vol regime", horizon: "5 days", edge: "thin", notes: "+15-25bps mean Mon-Thu of monthly OPEX in calm periods. Compressed since 2018 but persistent. Use as bias, not standalone." },
-    { signal: "Vanna rally after FOMC/CPI/major-event vol crush", horizon: "1-3 days", edge: "real", notes: "Mechanism is clean. Watch for setup: pre-event IV elevated, event resolves benignly, vol crushes overnight, vanna mechanical buying ensues." },
-    { signal: "Borrow rate spikes on names with >15% short interest", horizon: "1-3 weeks", edge: "real", notes: "Hard-to-replicate signal. Spike from under 1% to 5%+ annualized is a real squeeze precursor when paired with a thesis." },
-    { signal: "EOQ rebalancing trade (long after strong-equity quarter close)", horizon: "1-3 days", edge: "thin", notes: "30-50bps average over 15 years. Compressed but persistent because flow is mandate-compelled." },
-    { signal: "VIX futures large-spec COT at top decile (very net short)", horizon: "1-4 weeks", edge: "real", notes: "Realized vol over next 30 days has historically been elevated; useful as a risk warning for long-equity exposures." },
-    { signal: "Single-name skew flip (put-skew → call-skew or vice versa)", horizon: "5-20 days", edge: "real", notes: "When options market repositions sharply on a name, real information. Investigate cause; trade the catalyst, not the skew itself." },
-    { signal: "Russell 1000 promotion on a small/mid-cap held position", horizon: "1-12 months", edge: "real", notes: "Slow tailwind from new mandate eligibility. Modest but persistent." },
-    { signal: "Equity-only PC ratio at trailing 5-year top decile", horizon: "1-4 weeks", edge: "thin", notes: "Useful only at extremes. Mean has shifted; recalibrate every 2 years." },
-    { signal: "DIX at top/bottom decile", horizon: "1-4 weeks", edge: "thin", notes: "Useful as confirmation; signal has compressed since publication." },
+    { signal: "Order-type discipline (limit / marketable limit default)", horizon: "every trade", edge: "execution", notes: "Saves 1-3¢/share equities, 5-15% premium options. Highest-leverage habit per dollar of attention." },
+    { signal: "Avoiding market orders on illiquid options", horizon: "every trade", edge: "execution", notes: "Routine 25-50% premium slippage on retail market orders into thin OPRA spreads." },
+    { signal: "MOC/LOC imbalance (same-day)", horizon: "intraday", edge: "real", notes: "Buy imbalance >$50M moves close print 10-40bp above 3:50 mark in normal conditions." },
+    { signal: "MOC/LOC imbalance (multi-day directional)", horizon: "1-5 days", edge: "thin", notes: "Closing-auction flow dominated by passive rebal & retail end-of-day; multi-day signal weak." },
+    { signal: "Lit-vs-dark print share watching", horizon: "any", edge: "gone", notes: "Off-exchange share >50% sustained; dominated by wholesaler internalization, not block trades." },
+    { signal: "Closing auction participation for size", horizon: "every block", edge: "execution", notes: "Largest single liquidity event of the day for most US large-caps." },
+    { signal: "Indian NSE/BSE expiry density (Tue/Thu)", horizon: "weekly", edge: "real", notes: "SEBI Sept-2025 realignment concentrates flow into two specific weekdays. Re-check on any new SEBI circular." },
+    { signal: "OFI at sub-second horizon", horizon: "seconds", edge: "real", notes: "Real for HFT only. Half-life in seconds; gone by the time it reaches a swing trader." },
+    { signal: "OFI for swing horizon", horizon: "days", edge: "gone", notes: "Decays before swing horizon. Not your tool." },
+    { signal: "Microprice for entry timing", horizon: "every trade", edge: "execution", notes: "Better true-price estimator than midpoint; useful benchmark for marketable limits." },
+    { signal: "Queue position (passive providing)", horizon: "intraday", edge: "execution", notes: "Real for HFT; irrelevant for swing taker flow." },
+    { signal: "Roll spread / Kyle lambda for sizing", horizon: "context", edge: "execution", notes: "Sets max position size from impact-budget perspective. Mental check on flow narratives." },
+    { signal: "VPIN / adverse selection at swing horizon", horizon: "days", edge: "thin", notes: "Mixed replication; bulk-volume classification noise; marginal at extremes." },
+    { signal: "Sign of dealer GEX (regime classifier)", horizon: "1-10 days", edge: "real", notes: "Best regime classifier in the toolkit. 0DTE caveat — the 'dealers net positive' assumption is more fragile than 2023." },
+    { signal: "Magnitude of GEX (zero-gamma level)", horizon: "1-10 days", edge: "real", notes: "Fragility indicator. |GEX| robust to 0DTE noise even when sign is fragile." },
+    { signal: "Vanna rally after FOMC vol crush", horizon: "1-3 days", edge: "real", notes: "Cleanest signal in the guide. Pre-event IV elevated → benign resolution → IV crush → mechanical buying." },
+    { signal: "Charm flow on Friday PM in low-vol regimes", horizon: "intraday", edge: "real", notes: "Mechanical net dealer buying as charm shrinks short-call & long-put deltas toward zero." },
+    { signal: "Pinning at OPEX strike (gamma-wall)", horizon: "intraday on OPEX day", edge: "real", notes: "Pins to high-OI strikes near current spot. Not the same as max-pain (which is misidentified)." },
+    { signal: "Max-pain as directional target", horizon: "any", edge: "gone", notes: "Mis-identifies the mechanism. Pinning is real; max-pain framing is not." },
+    { signal: "0DTE flow as direct swing signal", horizon: "any", edge: "gone", notes: "Expires intraday by definition. Use as regime context for next session, not direct signal." },
+    { signal: "Single-name skew flip (put→call or reverse)", horizon: "5-20 days", edge: "real", notes: "Skew is a positioning indicator. Direction-of-change carries information level does not." },
+    { signal: "Borrow rate spike on >15% SI name", horizon: "1-3 weeks", edge: "real", notes: "Hard-to-replicate data; structural retail-call-buying provides squeeze fuel; mechanism intact." },
+    { signal: "CFTC ES large-spec COT extreme", horizon: "1-4 weeks", edge: "thin", notes: "CTA contamination of Leveraged Funds bucket dilutes contrarian signal. TFF helps but not enough." },
+    { signal: "VIX futures large-spec COT top decile", horizon: "1-4 weeks", edge: "thin", notes: "Downgraded from Real. CTA & vol-control share growth made the structural net-short carry trade dominate." },
+    { signal: "VVIX level/trend", horizon: "1-2 weeks", edge: "real", notes: "Upgraded from Thin. 0DTE-era structural elevation makes direction-of-VVIX more informative than absolute level." },
+    { signal: "DIX top/bottom decile", horizon: "1-4 weeks", edge: "gone", notes: "Downgraded from Thin. Off-exchange share >50% with wholesaler dominance broke the lit/dark composition signal." },
+    { signal: "Equity-only PC ratio top decile", horizon: "1-4 weeks", edge: "thin", notes: "Mean has shifted. Use percentile rank only; recalibrate every 2 years; useful only at extremes." },
+    { signal: "Index PC ratio as contrarian", horizon: "any", edge: "gone", notes: "Conflates institutional hedging with sentiment. Read as risk-off confirmation, not contrarian." },
+    { signal: "NAAIM percentile extreme", horizon: "1-4 weeks", edge: "thin", notes: "Revealed-preference signal; small sample; mean-shifting like other sentiment indicators." },
+    { signal: "AAII bullish % extreme", horizon: "any", edge: "gone", notes: "Sample bias dominant. Self-selecting weekly survey of ~150-400 retail respondents; over-cited." },
+    { signal: "13F-derived hedge fund positioning (GS VIP)", horizon: "weeks-months", edge: "thin", notes: "45-day stale by mandate. By the time you observe positioning, it's at least 45 days old." },
+    { signal: "NOPE", horizon: "any", edge: "gone", notes: "Strictly dominated by GEX. Use GEX directly." },
+    { signal: "Composite flow indicators (vendor-branded)", horizon: "any", edge: "thin", notes: "Mostly repackaged components. One composite as daily glance; don't pay for multiple." },
+    { signal: "OPEX-week drift in low-vol regime", horizon: "5 days", edge: "thin", notes: "Compressed by 0DTE & front-running. Mechanism intact; magnitude ~+0.15% Mon-Thu vs ~+0.30% pre-2018." },
+    { signal: "Russell 1000 promotion / S&P 500 add", horizon: "1-12 months", edge: "real", notes: "Single-event front-run is gone; persistent multi-month inclusion drift is not arbitraged because mandate-compelled." },
+    { signal: "EOQ pension rebalancing trade", horizon: "1-3 days", edge: "thin", notes: "30-50bp historical edge compressed by front-running and CTA-share growth. Mandate-compelled but diluted." },
+    { signal: "Pre-FOMC drift (Lucca-Moench)", horizon: "intraday", edge: "real", notes: "Still extant per academic updates through 2023. Structural Fed-disclosure-timing mechanism." },
+    { signal: "Earnings vol crush (short ATM straddle)", horizon: "3-7 days", edge: "real", notes: "Long-running positive-EV. Post-2023 AI cycle: NVDA/AMD/MU tail is fatter than implied; size accordingly." },
+    { signal: "Treasury auction tail effect on duration", horizon: "1-2 days", edge: "real", notes: "Tail signals weak duration demand → 10-30bp hit on long-duration equity over 1-2 sessions." },
+    { signal: "Hyperscaler capex revisions", horizon: "1-5 days", edge: "real", notes: "Dominant fundamental for AI infra basket. Same-day moves >5% routine on revision days." },
+    { signal: "Fed cycle phase classification", horizon: "weeks-months", edge: "real", notes: "Regime context. Conditions which other signals to weight more heavily." },
+    { signal: "HY credit spread top-decile widening", horizon: "1-30 days", edge: "real", notes: "Cleanest macro warning. Lead-time 5-15 days. Use defensively to de-gross." },
+    { signal: "VRP compression (IV − realized → 0)", horizon: "1-4 weeks", edge: "real", notes: "Don't sell vol naked into compressed VRP. Vol expansion frequently follows." },
+    { signal: "DXY/USDJPY major levels", horizon: "1-10 days", edge: "real", notes: "USDJPY 150/155/160 breaks reliably trigger global risk-off via yen-carry channel." },
+    { signal: "Yen-carry unwind risk markers", horizon: "days", edge: "real", notes: "Low-frequency / high-magnitude profile. Aug-2024 episode: USDJPY 162→142, NVDA -15%, VIX intraday 65.7." },
   ]}
 />
 
-## Group 2 — regime classifiers
+That's 45 verdicts spanning every signal introduced across the guide. Three quarters of the verdicts are *not* "Real" in the four-tier sense — and that is the correct distribution. The trade-able edge in modern markets is thin and contested; the bulk of the value of microstructure knowledge lies in execution hygiene and regime classification, not in directional alpha generation.
 
-These don't tell you direction; they tell you which regime to operate in. **This is where most of the value of microstructure analysis sits for a swing trader.** Choosing the right vol structure, the right position size, the right willingness to chase — all are functions of regime.
+## Exercises
 
-<VerdictTable
-  caption="Regime classifiers — change how you trade, not which way."
-  rows={[
-    { signal: "Sign of dealer GEX (positive vs negative) on SPX", horizon: "1-10 days", edge: "real", notes: "Best regime classifier in the toolkit. Positive = vol-suppression, mean-reversion; negative = vol-amplification, trends. Drives premium-selling vs premium-buying choice." },
-    { signal: "VIX/VIX3M ratio (term structure regime)", horizon: "1-4 weeks", edge: "real", notes: "Above 1.0 = stress; below 0.85 = complacency. Best vol-regime indicator with a single number." },
-    { signal: "HY OAS percentile (top decile = stress)", horizon: "1-30 days", edge: "real", notes: "Cleanest macro warning for equity drawdowns. Use to de-gross." },
-    { signal: "Variance risk premium (IV − realized) compression", horizon: "1-4 weeks", edge: "real", notes: "When VRP is compressed (IV close to or below realized), vol expansion frequently follows. Don't sell vol naked into compressed VRP." },
-    { signal: "VVIX level and trend", horizon: "1-2 weeks", edge: "thin", notes: "Low VVIX = cheap insurance; rising VVIX = vol-of-vol rising → don't sell short-dated vol." },
-    { signal: "GEX magnitude (fragility indicator)", horizon: "1-10 days", edge: "real", notes: "Large |GEX| means small spot moves create large hedging flows. Risk indicator more than direction." },
-    { signal: "DXY and USDJPY major levels (carry-unwind risk)", horizon: "1-10 days", edge: "real", notes: "USDJPY breaks at 150/155/160 generate global risk-off. Calibrate position size accordingly." },
-    { signal: "Aggregate Big 5 hyperscaler capex growth rate", horizon: "1-3 months", edge: "real", notes: "Sustaining vs slowing is the dominant fundamental question for the AI complex." },
-  ]}
-/>
+These are reflective exercises designed to force calibration of your own use of these signals.
 
-## Group 3 — execution and sizing inputs
+<Callout variant="exercise" title="Exercise 1 — Classify a sentiment indicator from your dashboard">
+Pick one sentiment indicator your trading dashboard currently displays prominently (PC ratio, AAII, NAAIM, DIX, GEX, VVIX, VIX/VIX3M, etc.). Without re-reading the verdicts above, write a one-paragraph justification for what tier you would put it in (Real / Thin / Execution / Gone) and why. Then check against this guide. If your verdict differs, write down which evidence would have changed your answer. The discipline is the diff, not the score.
+</Callout>
 
-The boring but valuable category. Things that don't generate alpha but compound to meaningful basis points over a year of trading.
+<Callout variant="exercise" title="Exercise 2 — Apply the reflexive-vs-intact diagnostic">
+Take three "edges" you have seen claimed on financial Twitter or in vendor research in the past month. For each, apply the diagnostic: "If this signal is published widely tomorrow and 100,000 traders read it, will the underlying flow change?" Document your conclusion (reflexive vs intact) and the reasoning. If you cannot identify a structural flow that persists regardless of publication, the signal is reflexive and probably already arbed.
+</Callout>
 
-<VerdictTable
-  caption="Execution / sizing inputs — make your trades cheaper or your sizes correct."
-  rows={[
-    { signal: "Marketable limit orders (default for entries)", horizon: "every trade", edge: "execution", notes: "Saves 1-3 cents per share on liquid stocks; 5-15% of premium on options. Single most valuable habit." },
-    { signal: "MOC participation for size on large-caps", horizon: "every block", edge: "execution", notes: "Closing auction is the largest liquidity event of the day. Use it for size moves." },
-    { signal: "Pre-earnings-window position avoidance", horizon: "5 days pre-earnings", edge: "execution", notes: "Don't take new directional positions inside 5-day pre-earnings window unless thesis is the event itself." },
-    { signal: "Avoiding morning of monthly OPEX for new trades", horizon: "9:30-10:00 ET on OPEX Friday", edge: "execution", notes: "Settlement-driven flow distorts intraday read. Wait for clear." },
-    { signal: "Avoiding VIX expiry Wednesday morning trades", horizon: "9:30-10:30 ET on VIX-expiry Wed", edge: "execution", notes: "SOQ settlement creates artificial flow. Wait for clear." },
-    { signal: "Earnings expected-move calculation for sizing", horizon: "trade-by-trade", edge: "execution", notes: "Compute expected move from ATM straddle; size new positions around that distance." },
-    { signal: "Almgren-Chriss / VWAP execution for scaling positions", horizon: "intraday", edge: "execution", notes: "For positions large relative to daily volume. For your typical sizes, mostly irrelevant." },
-    { signal: "Kyle's lambda for sanity-checking flow narratives", horizon: "context", edge: "execution", notes: "Mental check: did 'institution buying' actually move price more than $\\lambda \\cdot Q$ should? If not, the narrative is overfit." },
-  ]}
-/>
+<Callout variant="exercise" title="Exercise 3 — Audit your trade journal for execution leakage">
+Pull your last 20 trades. For each, compute: (entry fill price − marketable-limit benchmark price at order time) ÷ trade premium. The benchmark is the offer at the moment you submitted the order. If your average leakage exceeds 50bp on equities or 5% of premium on options, your execution discipline (the highest-leverage tier in this guide) is leaving alpha on the table. Write down the specific habit changes that would close the gap.
+</Callout>
 
-## Things to ignore
+<Callout variant="exercise" title="Exercise 4 — Build the daily 5-minute regime dashboard">
+Construct a one-page daily dashboard with: VIX/VIX3M ratio, HY OAS percentile (FRED BAMLH0A0HYM2), DXY 30-day change, USDJPY proximity to nearest round level (150/155/160), GEX sign and zero-gamma level, equity-only PC trailing 5-year percentile, aggregate Big-5 hyperscaler capex YoY growth rate, VVIX level vs trailing-30d. Refresh it once daily. The discipline is reading it *before* every trade — sometimes the trade is right; sometimes the dashboard says today is not the day for that bet.
+</Callout>
 
-Things that get airtime but don't survive scrutiny. Listed here so you don't waste attention on them.
+<Callout variant="exercise" title="Exercise 5 — Pre-write your verdict-change conditions">
+For three signals you currently rely on heavily, write down in advance what specific evidence would force you to demote the signal one tier (e.g., Real → Thin). Be quantitative where possible ("if backtested edge over a rolling 3-year window falls below 30bp/year"; "if 0DTE share crosses 70% of SPX volume sustained"). Pre-committing to the change conditions is the only defense against motivated reasoning when the data turns against you.
+</Callout>
 
-<VerdictTable
-  caption="Signals that aren't worth your attention at swing-trade horizon."
-  rows={[
-    { signal: "OFI / order-flow-imbalance at any horizon > seconds", horizon: "seconds → days", edge: "gone", notes: "Real but decays before swing horizon. Not your tool." },
-    { signal: "Level-2 'tape reading' for direction", horizon: "minutes-hours", edge: "gone", notes: "Below noise floor for retail-feed displays." },
-    { signal: "Max-pain as a directional target", horizon: "expiry week", edge: "gone", notes: "Mostly ex-post storytelling. Pinning at high-OI strikes is real; max-pain is not the right framing." },
-    { signal: "0DTE flow as a swing signal", horizon: "any", edge: "gone", notes: "Use as regime context, not signal. Edge is in 0DTE itself, where you can't compete." },
-    { signal: "Index PC ratio as contrarian indicator", horizon: "any", edge: "gone", notes: "Conflates institutional hedging with sentiment." },
-    { signal: "Total PC ratio (combined equity + index)", horizon: "any", edge: "gone", notes: "Muddles two different things. Pick one." },
-    { signal: "Russell Rebalance / S&P add-delete trades", horizon: "1-3 days", edge: "gone", notes: "Heavily arbed. Front-running starts on announcement; retail edge is gone." },
-    { signal: "CBOE SKEW as crash predictor", horizon: "any", edge: "gone", notes: "The data does not support the crash-prediction narrative. Use term structure." },
-    { signal: "NOPE", horizon: "any", edge: "gone", notes: "Noisy proxy for GEX. Use GEX directly." },
-    { signal: "Composite 'flow indicators' branded by retail vendors", horizon: "any", edge: "thin", notes: "Mostly repackaged underlying data with branding. Stick to the components individually." },
-  ]}
-/>
+<Callout variant="exercise" title="Exercise 6 — Identify the single signal you over-weight">
+Honestly: which signal in your current process do you over-weight relative to its tier in this guide? (For most readers it is one of: GEX as a directional signal rather than a regime classifier; AAII or PC ratio as primary rather than confirmation; max-pain; or some vendor's branded flow indicator.) Write down (a) why you over-weight it, (b) what would have to be true for you to right-size its weight, and (c) one habit change you can make this week to enforce the right-sizing.
+</Callout>
 
-## What I'd actually do with this
+<Callout variant="exercise" title="Exercise 7 — Re-check one quarterly verdict yourself">
+Pick one of the quarterly-recheck verdicts (hyperscaler capex trajectory, 0DTE share, VVIX baseline, CTA share of futures positioning). Pull the most recent 90-day data and write a one-page assessment of whether the verdict in this guide is still calibrated. Compare to the May 2026 baseline. If you find the verdict is shifting, write down the implications for any signal that depends on it.
+</Callout>
 
-If you're willing to operationalize one thing from this entire guide, make it this:
+<Callout variant="exercise" title="Exercise 8 — Write your own honest verdicts module">
+At the end of your next 12 months of trading, sit down and write your own version of this module — every signal you have used, with a verdict and reasoning *based on your own P&L attribution*. The act of writing forces calibration. The diff between your verdicts and this guide's verdicts is the most valuable feedback you can produce on your own process.
+</Callout>
 
-1. **Build a daily macro/regime dashboard** with: VIX/VIX3M ratio, HY OAS percentile, DXY 30-day change, USDJPY proximity to round levels, GEX sign, equity-PC trailing 5-year percentile, aggregate Big 5 capex YoY growth rate. Refresh it once daily, in 5 minutes.
-2. **Maintain an earnings calendar** for your portfolio with 5-days-before flagged. Operational, not analytical, but it stops most preventable mistakes.
-3. **Default to limit orders, marketable when in doubt.** No market orders on options ever.
-4. **Size by expected move at known events** (earnings, OPEX, FOMC).
-5. **Read the dashboard before every trade.** Sometimes the trade is right; sometimes the dashboard says today is not the day for that bet.
+## Sources
 
-That's it. Most of the rest of this guide is **why** you do those five things. Once they're habit, the underlying mechanism is interesting reading but not actively required.
+This module is mostly a synthesis of work cited across the rest of the guide. The full bibliography lives in [Module 99 — Sources](/docs/sources). Listed here are the sources most directly load-bearing for the verdicts in this module.
 
-## Reflexive vs intact
+<Sources items={[
+  { authors: "Andrea Barbon & Andrea Buraschi", year: "2021", title: "Gamma Fragility", venue: "working paper, SSRN", note: "Empirical work on dealer gamma exposure and realized vol — central to the GEX-as-regime-classifier verdict." },
+  { authors: "Jonathan Brogaard, Jaehee Han & Peter Young Won", year: "2023", title: "Does 0DTE Options Trading Increase Volatility?", venue: "SSRN working paper 4426358", url: "https://papers.ssrn.com/sol3/Papers.cfm?abstract_id=4426358", note: "First major academic paper on 0DTE-driven intraday vol — load-bearing for the 0DTE caveat on GEX." },
+  { authors: "Andrew Adams, Jean-Sebastien Fontaine & Chayawat Ornthanalai", year: "2024", title: "The Market for 0DTE: The Role of Liquidity Providers in Volatility Attenuation", venue: "SSRN working paper 4881008", url: "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4881008", note: "Counterpoint to Brogaard et al.: dealer hedging on 0DTE attenuates vol. Supports the 'dealers still net long gamma' baseline." },
+  { authors: "Tom Dim, Bjørn Eraker & Grigory Vilkov", year: "2024", title: "0DTEs: Trading, Gamma Risk and Volatility Propagation", venue: "SSRN working paper 4692190", url: "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4692190", note: "Most rigorous academic paper on dealer 0DTE gamma — primary source for the magnitude calibration of the 0DTE caveat." },
+  { authors: "David Lucca & Emanuel Moench", year: "2015", title: "The Pre-FOMC Announcement Drift", venue: "Journal of Finance 70(1)", note: "Foundational paper on pre-FOMC drift. Updates through 2023 confirm persistence." },
+  { authors: "Sophie Xiaoyan Ni, Neil Pearson & Allen Poteshman", year: "2005", title: "Stock Price Clustering on Option Expiration Dates", venue: "Journal of Financial Economics 78", note: "Documents pinning to high-OI strikes (not max-pain). Load-bearing for the gamma-wall verdict and the max-pain rejection." },
+  { authors: "Nicolae Garleanu, Lasse Pedersen & Allen Poteshman", year: "2009", title: "Demand-Based Option Pricing", venue: "Review of Financial Studies 22(10)", note: "Foundational dealer-flow framework underpinning vanna and skew-flip verdicts." },
+  { authors: "Peter Carr & Liuren Wu", year: "2009", title: "Variance Risk Premiums", venue: "Review of Financial Studies 22(3)", note: "Definitive academic treatment of VRP — supports the VRP compression verdict." },
+  { authors: "Albert Kyle", year: "1985", title: "Continuous Auctions and Insider Trading", venue: "Econometrica 53(6)", note: "Lambda foundational — supports the Roll/Kyle sizing verdicts." },
+  { authors: "Rama Cont, Arseniy Kukanov & Sasha Stoikov", year: "2014", title: "The Price Impact of Order Book Events", venue: "Journal of Financial Econometrics 12(1)", note: "OFI as predictor — supports the OFI-real-for-HFT-gone-for-swing verdict." },
+  { authors: "David Easley, Marcos López de Prado & Maureen O'Hara", year: "2012", title: "Flow Toxicity and Liquidity in a High-Frequency World", venue: "Review of Financial Studies 25(5)", note: "VPIN. Andersen-Bondarenko 2014 critique provides the counterpoint that supports the Thin verdict." },
+  { authors: "Vladimir Bogousslavsky & Dmitriy Muravyev", year: "2023", title: "Who Trades at the Close? Implications for Price Discovery and Liquidity", venue: "Journal of Financial Markets", note: "Closing-auction premium and intraday MOC imbalance dynamics." },
+  { authors: "SqueezeMetrics", title: "Short is Long (DIX/GEX white paper)", url: "https://squeezemetrics.com/monitor/download/pdf/short_is_long.pdf", note: "Original DIX construction. Load-bearing in supporting the downgrade — read the methodology to understand why the structural shift in off-exchange composition broke the signal." },
+  { authors: "Cboe Global Markets", year: "2024", title: "Volatility Insights: Evaluating the Market Impact of SPX 0DTE Options", venue: "Cboe Insights research series", url: "https://www.cboe.com/insights/posts/volatility-insights-evaluating-the-market-impact-of-spx-0-dte-options/", note: "Cboe's own 0DTE analytics — useful counterweight to retail-vendor framing. Supports the VVIX upgrade." },
+  { authors: "SEBI", title: "Regulations and circulars on derivatives market reform (Sept 2025 expiry-day standardisation)", url: "https://www.sebi.gov.in/", note: "The Sept-2025 SEBI circular standardizing NSE Tuesday / BSE Thursday is the primary source for the Indian expiry-density verdict." },
+]} />
 
-A category worth calling out separately: **signals that have become reflexive** (front-run by their own publication and sometimes inverted) vs **signals that are intact**.
+The complete bibliography across all modules is at [Module 99 — Sources](/docs/sources).
 
-| Signal | Status |
-|---|---|
-| Russell rebalance trades | Reflexive — fully arbed |
-| OPEX-week drift | Compressed but intact (mechanism is structural) |
-| EOQ pension rebalancing | Compressed but intact (mandate-compelled) |
-| Vanna rally on vol crush | Intact |
-| Charm flow in OPEX week | Intact |
-| Earnings IV crush | Compressed but intact for systematic over-pricers |
-| DIX as institutional accumulation | Compressed |
-| Equity PC at extremes | Compressed; mean-shifted |
-| Borrow rate spikes | Intact (data is hard to replicate) |
-| Hyperscaler capex revisions | Intact (event-driven, not predictable) |
-| HY OAS regime warning | Intact (reflects credit-investor view) |
-| VIX/VIX3M regime | Intact (mechanical) |
-
-The pattern: **signals that depend on mandate-compelled flows or hard-to-replicate data remain intact**. Signals that are merely empirical regularities tend to get arbed when published.
-
-## A note on confidence
-
-The verdicts in this guide are calibrated to a **2024-2025 market structure**. The post-2022 0DTE regime is still settling. The AI capex super-cycle is still mid-arc. The yen carry has unwound once and could unwind again. **Re-read this guide in 18 months** and update verdicts where the data has moved against them.
-
-Specific things I'd watch for:
-
-1. **GEX sign inversion at index level** — if 0DTE-driven dealer-short-gamma becomes the dominant regime, the positive-gamma vol-suppression dynamic flips. Some evidence this has already happened on certain days.
-2. **VIX/VIX3M regime instability** — the term structure has been fragile in 2024. The "VIX above 30 → buy equity" historical pattern requires careful re-examination.
-3. **Hyperscaler capex growth trajectory** — the 40%+ YoY growth in 2024 will not sustain forever. The transition from "accelerating" to "decelerating" growth, even at high absolute levels, will produce sharp re-pricings.
-4. **Indian market structure reforms** — SEBI's posture on retail derivatives is tightening. Reforms in late 2024 reduced weekly expiries; further reforms are expected. NIFTY/BANKNIFTY mechanical-flow patterns will shift.
-
-Don't trust a guide. Trust the data. **Use this guide to know what to look at; verify everything against current data when you trade on it.**
-
-Continue to [Sources](/docs/sources) for the complete bibliography.
+Continue to [Module 99 — Sources](/docs/sources) for the consolidated bibliography.

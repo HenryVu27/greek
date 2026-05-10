@@ -1,63 +1,234 @@
 ---
 slug: intro
-title: How to read this guide
-description: A study guide on the mechanical flows behind equity prices — written for swing traders moving into options, not for HFT.
+title: Orientation
+description: How to read this guide, the thesis, prerequisites, and the rules of the road for a swing trader moving into options.
 order: 0
-group: Start here
-reading_minutes: 6
+group: Foundations
+reading_minutes: 12
 ---
 
-This is a self-contained course on **market microstructure and options dealer flows** for a discretionary trader holding positions for days to months. It is not an "intro to options." It assumes you already know what gamma is, that dealers hedge, and that VIX is the market's pricing of S&P implied vol — and goes from there into the mechanics of *how dealer hedging actually moves spot*, *which signals still have edge after a decade of being publicized*, and *what is honestly just storytelling*.
+This is a study guide on **market microstructure and options dealer flows** for a discretionary trader holding positions for days to months. It is calibrated to **2024–2026 microstructure** — a regime defined by the maturation of 0DTE on SPX, the post-T+1 settlement world, the persistent equity short-vol bid, and a retail-dashboard ecosystem that has compressed most behavioral signals into the price.
 
-The audience is concentrated long in semis, AI infrastructure, and Indian indices, occasionally adding directional and vol structures around earnings, expiry, and macro inflections. The goal is to **reduce surprise**: when the tape moves in a way that fundamentals don't justify, you should be able to name the flow and decide whether to fade it, sit it out, or front-run the next leg.
+The guide is opinionated. It will tell you that some signals you have read about on financial Twitter are arithmetic that doesn't compute, that some "edges" are priced in the moment a vendor draws a chart of them, and that the few things that *do* survive survive for boring structural reasons. The boring structural reasons are the point.
 
-## What this guide covers
+It is also explicitly *not* a primer on how to trade options. There are good books for that and they are listed in the [Sources](/docs/sources) module. This is a guide about the second-order question: given that you trade options, what is happening *to the underlying* because other people also trade options, and which of those flows can you read in a way that improves your decisions? The audience is assumed to have crossed the "what is a call" threshold and to be standing in front of "what does it mean that a million calls were bought yesterday."
 
-Seven modules plus a synthesis chapter. Read in order; later modules assume earlier ones.
+## The thesis
 
-1. **Market structure fundamentals** — order types, matching, lit vs dark, PFOF, auctions, India NSE/BSE.
-2. **Limit order book dynamics** — queue, OFI, micro-price, Kyle's lambda, Almgren-Chriss. Honest about what survives to daily horizon.
-3. **Options market microstructure** *(the long one)* — greeks rigorously through charm/vanna/volga/speed/color, dealer inventory, GEX math, charm/vanna mechanical flows, 0DTE post-2022, pinning and max-pain *honestly*, skew, term structure, variance risk premium.
-4. **Sentiment and positioning** — equity vs index put/call, DIX, GEX, NOPE, COT, short interest, borrow rates.
-5. **Calendar and mechanical flows** — monthly/quarterly OPEX, VIX expiry, EOM/EOQ rebalancing, index reconstitution, earnings vol crush.
-6. **Macro overlay for AI infra** — duration sensitivity of long-duration tech, credit spreads, DXY/JPY, hyperscaler capex.
-7. **Honest verdicts** — master table across the whole guide.
+> **Mechanics survive; behavioral signals get arbed.**
 
-## What this guide does *not* do
+That is the entire organizing belief. Everything else is a corollary.
 
-<Callout variant="warning" title="What we deliberately skip">
-- Latency-arbitrage / co-location strategies. Real for HFTs, not for you.
-- Order-flow-toxicity microstructure pitched as alpha. Below the noise floor at daily horizon.
-- Vendor sales pitches. Where I cite a paid tool, I justify it against a free alternative.
-- Generic "what is implied volatility" rehash.
+Dealer hedging flow has structural edge because the hedge is *compelled*: a market-maker who is short gamma at 4:00 PM ET on monthly OPEX has to rebalance through certain strikes, regardless of who is watching. Index reconstitutions have to print. T+1 settlement forces FX hedges into specific windows. ETF creation and redemption is mechanical. None of this can be arbed away because none of it is discretionary.
+
+Behavioral signals — put/call ratios, NOPE prints, sentiment surveys, AAII bull-bear, retail-flow heatmaps — are different. They were once edges. The mechanism by which they generated edge was *information asymmetry*: the trader who could compute them faster, or interpret them with more context, won. The moment the calculation becomes a Bloomberg button or a free dashboard, the asymmetry collapses. What's left behind is at best a confirmation-grade overlay and at worst a story that *feels* informative because it confirms what the price already told you.
+
+The framing for every signal in this guide is therefore the same question: **is this flow compelled by mandate, regulation, hedging, or settlement — or is it a behavioral pattern that vanished the moment a screen made it free?** The first kind is durable. The second is a museum exhibit, useful only as a reminder of what once worked.
+
+A useful sharpening: the thesis does *not* claim that behavioral signals are uninformative. It claims they are *no longer* informative *to you, on screen, at the horizon you trade.* A signal that quoted a 60bp edge per occurrence in 2012 academic data may now quote 5bp net of execution and decay before your next coffee. That is not a failure of the signal; it is the market processing it correctly. The guide is calibrated to assume signals work until they don't, and to be specific about which of them are still in the "do" column for a swing trader in 2026.
+
+The corollary is that almost every "real" verdict in this guide will be small. Mechanical edges are real and durable, but they are also competed for by the most sophisticated desks on the street. The trader's job is to pick spots where the mechanical flow conflicts with their existing positioning thesis — to use mechanics as *the tiebreaker* on a discretionary view, not as the view itself. A guide that promised standalone alpha would be lying.
+
+A second corollary: the half-life of a behavioral edge is roughly the time between its first vendor implementation and its second. Once two vendors compete on rendering the same indicator, the asymmetry is gone. This is why the guide spends as much time on *which* signals to ignore as on which to use. The negative-space map is half the value.
+
+Two questions to ask of any signal somebody pitches you, derived directly from the thesis. First: *what is the mechanism by which this should generate a return, stated in one sentence without the word "sentiment"?* If the answer is "extreme readings reverse," the signal is behavioral and probably arbed. If the answer is "this flow is compelled because of X regulation / Y hedging requirement / Z mandate," it is mechanical and worth attention. Second: *if I and a thousand other people now know this, what stops them from competing it away?* If the answer is nothing, it's already gone. If the answer is "the flow happens regardless of who watches," it persists.
+
+<Callout variant="note" title="Why 2024–2026">
+The microstructure has shifted enough since 2020 that pre-pandemic intuitions are unreliable. 0DTE went from a curiosity to a third of SPX option volume. T+1 settlement (May 2024 in the US) reshaped end-of-day FX hedging. The dealer-gamma narrative that worked 2017–2019 broke down across 2022–2023 as positioning regimes shifted faster than the standard frameworks could keep up. Anything older than this calibration window should be re-tested before you trade on it.
 </Callout>
 
-## How verdicts work
+## How to read this guide
 
-Every chapter ends with a table that looks like this:
+There are nine modules, written to be read in order. Each one assumes the previous ones; later modules cross-reference earlier ones constantly.
+
+**The dependency chain:**
+
+[Orientation](/docs/intro) → [Prerequisites](/docs/prerequisites) → [Market structure fundamentals](/docs/market-structure-fundamentals) → [Limit order book dynamics](/docs/limit-order-book-dynamics) → [Options microstructure](/docs/options-microstructure) → [Sentiment and positioning](/docs/sentiment-positioning) → [Calendar and mechanical flows](/docs/calendar-mechanical-flows) → [Macro overlay](/docs/macro-overlay) → [Honest verdicts](/docs/honest-verdicts)
+
+The strict prerequisites are the first three steps. If you don't know what gamma is at sight, [Prerequisites](/docs/prerequisites) is non-negotiable. If you don't know how a limit order interacts with a dark pool, [Market structure fundamentals](/docs/market-structure-fundamentals) is non-negotiable. After that the dependencies are softer.
+
+**Modules that work standalone (with light back-reference):**
+
+- [Calendar and mechanical flows](/docs/calendar-mechanical-flows) — readable on its own if you accept "dealers hedge gamma" as a black box. You'll lose nuance but not the calendar.
+- [Macro overlay](/docs/macro-overlay) — written as an applied chapter. If you already think in DXY/JPY/credit-spread terms, you can drop in here.
+- [Sentiment and positioning](/docs/sentiment-positioning) — works as a reference if you want to look up one specific indicator and its honest verdict.
+
+**The verdict tables.** Every module ends with a `<VerdictTable>` that summarizes which signals in that module have edge, which don't, and at what horizon. The tables are the guide's deliverable. If you remember nothing else, the verdict tables in aggregate are a defensible read of what works in 2026. The synthesis chapter, [Honest verdicts](/docs/honest-verdicts), unifies them.
+
+**The sources module.** [Sources](/docs/sources) is a working bibliography — the academic papers and practitioner posts I cite throughout, organized by topic. Treat it as a reading list. If a verdict in this guide surprises you, the source for it lives there.
+
+### If you have thirty minutes
+
+A reading order for a reader who wants to use the guide as a reference rather than a course. Read this orientation, then jump to [Honest verdicts](/docs/honest-verdicts) and read it cover-to-cover. That is the fastest path to a usable read on which signals in 2026 have edge and which don't. Then, when you encounter a verdict that surprises you or a mechanism you don't recognize, follow the cross-reference back into the source module.
+
+This is not the path the guide is optimized for — the modules are written to compound on each other, and reading verdicts without the mechanism behind them will leave you with assertions you can't defend. But for a reader who is mostly looking to update priors, it is the highest-yield use of an hour.
+
+### Module-by-module preview
+
+A one-line orientation for each module so you know what is coming:
+
+- **[Prerequisites](/docs/prerequisites)** — the math foundation. Probability, Brownian motion, Itō to the depth needed, Black-Scholes, the first- and second-order greeks, the vol surface, contract anatomy. Taught from zero. The longest module by line count after options microstructure, but readable in chunks.
+- **[Market structure fundamentals](/docs/market-structure-fundamentals)** — order types, matching engines, lit and dark venues, PFOF, SIP vs direct feeds, opening and closing auctions, MOC/LOC imbalances, US vs Indian equity microstructure differences. Floor for everything else; thin on alpha but the cost of skipping it is paid in slippage.
+- **[Limit order book dynamics](/docs/limit-order-book-dynamics)** — queue position, order-flow imbalance, micro-price, Kyle's lambda, Almgren-Chriss execution. Honest about what survives to swing-trading horizon (very little, mostly execution-only) and what stays at sub-minute (a lot, but it's not your timeframe).
+- **[Options microstructure](/docs/options-microstructure)** — the long one. Greeks rigorously through charm, vanna, volga, speed, color. Dealer inventory accounting. GEX construction with the actual aggregation math. Charm and vanna mechanical flows with worked numerical examples. 0DTE post-2022 dynamics. Pinning and max-pain *honestly.* Skew, term structure, the variance risk premium. The center of gravity of the guide; budget extra time for it.
+- **[Sentiment and positioning](/docs/sentiment-positioning)** — equity vs index put/call, DIX, GEX as a sentiment vs as a mechanical signal, NOPE, COT, short interest, borrow rates. The honest verdicts on all of these. Heavy on what doesn't work.
+- **[Calendar and mechanical flows](/docs/calendar-mechanical-flows)** — monthly and quarterly OPEX, VIX expiry, EOM/EOQ rebalancing, index reconstitution, earnings vol crush. The most actionable module in the guide. The verdict density is the highest of any chapter.
+- **[Macro overlay](/docs/macro-overlay)** — duration sensitivity of long-duration tech, credit spreads, DXY, USD/JPY, hyperscaler capex cycles. Why an AI-infrastructure book lives or dies on these regardless of how well you read flow. Less mechanical, more applied.
+- **[Honest verdicts](/docs/honest-verdicts)** — the master verdict table. Every signal from every module, ranked, with the conditions under which each verdict holds. Read this last; it doesn't make sense before the modules it summarizes.
+- **[Sources](/docs/sources)** — the working bibliography. Organized by topic, with a one-line "why this is worth reading" for each entry.
+
+## Audience
+
+Three personas are the target reader. Most readers are some blend; the personas are calibration points, not gatekeepers. If you do not see yourself in any of them but you trade equities or equity options at horizons longer than minutes and shorter than years, the guide is probably still useful — the personas describe the cleanest fit, not the boundary.
+
+**The discretionary swing trader moving into options for the first time.** You hold equity positions for days to months. You have started buying calls around earnings, or selling cash-secured puts on names you'd own anyway, and you can feel that something structural is moving the tape on OPEX week that fundamentals don't explain. You want to understand the *mechanism* before you size up. The whole guide is written for you.
+
+Suggested reading order for this profile: read [Prerequisites](/docs/prerequisites) carefully (do not skip — every later module assumes it), then [Market structure fundamentals](/docs/market-structure-fundamentals) and [Options microstructure](/docs/options-microstructure) end-to-end, then jump to [Calendar and mechanical flows](/docs/calendar-mechanical-flows) for the most actionable material. Come back to [Limit order book dynamics](/docs/limit-order-book-dynamics) and [Sentiment and positioning](/docs/sentiment-positioning) after you have applied the calendar mechanics for a few months. The macro overlay matters too if your underlyings are duration-sensitive (which, in 2026, almost any AI-infrastructure name is).
+
+**The systematic equity trader adding options-flow inputs.** You already have a model. You want to know which dealer-flow signals are real enough to be worth the data cost, and which are noise wearing the cosmetics of significance. The guide is unusually useful for this reader because the verdict tables are explicitly horizon-tagged and edge-tiered — they map directly into "feature, half-life, regime" decisions in a backtest pipeline.
+
+Suggested reading order: skim [Prerequisites](/docs/prerequisites) (mostly to absorb the sign conventions), skim [Options microstructure](/docs/options-microstructure) for the math, then read [Sentiment and positioning](/docs/sentiment-positioning) and [Honest verdicts](/docs/honest-verdicts) end-to-end — they are the modules that will save you backtest hours. Pay attention to the section in [Sentiment and positioning](/docs/sentiment-positioning) on look-ahead bias in dealer-positioning data: most public datasets reconstructed pre-2018 are contaminated, which has misled more than one published paper. The [Calendar and mechanical flows](/docs/calendar-mechanical-flows) module is also worth a careful pass — calendar effects are some of the cleanest features available and most systematic equity models under-use them.
+
+**The options trader expanding from single-strike to dealer-positioning thinking.** You can price a butterfly. You want the framework to think about *the dealer's book as a whole*, not your own contract. The transition from single-trade thinking to ecosystem thinking is the largest skill jump in retail options trading, and it is the gap this guide is most directly designed to bridge.
+
+Suggested reading order: glance at [Prerequisites](/docs/prerequisites) for sign conventions only, then go straight into [Options microstructure](/docs/options-microstructure). The first sections on greeks will move fast for you; the back half on charm, vanna, dealer inventory aggregation, and 0DTE dynamics is the payoff. Then [Calendar and mechanical flows](/docs/calendar-mechanical-flows) — the most actionable chapter in the guide for a reader in this profile — and finally the verdict tables in [Sentiment and positioning](/docs/sentiment-positioning) and [Honest verdicts](/docs/honest-verdicts) to update priors on which positioning indicators are worth tracking.
+
+<Callout variant="info" title="Who this guide is not for">
+HFT execution traders, prop-shop quants tuning latency-sensitive strategies, fundamental long-only investors, M&A arbitrageurs, and pure index passive holders. The microstructure here matters at hour-to-week timescales for directional and vol positioning. It does not generalize to sub-second execution alpha or to multi-year value.
+</Callout>
+
+A reader who is *transitioning between* horizons — for example, an intraday trader trying to extend to multi-day swing — will get more out of this guide than a reader fixed at either extreme. The microstructure framing is what bridges the timescales, and the guide is explicit about which mechanisms decay across which horizons. This is the most natural cross-application audience after the three primary personas.
+
+### How this guide differs from other resources
+
+It is worth being explicit about where this guide sits relative to the standard reading list.
+
+**Versus Hull's *Options, Futures, and Other Derivatives*.** Hull is the standard textbook on derivatives pricing. This guide is *not* a derivatives textbook. It assumes the Hull material (covered in [Prerequisites](/docs/prerequisites)) and goes from there into the *flow* implications — what the dealer's hedged book does to spot, what the calendar does to vol, what positioning does to skew. Hull tells you what an option is worth; this guide tells you what its existence does to the underlying.
+
+**Versus Natenberg's *Option Volatility and Pricing*.** Natenberg is the practitioner classic on option mechanics from the trader's seat. This guide is closer in voice but different in subject: Natenberg is about *trading the option*; this guide is about *reading the residual flow that other traders' options create.* The skill stack overlaps but the focus is different.
+
+**Versus Hasbrouck's *Empirical Market Microstructure*.** Hasbrouck is the academic text on equity microstructure. This guide draws on that material in the LOB module but is not trying to reproduce it. The honest test for inclusion in this guide is "does this matter at multi-day horizon to a directional or vol trader?" — which excludes most of what Hasbrouck covers (it is mostly intraday execution science) and includes a lot of what Hasbrouck doesn't (the options-specific microstructure, calendar mechanics, and macro overlay).
+
+**Versus the practitioner research from Karsan / SqueezeMetrics, Sidial, Eifert, SpotGamma.** These are the working flow desks' framings. This guide cites them heavily and shares much of their vocabulary, but it is more skeptical: where the practitioner framing presents a flow effect as standalone alpha, this guide pushes back with the academic evidence on persistence and crowding. The synthesis is the goal.
+
+**Versus a CFA Level III curriculum.** No comparison; different universe. CFA III covers portfolio management theory and standards-of-practice. This guide is execution and flow microstructure for an active trader. They do not overlap meaningfully.
+
+**Versus a quantitative finance Master's program.** A graduate program in quant finance covers everything in this guide and much more, with greater rigor. The trade-off is calibration: a graduate text is calibrated to a researcher who needs to publish, not to a trader who needs to size a position next Friday. This guide makes the opposite trade. If you have an MFE and you are reading this, you will find the math thin and the verdict tables idiosyncratic; the tables are the thing you cannot get from your textbook.
+
+## Prerequisites
+
+What is assumed coming in:
+
+- **Comfort reading equity charts and options chains.** You can look at an SPX December 6500 call quote and identify bid, ask, mid, IV, open interest, and volume. You know what an expiration date is and you can find the next monthly OPEX on a calendar without asking.
+- **Some live-trading experience** in the underlyings discussed (US large-cap tech, SPX/NDX, NIFTY/BANKNIFTY). The modules name mechanisms behind events you've already watched, not events you've only read about. If you have never sat through an OPEX week with a position on, parts of [Calendar and mechanical flows](/docs/calendar-mechanical-flows) will land less hard.
+- **Basic statistical literacy.** Standard deviation, correlation, and the idea that a distribution can be skewed or fat-tailed should not need explanation. You don't need to remember the difference between a t-test and an F-test, but you need to know what a p-value is roughly claiming.
+- **Comfort with logs and exponentials.** $\ln(S/K)$ should not require a re-read. If $e^{r\tau}$ looks like an unfamiliar object, the prerequisites module will get you there but it will be slower.
+
+Everything else — probability theory at the level needed, Brownian motion, Itō calculus to the depth needed, Black-Scholes derivation, the first- and second-order greeks, the vol surface, the anatomy of an option contract, and the sign conventions used throughout this guide — is taught from zero in **[Prerequisites](/docs/prerequisites)**.
+
+<Callout variant="warning" title="Do not skip the prereqs">
+If you don't know what gamma is at sight, read [Prerequisites](/docs/prerequisites) first. The options microstructure module assumes you can read $\Gamma = \frac{\phi(d_1)}{S\sigma\sqrt{\tau}}$ and immediately picture both the strike-axis hump and the time-decay collapse. If that math doesn't trigger an instant mental image, the back half of the guide will read like noise. The prerequisites module is faster than fighting the rest of the guide without it.
+</Callout>
+
+The prereqs module also covers Hull's notation conventions, which are used throughout this guide. If you have read Hull or Natenberg cover-to-cover within the last two years, you can almost certainly skim or skip it; if you have never seen the BS PDE derived but you have traded options for years on intuition alone, you should still read it — the intuition usually maps fine, but a couple of common practitioner intuitions about second-order greeks are sloppy enough that they cause real positioning errors at scale, and the prereqs module is calibrated to flag those.
+
+There are two pieces of math the prereqs module treats as load-bearing for the rest of the guide and that are worth flagging. The first is the **derivation of the greeks from $d_1$**: every first-order and most second-order greeks the guide uses can be written compactly in terms of $d_1$, $d_2$, and the standard normal CDF and PDF, and the modules do this without re-derivation. The second is the **distinction between a greek and a dollar-greek**: the per-contract gamma at a strike and the dollar-gamma exposure of a dealer's book at that strike are off by a factor of $S^2 \cdot 100 \cdot \text{OI}$, and getting this wrong by an order of magnitude is one of the most common mistakes in retail GEX commentary. Both are covered in detail; both are assumed thereafter.
+
+## Mental models
+
+Six framings to internalize before the modules begin. Each one is unpacked at length in the chapters; here they are stated in their compressed form so you can carry them in your head while reading.
+
+**1. The dealer is your counterparty.** Every option you buy was sold to you by someone whose job is to make you wrong on average through a delta-hedged book. The dealer is not betting on direction; the dealer is betting on the volatility you paid for being higher than what realizes. When you understand this, you stop reading dealer flow as "smart money positioning" and start reading it as "the residual of what the dealer was forced to do to stay neutral." Those are very different signals.
+
+The corollary is that "dealers got short calls" does not mean "dealers think the stock will go down." It means dealers were the natural counterparty to a wave of call buying and are now mechanically obligated to buy spot if it rallies and sell spot if it falls. The directional inference belongs to *the customer flow that hit the dealer*, not to the dealer's resulting book. Confusing the two is the most common reading error in the popular dealer-flow commentary.
+
+A second consequence: dealer flow is *informative about flow* but *uninformative about fundamentals*. The dealer does not know whether NVDA earnings are good. The dealer knows whether the market just bought a lot of NVDA upside calls. These can correlate — a smart-money buyer of upside calls ahead of earnings sometimes is right — but the correlation is messy and the right reading is usually that the dealer's book tells you about the market's *positioning*, not about the underlying business. Use it accordingly.
+
+**2. The order book is censored.** What you see on Level 2 is the displayed book, which is a small fraction of the actual liquidity. Icebergs, hidden orders, dark-pool reserve, conditional orders, and the entire RFQ ecosystem in options make the visible quote a sampled, biased estimator of true depth. Trading the visible book as if it were the true book is the most common execution mistake. [Limit order book dynamics](/docs/limit-order-book-dynamics) is the module on this; the framing matters from page one. In options specifically, the displayed quote is *especially* unreliable: the NBBO is often stale by tens of milliseconds and the actual fillable price for size lives in the RFQ flow that retail tools never show.
+
+A practical consequence: when a swing trader places a limit order at the displayed bid for a thinly-traded options strike and gets filled instantly, the read is rarely "I got a great price" and almost always "the displayed book was wider than the true book and I traded against the dealer's actual inside quote." This is fine — that is what RFQ-style markets do for retail. But mistaking it for an edge is wrong.
+
+**3. Mechanics are calendars, not surprises.** The flows that move spot for structural reasons happen on a schedule you can write down a year in advance: monthly OPEX, quarterly OPEX, VIX expiry, EOM/EOQ rebalance, index reconstitution, T+1 settlement windows, FOMC, CPI, NFP, large-cap earnings clusters, ETF dividend ex-dates. Treating these as "surprises" when they print is a category error. They are appointments. The skill is reading the *signature* of the appointment in the tape, not the appointment itself. A trader who is surprised by the monthly-OPEX charm flow on the third Friday of the month has not been paying attention to the calendar.
+
+The corollary: most of the actionable work in this guide reduces to keeping a calendar and reading the positioning into known events. Edge does not come from prediction; it comes from being correctly positioned for events that are already on the schedule, with a thesis on what flow will do at the event that is more accurate than the consensus.
+
+**4. Edge decays.** Every named signal in this guide has a half-life. The faster a signal is to compute and the more vendors that ship it, the shorter the half-life. A signal that took a Bloomberg terminal and an MIT degree to compute in 2010 is on a screenshot in a Discord by 2026. Plan your edge horizon accordingly: the structural-mechanical edges decay slowest because they are not edges in the conventional sense — they are the residuals of compelled flows, and the flow remains regardless of who watches it. The behavioral edges decay fastest, often within months of the first popular write-up. When this guide assigns a signal to the "thin" tier, the implicit claim is "this used to be 'real,' and it decayed because of publication; treat it as confirmation."
+
+The implication for the reader's research process: anything you find in a 2018-vintage paper that is now in a free dashboard has almost certainly decayed; check it on recent data before trusting it. Anything in a 2024-vintage paper that requires non-public data is more likely to still have edge but you may not be able to reproduce it. The sweet spot for a working swing trader is usually a recent paper with a public-data construction the author has cross-validated.
+
+**5. Vol-of-vol matters at short horizons.** At a multi-month horizon, you care about realized volatility relative to implied. At a multi-day horizon, especially around a calendar event, you care about the *change* in implied vol, which is dominated by vol-of-vol — the sensitivity of IV to itself. This is why selling premium "looks profitable" 80% of the time and is catastrophic the other 20%. Vol-of-vol is what blows up the skewed-payoff trades. The trader who only thinks in vega is missing the volga; the trader who only thinks in delta is missing the gamma; the trader who only thinks in IV is missing the vol-of-vol. [Options microstructure](/docs/options-microstructure) covers this in the volga and skew sections.
+
+A worked example of the vol-of-vol point: in the week before a CPI print, SPX 1-week ATM straddles often look fairly priced relative to recent realized. The trader who sells them is short vega, which feels neutral. But on the morning of the print, the *implied vol of the next week's straddles* is going to move sharply on whatever the print is — that is vol-of-vol risk. The volga-aware trader sees this and demands a premium for being short the wing of the curve, not just for being short the body. The volga-blind trader sees the straddle as cheap and gets blown out by the move-of-the-IV, not the move-of-the-spot.
+
+**6. The lit book is a fragment.** US equity volume is split across roughly fifteen exchanges and forty-plus dark pools and ATSs, with single-dealer platforms and wholesaler internalization eating most retail flow before it ever sees a public exchange. The SIP consolidates the *lit* quote, but the trade tape includes off-exchange prints from venues you cannot see resting orders in. This means the price you trade against is the output of fragmentation, not a single auction. India is more centralized — NSE dominates roughly 90% of cash equity volume — but it is not immune; BSE matters at the margin and block-deal venues handle a meaningful chunk of institutional flow. The mental model: the lit book is a sampled view of a hidden reality, not the reality itself. [Market structure fundamentals](/docs/market-structure-fundamentals) is the module on this.
+
+These six framings recur. When a later module assumes one of them implicitly, the assumption is one of these. If a passage stops making sense, walk back to which mental model it is leaning on; usually that resolves the confusion.
+
+## Scope and disclaimers
+
+**What is in scope:**
+
+- **US equity microstructure**: lit and dark venues, PFOF, the closing auction, opening cross, MOC/LOC imbalance, T+1 settlement, SSR, OPRA. The plumbing of the US cash equity market.
+- **Indian equity microstructure**: NSE/BSE dual-listing, the auction call window, the post-trade settlement cycle, NIFTY and BANKNIFTY specifics, weekly expiry mechanics. India is the second-largest options market by contract volume in the world; the mechanics are different enough from the US that they deserve their own treatment.
+- **Options dealer flow**: greeks through second order, dealer inventory accounting, GEX construction, charm and vanna mechanical flows, 0DTE post-2022 dynamics. The center of the guide.
+- **Calendar mechanics**: monthly/quarterly OPEX, VIX expiry, EOM/EOQ, index reconstitution, dividend-cap and earnings vol crush. The most actionable applied chapter.
+- **Macro overlay** relevant to long-duration tech and AI infrastructure exposure: real rates, credit spreads, DXY, USD/JPY, hyperscaler capex cycles. Scoped narrowly — the guide is not a macro book, but a swing trader concentrated in AI infrastructure cannot ignore the rate cycle without trading blind.
+
+**What is out of scope:**
+
+- HFT and latency-sensitive execution. Real for HFTs, irrelevant at swing horizon.
+- Prop-shop strategies, internal market-maker tactics, exchange rebate optimization.
+- Fundamental investing: earnings models, DCF, sector rotation on macro thesis.
+- M&A risk arbitrage, capital-structure arbitrage, convertible arbitrage.
+- Single-name event-driven trading where the mechanism is news, not flow.
+- Cryptocurrency markets. The microstructure rhymes but doesn't repeat — different venues, different settlement, different dealer ecology. Some of the dealer-flow framing transfers, especially around perpetual-futures funding and options-driven gamma at major BTC and ETH expiries on Deribit, but the regulatory and settlement plumbing is sufficiently different that the calendar mechanics module would mostly mislead.
+- Single-stock fundamental analysis. Earnings models, capex thesis, valuation work — entirely out of scope. The guide can tell you what dealer flow does on the day a name reports; it has nothing to say about whether the report is good.
+
+<Callout variant="warning" title="Charts are illustrative">
+Several modules embed parameterized charts (gamma profile, vol term structure, skew, GEX). They run on Black-Scholes math against parameterized inputs — they are not live and not market data. The point is to develop intuition for the *shape* of an effect: how gamma redistributes as DTE shrinks, where a vol shock inverts the term structure, what a hypothetical OI distribution looks like as a GEX profile. To reproduce these against real positioning you need an OPRA-licensed feed (CBOE DataShop, ORATS, or a retail-tier dashboard built on one of those).
+</Callout>
+
+<Callout variant="note" title="The 2024–2026 calibration caveat">
+Every verdict in this guide is dated. The dealer-gamma narrative that worked cleanly in 2017–2019 has shifted; the 0DTE share of SPX volume that was a footnote in 2021 is now a structural feature; T+1 settlement only finished rolling out in May 2024. If you are reading this in 2028 and the verdicts feel stale, they probably are. Re-test against current data; the *mechanisms* will mostly still apply but the *magnitudes* may not.
+</Callout>
+
+The honest expectation: roughly half the "thin" verdicts in this guide will have decayed to "crowded out" within three years of publication, as the underlying signals get further commoditized. A handful of the "real" verdicts may also weaken — particularly anything depending on a specific regulatory regime, since regulation moves. The "real" verdicts that depend purely on settlement plumbing (T+1, OPEX expiration mechanics, index reconstitution) are the most durable; they survive vendor publication and most regulatory change because they are baked into the calendar. The signals tied to specific positioning datasets (DIX, certain GEX constructions) are the most exposed to commoditization because the data gets cheaper to compute every year. Treat the verdicts as a snapshot, not as gospel.
+
+## Rules of the road
+
+A handful of conventions that recur throughout the guide. These are worth reading once carefully; once internalized, they make every verdict table much faster to parse.
+
+A reader who skips this section can probably stumble through the modules anyway, but will spend extra cycles reverse-engineering the conventions from context. Spend the ten minutes here and save the time later.
+
+The conventions below recur across every module; reading them once carefully makes every verdict, citation, and equation in the rest of the guide parse-able at a glance.
+
+### The four edge tiers
+
+Every verdict in every `<VerdictTable>` lands in one of four buckets. Internalize these before reading the tables.
+
+- **Real.** The mechanism is well-documented in either academic or practitioner literature, the data shows it persists out of sample, and it is hard to crowd away because the flow is structural — compelled by mandate, regulation, hedging, or settlement. Trade on it; size on it. The set of "real" signals is small and most of them are calendar effects. A handful of dealer-positioning signals also clear this bar, but only at very specific horizons and conditions, which the modules name.
+- **Thin.** The mechanism existed and partially still does, but the edge has been compressed by publicity, vendor commodification, or regime change. Useful as confirmation overlaying a primary signal; not standalone alpha. Most named "sentiment" indicators land here. The honest reading: a "thin" signal is allowed to break ties on a discretionary view, but it is not allowed to *create* a view.
+- **Execution-only.** True and useful, but for sizing, timing, and avoiding bad fills — not for direction. A lot of intraday microstructure (queue position, OFI, micro-price, short-term order-imbalance) is execution-only at swing horizon: real signal, wrong horizon for it to monetize directionally. If your holding period is days, these signals reduce your slippage and improve your entry price; they don't tell you what to buy.
+- **Crowded out.** The pop-finance favorite that doesn't survive careful testing or has been arbed away. Listed because the framing is sometimes useful even when the signal isn't, and because part of the guide's job is naming what *doesn't* work so you stop paying attention to it. Max-pain magnetism on single names, naive put/call as a contrarian, simple "smart money" indices, and most lagged-volume divergence indicators land here.
+
+A sample row, for reference:
 
 <VerdictTable rows={[
-  { signal: "Example: index put/call ratio at extremes", horizon: "1–4 weeks", edge: "thin", notes: "Worked in 2008–2018; mostly priced in by retail dashboards now. Useful as confirmation, not standalone." },
-  { signal: "Example: dealer gamma flip on SPX", horizon: "1–10 days", edge: "real", notes: "Mechanical regime shift in volatility-of-realized; not edge in direction, but in vol structure choice." },
-  { signal: "Example: max-pain magnetism on single names", horizon: "expiry week", edge: "gone", notes: "Mostly ex-post storytelling. Academic evidence is much weaker than vendor narrative." },
-]} />
+  { signal: "Example: SPX dealer gamma flip regime shift", horizon: "1–10 days", edge: "real", notes: "Mechanism is forced rebalancing by short-gamma dealers; edge is in vol-structure choice (premium-selling vs buying), not direction." },
+  { signal: "Example: 21-day equity put/call ratio at extremes", horizon: "1–4 weeks", edge: "thin", notes: "Worked through 2018; mostly compressed by retail-dashboard publication. Still useful as confirmation of an existing read." },
+  { signal: "Example: order-book imbalance on liquid US large-caps", horizon: "intraday", edge: "execution", notes: "Real microstructure signal at sub-minute horizons; does not monetize directionally at multi-day holding period." },
+  { signal: "Example: max-pain magnetism on single names", horizon: "expiry week", edge: "gone", notes: "Mostly ex-post storytelling. Academic evidence is much weaker than the vendor narrative implies." },
+]} caption="Sample row format for a verdict table. Real verdicts in each module are unsampled." />
 
-The four edge categories:
+### Citations
 
-- **Real** — the mechanism is well-documented, the data shows it persists, and it is hard to crowd away because the flow is structural (compelled by mandate, hedging, or settlement).
-- **Thin** — the mechanism existed; the edge is now mostly priced in or compressed to "confirmation only."
-- **Execution-only** — true and useful, but for sizing, timing, and avoiding bad fills, not for direction.
-- **Crowded out** — pop-finance favorite that doesn't survive careful testing, or has been arbed away.
+Citations come in two flavors. **Inline footnotes** use `<Sidenote>` markers — click the superscript to expand the caveat or reference inline.<Sidenote>This is what an inline sidenote looks like. They're used for citations that would derail the main thread, edge-case caveats, and pointers to specific papers. They auto-number per page.</Sidenote> **End-of-module bibliographies** use the `<Sources>` component and list the specific papers, books, and post series the chapter draws on. The split is intentional: sidenotes are for asides; the source block is for the working bibliography.
 
-## How to use the interactive charts
+The guide cites both academic work (Hasbrouck, Avellaneda-Stoikov, Garleanu-Pedersen, Ni-Pearson-Poteshman, Cont-Bouchaud) and practitioner research (Karsan / SqueezeMetrics, Sidial, Eifert, SpotGamma). The split matters: the academic side gives mechanism and statistical evidence; the practitioner side gives the framing the actual flow desks use day-to-day. **Where they conflict, this guide tells you which to trust and why.**
 
-Several modules embed parameterized charts (gamma profile, vol term structure, skew, GEX). They are **illustrative, not live**. They run on parametric models so you can move sliders and see the *shape* of an effect — what gamma does as DTE shrinks, how a vol shock inverts the term structure, where a hypothetical OI distribution puts the gamma flip strike.
+### Mathematical notation
 
-To get real-time versions of these you'd need an OPRA-licensed feed (CBOE/Cboe Hanweck DataShop, ORATS, or one of the retail-tier options dashboards built on these). The math is the same; only the input numbers change.
-
-## Math notation
-
-Standard option-pricing notation throughout. Where there is ambiguity I follow Hull's conventions.
+Standard option-pricing notation throughout, following Hull's conventions where there is ambiguity.
 
 - $S_t$ — spot price at time $t$.
 - $K$ — strike.
@@ -65,23 +236,166 @@ Standard option-pricing notation throughout. Where there is ambiguity I follow H
 - $\sigma$ — implied volatility (annualized).
 - $r$, $q$ — risk-free rate, dividend yield.
 - $N(\cdot)$, $\phi(\cdot)$ — standard normal CDF and PDF.
-- $\Delta, \Gamma, \mathcal{V}, \Theta$ — standard greeks.
+- $\Delta, \Gamma, \mathcal{V}, \Theta$ — first-order greeks. $\text{vanna}, \text{charm}, \text{volga}$ — second-order.
 
-When you see math like
+The Black-Scholes $d_1$ recurs constantly:
 
-$$ d_1 = \frac{\ln(S/K) + (r - q + \tfrac{1}{2}\sigma^2)\tau}{\sigma \sqrt{\tau}} $$
+$$
+d_1 = \frac{\ln(S/K) + (r - q + \tfrac{1}{2}\sigma^2)\tau}{\sigma \sqrt{\tau}}, \qquad d_2 = d_1 - \sigma\sqrt{\tau}.
+$$
 
-you can derive everything in the options module from $d_1$ and $d_2 = d_1 - \sigma \sqrt{\tau}$.
+Most greeks in the guide are derived from $d_1$, $d_2$, and $\phi$. If that paragraph reads cleanly, you're set. If it doesn't, [Prerequisites](/docs/prerequisites) covers it.
 
-## Conventions
+### Sign conventions
 
-- **Sources** at the end of each module are specific papers, books, and post series — not "Hull". Hull is good for derivatives mechanics, but for the question *"does this flow actually predict tomorrow's open?"* you want primary research.
-- **Footnotes** are inline expandable<Sidenote>Click any superscript number to expand the sidenote inline. They're used for caveats, edge cases, and citations that would derail the main thread.</Sidenote>; click the marker to read.
-- **Code snippets** are Python unless noted. They use `pandas` / `numpy` and run against any OHLCV source (`yfinance`, Polygon, your broker's API).
-- **Exercises** at the end of each chapter are the most important part. The math without the exercises is just trivia.
+The single highest-leverage convention in the guide. Get it wrong and every flow read inverts.
 
-<Callout variant="note" title="On the sources I cite">
-This guide cites both academic work (Avellaneda-Stoikov, Garleanu-Pedersen, Ni-Pearson-Poteshman, Cont-Bouchaud) and practitioner research (Karsan, Sidial, Eifert, SpotGamma). The split matters: the academic side gives you mechanism and statistical evidence; the practitioner side gives you the framing the actual flow desks use today. **Where they conflict, I tell you.**
+GEX (gamma exposure) is signed from the **dealer's perspective** throughout this guide. Positive GEX means dealers are net long gamma; negative GEX means dealers are net short gamma. This is the SqueezeMetrics convention and is the dominant practitioner one. Some academic papers and some vendor dashboards sign GEX from the *customer's* perspective, which inverts everything. When this guide says "the gamma flip flipped negative," it means dealers became short gamma — which is the destabilizing regime, where dealer hedges amplify spot moves rather than dampen them.
+
+Similarly, **vanna** and **charm** are signed for the dealer's hedge requirement, not for the long-option holder. If a module says "positive vanna flow into Friday close," it means the dealer's hedge requires buying spot as IV declines into the close, regardless of who is long the underlying option. The customer-side sign is implied by inversion.
+
+A second convention worth flagging: when this guide writes a greek as a **per-contract** quantity, it means exactly that — one contract, 100 shares of underlying. When it writes it as a **dollar-gamma** or **dollar-vega** figure, it means the contract greek scaled by spot squared (gamma) or spot (vega) and aggregated across the open interest. Practitioner GEX figures are almost always dollar-gamma at the index level; academic papers are often per-contract. The module on options microstructure shows the conversion explicitly so you can read either source without translation errors.
+
+These conventions are stated again wherever they first appear in a module, but it's worth carrying them as a default.
+
+### Exercises
+
+Most modules end with one or more `<Callout variant="exercise">` blocks. These are not graded and there is no answer key — they are pointed prompts asking you to apply the framework to a recent tape print, an indicator you currently use, or a position in your book. The intent is to convert reading into something the brain can hold a week later.
+
+A reader who skips the exercises will retain noticeably less of the guide. The math is not the hard part; the hard part is recognizing the mechanism in the moment, on a chart you have not seen before. The exercises are the only place in the guide that practices that recognition.
+
+The exercises are calibrated to the swing-trader audience: they ask for *a read*, not a *trade*. "Identify the gamma flip strike on yesterday's SPX close" is an exercise. "Buy or sell the Friday close" is not — that decision involves your book, your risk budget, and your discretionary view, all of which the guide cannot see.
+
+### Cross-references
+
+Inline links to other modules use the `[Module Title](/docs/slug)` form. The pattern is conversational: when a topic is covered more deeply elsewhere, the reference points there inline. The slug roster:
+
+- [/docs/intro](/docs/intro) — this module
+- [/docs/prerequisites](/docs/prerequisites) — math and contract foundations
+- [/docs/market-structure-fundamentals](/docs/market-structure-fundamentals) — venues, order types, auctions
+- [/docs/limit-order-book-dynamics](/docs/limit-order-book-dynamics) — LOB, OFI, micro-price, Kyle
+- [/docs/options-microstructure](/docs/options-microstructure) — greeks, dealer inventory, GEX, charm/vanna, 0DTE
+- [/docs/sentiment-positioning](/docs/sentiment-positioning) — put/call, DIX, NOPE, COT, short interest
+- [/docs/calendar-mechanical-flows](/docs/calendar-mechanical-flows) — OPEX, VIX expiry, EOM/EOQ, index reconstitution
+- [/docs/macro-overlay](/docs/macro-overlay) — duration, credit, DXY/JPY, hyperscaler capex
+- [/docs/honest-verdicts](/docs/honest-verdicts) — synthesis verdict table
+- [/docs/sources](/docs/sources) — working bibliography
+
+If a cross-reference has a `#anchor` fragment, it points to a specific subsection within that module.
+
+### A note on data and tools
+
+The guide is written to be useful regardless of what data and tools the reader has. The verdict tables and the mechanism explanations stand without any subscription. That said, three categories of tooling come up repeatedly and it is worth being explicit about them up front.
+
+**Free or near-free that is sufficient.** Yahoo / yfinance for OHLCV; Cboe's free end-of-day options data for SPX and a handful of liquid names; FRED for macro and rates; the SEC's EDGAR for filings. For a swing trader who is reading flow as confirmation rather than constructing it from scratch, this is enough. The teaching examples in this guide all use data that is reproducible from these free sources.
+
+**Mid-tier paid that meaningfully expands the toolkit.** A paid OHLCV provider with intraday bars (Polygon, Tiingo, Alpaca) and one of the practitioner GEX dashboards (SpotGamma, Tier1Alpha, MenthorQ). At this tier you can actually *see* dealer positioning at the level the modules describe rather than just inferring it from price.
+
+**OPRA-licensed tier.** ORATS, CBOE DataShop, or institutional feeds. At this tier you can construct your own GEX, charm, vanna, and skew curves from raw open interest and IV. Required only if you intend to do quantitative work on options flow; not required to use this guide.
+
+The guide does not endorse a specific vendor and the verdict on any signal does not depend on which dashboard renders it. Where a specific tool is the only practical source of a particular dataset (for example, certain options dealer-positioning timeseries), the [Sources](/docs/sources) module names it explicitly without a sales pitch.
+
+### Teaching simplifications
+
+A few teaching simplifications recur and are worth flagging up front so you don't take them as claims.
+
+- **Black-Scholes is used as the working pricing model** even though every serious dealer prices off a local-vol or stochastic-vol surface in production. BS is sufficient for the *intuition* this guide builds; the discrepancies between BS-implied greeks and real surface greeks matter for actual book management but rarely change the qualitative reads the modules make. The honest correction would replace BS with a SABR or local-vol surface and recompute every greek; the qualitative direction of every flow effect described here would survive the substitution.
+- **Dealers are sometimes spoken of as a single agent** ("the dealer is short gamma here"). In reality, "dealers" is a dispersed group of market-makers with conflicting books, internalizers, and bank desks. The aggregation is an approximation that is mostly safe at the index level (SPX, NDX) and increasingly suspect on single names where one or two desks may dominate the inventory. When the modules use the singular "dealer," read it as "the aggregate dealer-side position implied by the open interest and the customary maker/taker assignment."
+- **0DTE flows are treated as their own category** rather than a continuous extension of weekly flows, because empirically the dynamics post-2022 are different enough (extreme gamma concentration, rapid charm decay within hours, pinning behavior compressed to the final 30 minutes) that the unification would obscure more than it clarifies. A purist would treat them on the same continuum; the guide privileges teaching clarity over taxonomic neatness.
+- **Customer flow is sometimes inferred from positioning data** as if the assignment of "customer" versus "dealer" to each contract were knowable. In practice, this assignment uses heuristics (bid-side trades are presumed customer-buying, etc.) that are imperfect and known to be imperfect. The aggregate read survives the noise; specific single-strike claims should be discounted accordingly.
+
+Each of these is named again in the relevant module. The point of flagging them here is so you read the guide knowing that some of its pictures are deliberately blurred for teaching reasons, not by accident.
+
+## What this guide deliberately doesn't have
+
+Repeating the README so it lives where you'll see it:
+
+- **Live market data.** The charts are parametric. They teach the *shape* of effects, not real-time positioning. Wiring real OPRA-licensed data is a separate project with real licensing costs and real ongoing maintenance burden.
+- **Comments, accounts, or social features.** This is a study guide, not a community. There is no inbox for "you're wrong about max pain"; if you think a verdict is wrong, the bibliography points to the primary sources and you can decide.
+- **A subscription, paywall, or tier system.** The whole guide is open. The verdict tables are the deliverable; gating them would defeat the point.
+- **Trade ideas, watchlists, or signals.** No name calls, no trade alerts, no model portfolio. The guide is framework, not product.
+
+These omissions are deliberate, not roadmap items. None of them will be added. If you want a flow dashboard, several good vendors exist and the relevant ones are named in the [Sources](/docs/sources) module; this guide is the layer underneath that helps you read what those dashboards show you.
+
+## What success looks like
+
+By the end of the guide, the reader should be able to do the following without external assistance. None of these capabilities are alpha by themselves — they are the literacy that *makes alpha possible*. A trader who cannot do these things is reading flow data the way a non-medical reader reads a chest X-ray: identifying that something is there without being able to say what.
+
+The list deliberately tests *interpretation* rather than *prediction*. A trader who can read the gamma profile correctly is not guaranteed to make money; a trader who cannot read it is guaranteed to be misled by everyone else's reading.
+
+**Read a SPX gamma profile cold.** Given a GEX-by-strike chart for SPX on a random Tuesday, identify the gamma flip strike (where dealer net gamma changes sign), identify the two or three heaviest dealer-positioning strikes, and infer the likely intraday vol regime: suppressed if dealers are long gamma above the flip and spot is also above it; amplified if dealers are short gamma and spot is in or below the negative-gamma region. Distinguish the contribution of long-dated positioning (which moves slowly across the strike axis) from 0DTE positioning (which dominates the spike near spot and decays through the day).
+
+**Predict the Friday-PM dealer flow signature** on a typical monthly OPEX. State which strikes will roll, which expiries will lose gamma, what the charm-driven hedge into the close will look like in direction and rough magnitude, and what the residual positioning regime will be Monday morning. Recognize the difference between a "heavy positive gamma rolls off" expiry (regime shift toward more vol next week) and a "balanced book rolls off" expiry (no regime change, just lower aggregate gamma).
+
+**Distinguish charm vs vanna effects** in a tape print. Given a quiet morning followed by a slow drift into close, recognize whether you are watching a charm-driven decay flow (time-driven, mechanical, roughly monotonic, biggest in dollar terms in the last hour for ATM positioning), a vanna-driven IV-decline flow (VIX falling, dealers buying spot to rehedge a short-vega-and-positive-vanna book), or both stacked. Recognize that the two have different signatures in cross-asset behavior: charm shows up in spot but not in IV; vanna shows up in IV with spot following.
+
+**Sanity-check a sentiment indicator's edge.** Given a vendor's claim that "extreme readings of X predict Y over horizon Z," apply the four-tier framework: Is the mechanism structural, behavioral, or storytelling? What is the publication date of the underlying research? What is the realistic half-life? Should this be standalone alpha, a confirmation overlay, or ignored? Is there a survivorship-bias problem in the backtest? Was the indicator constructed in a way that is computable in real time, or does it require post-hoc data?
+
+**Interpret an OPEX week tape** end to end. Read Monday's positioning setup against the prior expiry, anticipate Wednesday-Thursday flow concentration, name the mechanism behind the Friday-PM rebalance, and map the post-expiry vol regime change to a trade decision (reduce premium-selling, add long gamma, sit on hands). Crucially, do this *before* the prints rather than after — the test is forecasting, not narrating.
+
+**Read a 0DTE flow signature** during the trading day. Given a SPX intraday tape with VIX context, recognize when the move is being driven by 0DTE customer flow (puts being bought into a sell-off, calls being chased into a rally) versus when 0DTE is the *passive* leg and longer-dated positioning is driving. Recognize the timing signatures: 0DTE-dominated vol typically dies into the close as the contracts decay; longer-dated-driven vol persists overnight.
+
+If after working through the guide you can do those six things confidently, the guide has done its job. If you can do them and *also* construct trades that monetize them — that's the next book; this one is the foundation.
+
+<Callout variant="exercise" title="Self-check before continuing">
+Before you start [Prerequisites](/docs/prerequisites), answer to yourself: which of the six "success" capabilities above is closest to your current ability, and which is furthest? The first answer tells you which modules to read fastest. The second tells you which to read slowest, twice, and with the source papers open in another tab.
 </Callout>
 
-Continue to [Market structure fundamentals](/docs/market-structure-fundamentals).
+### Common reading errors to avoid
+
+A few traps that recur often enough to warrant naming up front. Each is treated more carefully in the relevant module; the goal here is to put a flag on them so you don't fall in before you get there. Most of these errors are not innocent — they each correspond to a specific way the popular flow-commentary ecosystem mis-frames a real signal, and naming them is part of inoculating against the mis-framing.
+
+**Treating GEX as a directional signal.** GEX tells you what the dealer's hedge will do *if* spot moves; it does not predict whether spot will move. Dealers being long gamma does not mean SPX is going up. It means *if* SPX tries to go up, dealers will sell into it (suppressing the move), and if SPX tries to fall, dealers will buy (also suppressing). The correct reading is "vol regime," not "direction." This single error accounts for a large share of bad takes in retail flow commentary.
+
+**Confusing the customer-side and dealer-side signs.** As covered above, this guide signs everything from the dealer's perspective. If you also read SpotGamma, Tier1Alpha, Karsan, or Sidial — they all use the dealer-side sign and their commentary is consistent with this guide. If you read certain academic papers (Garleanu-Pedersen and successors) — they sometimes invert. The conventions are not interoperable without a sign flip; sign your data before you trade on it.
+
+**Mistaking a thin signal stack for a real one.** Three thin signals lined up the same way are still thin signals. They do not multiply into a real signal because their errors are correlated — they are all reflecting the same underlying behavioral pattern that has been arbed. The honest stack mixes a real (mechanical) signal with a thin (behavioral) confirmation, not three thins. A monthly OPEX setup confirmed by extreme put/call is meaningfully stronger than the OPEX setup alone; three sentiment indicators all reading "extreme bearish" simultaneously is exactly as informative as one of them.
+
+**Reading 0DTE flow at multi-day horizon.** 0DTE positioning expires by definition at the end of the session. Inferring next-week direction from this morning's 0DTE GEX is a category error. The signal exists at the horizon of the contract; do not extend it. The corollary: a swing trader does not need real-time 0DTE data unless they are also intraday-trading. The longer-dated positioning is what matters at multi-day holding period.
+
+**Backtesting on dealer-positioning data without checking how it was constructed.** Most public datasets that purport to give pre-2018 dealer positioning are reconstructions, sometimes with look-ahead bias and almost always with assumptions about who is on which side of every trade. A backtest that relies on a clean GEX timeseries from 2010 is probably testing the assumptions of the reconstructor more than the signal.
+
+These errors are easy to make and common in the popular commentary. The modules will flag them again in context; spotting them in the wild is part of the skill the guide is trying to build.
+
+### Final orientation note
+
+The guide is meant to be argued with. The verdict tables are the strongest claims in it, and they are the most exposed to being wrong. Where the modules disagree with the popular framing, the disagreement is intentional and the source for it is cited; if you read a verdict and disagree, the right move is to pull the source paper or post and decide for yourself. The point of the citations is to make this possible — the guide does not want to be a black box.
+
+That said, the modules also have a perspective. They are not neutral surveys. The thesis ("mechanics survive; behavioral signals get arbed") biases what gets included, what gets discarded, and what gets framed as alpha versus storytelling. If you do not share that thesis, you will find the guide tilted; if you do share it, you will find it useful as a structured working-out of the implications. Either way, knowing the bias is part of reading the document well.
+
+## Foundational references
+
+The full bibliography lives in [Sources](/docs/sources), organized by topic. The handful of references below are the ones that show up across multiple modules and that the orientation already implicitly leans on. If you read nothing else from the bibliography, these four are the load-bearing ones for the guide as a whole.
+
+<Sources items={[
+  {
+    authors: "Hull, J.",
+    year: "2021",
+    title: "Options, Futures, and Other Derivatives",
+    venue: "11th edition, Pearson",
+    note: "The standard textbook on derivatives pricing. Notation conventions used throughout this guide follow Hull. Chapters 1–17 are the relevant prep."
+  },
+  {
+    authors: "Natenberg, S.",
+    year: "2014",
+    title: "Option Volatility and Pricing",
+    venue: "2nd edition, McGraw-Hill",
+    note: "The practitioner classic. Faster on-ramp than Hull if you don't need the full PDE derivation. Either is sufficient prep."
+  },
+  {
+    authors: "Hasbrouck, J.",
+    year: "2007",
+    title: "Empirical Market Microstructure",
+    venue: "Oxford University Press",
+    note: "The academic reference for equity microstructure. Drawn on directly in the LOB module."
+  },
+  {
+    authors: "SqueezeMetrics (Karsan)",
+    year: "2017",
+    title: "The Implied Order Book",
+    url: "https://squeezemetrics.com/monitor/download/pdf/the_implied_order_book.pdf",
+    note: "The practitioner monograph that established the dealer-side GEX framing this guide uses. Read alongside academic dealer-inventory papers (Garleanu-Pedersen, Ni-Pearson-Poteshman) for the full picture."
+  }
+]} />
+
+Continue to [Prerequisites](/docs/prerequisites) for the math foundations, or jump to [Market structure fundamentals](/docs/market-structure-fundamentals) if you already have them cold.

@@ -1,201 +1,1806 @@
 ---
 slug: macro-overlay
-title: Macro overlay for AI infrastructure
-description: 10-year real yields and duration sensitivity, credit spreads, DXY/JPY carry, hyperscaler capex as the fundamental driver. The macro inputs that actually move the AI infrastructure complex day-to-day.
-order: 6
-group: Context
-reading_minutes: 22
+title: Macro overlay
+description: Fed cycle phases and policy framework, FOMC/CPI/NFP day mechanics, Treasury auctions, USD/DXY and yen-carry dynamics, BoJ/ECB calendars, hyperscaler capex super-cycle, oil and commodities feedback, geopolitical premium decay, and how macro regime shapes the dealer-flow signature.
+order: 7
+group: Mechanics
+reading_minutes: 65
 ---
 
-Most macro commentary on AI-related equities is wrong about magnitudes. The "duration trade" framing — long-tech-sells-off-on-rate-rises — was true in 2022 when rates rose 400bps in a year. It is much weaker now that rates have stabilized and the bull case for the AI complex is dominated by **realized hyperscaler capex**, not by discount-rate effects.
+The previous six modules built a microstructure of options pricing, dealer hedging, sentiment, and calendar flows. Macro is the slow-moving overlay that conditions all of it. The vol regime your dealer book is hedging into, the skew shape that volatility-target funds are reacting to, the calendar magnitudes that compress or expand depending on whether real yields are 1.0% or 2.5% — these are not microstructure questions. They are macro regime questions, and they change month-by-month rather than day-by-day.
 
-This module gives you the macro lens calibrated to the names you actually trade: NVDA, AVGO, AMD, MU, MRVL, ASML, TSM, plus SMH/SOXX. Where the textbook macro tells you to watch X, we'll tell you whether X actually moves your portfolio at swing horizon, and how much.
+This module is deliberately structured the way a macro strategist would think about it, not the way a sell-side weekly note is written. The thesis is uncomfortable but defensible: **most macro is already in price by the time you read about it**. The Fed-cut-coming narrative was discounted into the 2024 rally; the AI capex super-cycle was largely discounted into the 2025 melt-up; the geopolitical premium from the 2024 Israel-Iran flare-up decayed within ten trading days. Edge in macro for a swing-horizon trader does not come from forecasting macro — it comes from **classifying the regime correctly** and adjusting the dealer-flow framework you already have.
 
-## 10-year real yields and duration
+So this module is in two parts. The first ten or so sections are macro mechanics: rate cycles, FOMC days, CPI prints, Treasury auctions, FX, central banks, hyperscaler capex, oil, geopolitics, and the regional overlays. The last few sections wire macro back into dealer flows: how to read regime, how regime overrides micro signal, and a worked example of the May 2026 setup translated into a forward-looking dealer-flow expectation.
 
-The classic framing: tech has long-duration cash flows; rising real yields raise the discount rate; long-duration cash flows take a bigger hit per bp than short-duration ones; therefore tech sells off on real-yield rises.
+The voice throughout is **framework plus episode**. Frameworks let you generalize; episodes anchor the framework to a real number you can verify. When you remember 2022, you should remember not just "rates rose and stocks fell" but "10y TIPS went from -1.0% to +1.5% in one calendar year while NDX fell 33% peak-to-trough and equity duration showed up in cross-section as software dropping more than semis." Concreteness is what lets you transfer the lesson when the next regime shift happens.
 
-The math you need:
+## Why macro is the slow-moving overlay
 
-For a stock with growth $g$, return on capital $r$, and constant payout, the duration of the cash flow stream (Macaulay-style) is approximately:
+Three claims to start, each defensible from a hundred backtests:
 
-$$ D \approx \frac{1 + r}{r - g} $$
+1. **Aggregate macro forecasting at swing horizon is not edge.** Hundreds of full-time professionals at hedge funds, sovereign wealth, and central bank watchers are already digesting every Fed dot, every CPI print, every payrolls revision. By the time you read the Bloomberg take on a CPI print at 9:00 AM ET, the SPX has already moved.
 
-For a high-growth tech name with $g = 0.20$ (long-run revenue growth), $r = 0.10$ (cost of capital):
+2. **Regime classification is edge.** The same ±0.1 CPI surprise produces very different equity reactions in a "Fed hiking" regime vs a "Fed cutting" regime vs a "Fed paused with dissent" regime. Knowing which regime you are in is closer to a deterministic classification problem than to a forecasting problem, and the discipline of forcing yourself to write down "we are in regime X" before trading any macro print is most of the work.
 
-$$ D \approx \frac{1.1}{0.10 - 0.20} = -11 $$
+3. **Macro conditions micro.** The dealer skew that Module 3 walked you through, the volatility-target rebalancing that Module 4 priced, the OPEX gamma profile that Module 5 mapped — none of these are independent of macro. The skew is steeper in cutting regimes than in pausing regimes. Vol-target funds delever faster when realized vol is rising into a hawkish Fed surprise. OPEX gamma releases hit harder into a hot CPI. The macro lens is what tells you whether the dealer-flow signature this week is going to **amplify** or **dampen** what you would otherwise expect.
 
-Negative duration is nonsensical numerically; the formula breaks because $g > r$ violates the assumption. In practice, for high-growth names, equity duration is approximately the inverse of the dividend yield — and for non-dividend payers (NVDA, AVGO until 2018, AMD until recently), it's measured in *decades*.
-
-Empirically, a 10bp move in 10y real yields produces approximately:
-
-- **Mega-cap AI infra (NVDA, AVGO, AMD)**: 0.5-1.5% return in the opposite direction.
-- **Pure semis cyclicals (MU, MRVL, ASML, TSM)**: 0.3-0.8% in the opposite direction (less duration-sensitive because more cyclical fundamentals).
-- **Software (CRM, NOW, SNOW)**: 1-3% in the opposite direction (most duration-sensitive).
-
-For your concentrated semis portfolio, duration sensitivity is real but **second-order** to fundamental cycle and capex narratives. A 50bp 10y real yield rally would produce maybe 3-5% drag on NVDA over a quarter — meaningful but not dominant.
-
-### What to actually track
-
-- **10y TIPS yield** (FRED: DFII10): the cleanest real-yield measure.
-- **5y5y forward inflation breakeven**: forward inflation expectations; useful as a regime classifier.
-- **2y nominal yield**: short-rate expectations; matters for carry trades and credit conditions.
-
-The relationship that matters most for your basket: **10y TIPS yield combined with credit spreads** (next section). When real yields rise *and* credit spreads widen, the macro is genuinely tightening — that's the regime where AI infra sells off most violently. When real yields rise but spreads remain tight, the rise is being absorbed by strong economic data; tech may sell off briefly but the drawdown is shorter.
-
-<Callout variant="info" title="The 2022 lesson">
-2022 was a textbook real-yield-driven tech selloff: 10y TIPS went from -1.0% to +1.5% over the year (250bps real rate rise), driving the largest tech drawdown since 2008. The mechanism worked. **It worked because the move was unusually large and accelerating; smaller moves don't produce the same effect**. Don't apply the 2022 mental model to 2025-onward 50bp moves and expect 30% drawdowns.
+<Callout variant="info" title="What this module is not">
+This module is not a macro forecasting tutorial. It does not predict where the Fed will be in 2027, where USDJPY will trade in Q3 2026, or whether the AI capex cycle will roll. Those forecasts are wrong on average and unactionable when right. This module is about **identifying the regime you are currently in** and **wiring that identification into the rest of the framework**.
 </Callout>
 
-## Credit spreads
+The structure of edge here is closer to the way a chess engine evaluates positions than the way a weather forecaster predicts rain. You do not predict the next move; you correctly classify the position. Once classified, the playbook for the position is mostly known — and the playbook is what the rest of this module describes.
 
-Credit spreads — high-yield over treasuries — are one of the cleanest macro indicators for equity risk regime. The intuition: when credit investors are pricing wider spreads, they're seeing deteriorating fundamentals; equity follows.
+### A note on what "in price" actually means
 
-### Specific spreads to watch
+The phrase "it's in the price" is overused and underspecified. To be precise, when we say a macro outcome is in the price, we mean three things simultaneously:
 
-- **HYG / JNK price action**: high-yield ETFs. Easy to chart. When HYG breaks down significantly, equity follows within 10-20 days historically.
-- **ICE BofA US HY OAS** (FRED: BAMLH0A0HYM2): the option-adjusted spread on US high-yield debt. The benchmark series for high-yield risk.
-- **IG OAS** (FRED: BAMLC0A0CM): investment-grade OAS. More stable than HY but still informative.
-- **CDX HY / CDX IG**: CDS-based credit indices. Move faster than cash spreads.
+1. **The mean of the relevant futures-implied distribution** has moved toward the consensus outcome. For Fed cuts, this is read off Fed funds futures and SOFR futures — the implied probability of each outcome at the next FOMC, derived from contract pricing.
+2. **Realized vol has compressed** as positioning has shifted from "uncertain" to "leaning toward consensus." A pricing-in regime has lower realized vol than the regime that preceded it.
+3. **Skew has flattened** modestly as protection-buyers have rolled their hedges to lower strikes (the median has shifted up; the put-protection layer follows).
 
-### What the data shows
+When all three indicators show "priced in," the marginal information value of the macro outcome itself is small. The risk is in the **deviation from the priced consensus**, not in the consensus itself. This is why macro at swing horizon is mostly a reading-the-distribution exercise rather than a directional-call exercise.
 
-Spreads above the 75th percentile of trailing 5-year distribution often precede equity weakness, with more reliable lead-times than most other macro indicators. Empirical lead-lag relationship: HY spreads widening lead SPX drawdowns by 5-15 days on average, with a mediocre but real correlation.
+A consequence: in a regime where almost everyone is positioned the same way (long going into a Fed cut, short going into a hawkish surprise, etc.), the asymmetry of surprise is the trade. You do not need a view on the outcome; you need a view on **what is priced** and how much the unpriced tail outcome would move things if realized.
 
-For AI infrastructure specifically: the link is mostly through **risk regime, not direct funding**. NVDA, AVGO, ASML don't have high-yield debt to fund their operations. But when HY spreads blow out, multiple compression hits all equity, and high-multiple names like NVDA take the biggest mark-to-market hits.
+### The macro vs micro time-scale distinction
+
+Throughout this module we use "macro" to mean things that change on a timescale of weeks-to-quarters, and "micro" to mean things that change on a timescale of intraday-to-days. The Fed cycle phase is macro. The pre-FOMC drift is micro inside a macro context. The hyperscaler capex super-cycle is macro. The day-of-NVDA-earnings IV crush is micro. The yen-carry regime is macro. The August 5, 2024 cascade was a micro event whose magnitude was determined by the macro positioning that preceded it.
+
+A useful rule for swing-horizon trading: **macro tells you the direction of the wind; micro tells you when to set sail.** You need both, but they are not interchangeable, and confusing the timescales is one of the most common analytical errors. A correctly-classified macro regime with poorly-timed micro entries loses money slowly. A correctly-timed micro entry against a misclassified macro regime loses money quickly.
+
+## Rate cycle mechanics
+
+A rate cycle is not a single number. It is a phase, a path, a starting point, and a market consensus about the next several phases. Understanding the rate cycle requires understanding that **the same Fed funds rate prints differently across phases** because the surrounding context — the SEP dot plot, the Treasury curve, the credit spread, the equity multiple, the household savings rate — is what determines how the rate is transmitted.
+
+### Fed framework history (compressed)
+
+A working chronology, reduced to what matters for regime classification:
+
+- **Pre-2008**: Fed was data-dependent in a relatively simple sense. Policy rate moved in response to inflation and unemployment relative to a Taylor-rule prior. Greenspan-era discretion was the norm.
+- **2008-2015 (ZIRP / QE)**: zero lower bound, three rounds of large-scale asset purchases (QE1, QE2, QE3). Forward guidance became a primary policy tool. Equity multiples expanded materially as the duration of expected zero rates extended.
+- **2015-2019 (normalization)**: gradual rate hikes from 0.25% to 2.25-2.50% over four years. Balance sheet runoff started in late 2017. The 2018 Q4 selloff was the canonical "growth + duration" episode — Fed was hiking into slowing growth, S&P 500 fell ~20% peak-to-trough.
+- **2020-2021 (ZIRP / QE again)**: pandemic emergency cuts to zero, unprecedented QE pace ($120B/month). Fiscal policy was the dominant macro driver; Fed accommodated.
+- **2022-2024 (hiking cycle)**: 525 bps of cumulative hikes from March 2022 to July 2023, then a long pause at 5.25-5.50% through the first three quarters of 2024.
+- **2024-2025 (cutting cycle)**: -100 bps of cumulative cuts (50 bp September 2024, 25 bp November 2024, 25 bp December 2024) bringing the upper bound to 4.50%, then additional 25 bp cuts through 2025 ending at 3.50-3.75% by year-end 2025.
+- **2026 (paused with two-way risk)**: the FOMC held rates at 3.50-3.75% at both the January 27-28 and March 17-18 meetings, with the April 28-29 decision generating four dissents — the most since 1992. Stephen Miran preferred a 25 bp cut; Hammack, Kashkari, and Logan supported holding but objected to easing-bias language. The current regime is "paused with internal dissent and energy-price-driven inflation concerns gating any near-term easing."
+
+Each phase produces a different equity-duration response, different skew shape, different dealer-flow signature. The transition between phases is the high-information event — the **first cut** of a cutting cycle, the **first hike** of a hiking cycle, the **first hold** of a pausing cycle. These transitions reset the dealer skew premium and rebase volatility-target leverage.
+
+### How the SEP shapes the curve
+
+A useful lemma: **the dot plot effectively sets the 1-3 year forward Treasury curve**. When the median dot for year-end 2026 is at 3.50%, the 2y nominal yield will trade close to 3.50% absent significant economic news. When the median dot moves up by 25 bp, the 2y typically follows by 15-20 bp within days. This is why SEP changes are so impactful for duration assets.
+
+The mechanics: institutional investors (pensions, insurance, sovereign wealth) anchor their forward-rate expectations on the SEP. When the SEP shifts, their portfolio rebalancing pushes the curve toward the new SEP-implied path. The flow effect compounds the information effect.
+
+For an equity trader: when the SEP shifts hawkishly (more rate, fewer cuts), expect duration assets to underperform for 5-15 sessions as the curve reprices. Conversely, when the SEP shifts dovishly, duration assets get a sustained tailwind.
+
+### Why the SEP and dot plot matter more than the rate decision itself
+
+The Summary of Economic Projections (SEP) is released at four FOMC meetings per year — March, June, September, and December. The SEP includes:
+
+- The "dot plot": each FOMC participant's anonymous projection of the appropriate Fed funds rate at year-end for the current year, next year, two years out, and the long run.
+- Median, central tendency, and range of FOMC projections for GDP, unemployment rate, headline PCE inflation, and core PCE inflation.
+- Distribution of projected appropriate policy paths (the "bands" around the median dot).
+
+The SEP matters more than the rate decision because the rate decision is usually priced; the SEP **revises the expected path** for the next 12-24 months. A SEP that adds two cuts to the year-end projection, all else equal, can move 2y nominal yields 15-25 bp on the day. A SEP that removes cuts can move them the other way.
+
+The mechanics of SEP day:
+
+1. **2:00 PM ET**: rate decision and statement release as normal.
+2. **2:00 PM ET (simultaneously)**: SEP releases as a separate document. Algorithmic parsers pick up the median dots immediately.
+3. **2:30 PM ET**: Powell presser begins. Powell typically opens by characterizing the SEP — "the median participant projects two cuts in 2026" — which the market takes as official guidance.
+4. **2:45-3:30 PM ET**: Q&A frequently focuses on the SEP. Powell's verbal hedging of the dots ("they are not a commitment, just projections") is itself information.
+
+For 2026, the next SEP is at the June 16-17 meeting. Watch the median 2026 year-end dot vs the March SEP. If it moves down (more cuts projected), expect a dovish reaction in /ES, a USD weakening, and a steepening of the curve. If it moves up (fewer cuts), expect the inverse.
+
+### The taper as a separate policy lever
+
+Quantitative tightening (QT) — the runoff of the Fed balance sheet — is a parallel policy lever to the rate path. Through 2024-2025, the Fed allowed Treasury and MBS holdings to roll off at a capped pace, gradually shrinking the balance sheet from ~$8.5T (peak) to ~$6.7T (early 2026). The runoff has been slowed — at the May 2025 FOMC, the Treasury runoff cap was reduced from $25B/month to $5B/month, signaling the end of the QT cycle is approaching.
+
+Implications:
+
+- **End of QT removes a marginal seller** of Treasuries, supporting bond prices (lower yields).
+- **Bank reserve adequacy** is the gating constraint — the Fed wants to stop QT before reserves become scarce. Reserves below ~$3T are considered the threshold; current reserves are ~$3.2-3.4T, near the floor.
+- **Equity transmission** is indirect but real: end-of-QT supports liquidity, which supports duration assets including high-multiple tech.
+
+The end of QT is a slow-burning support for AI infrastructure equities, distinct from the rate cycle itself.
+
+### Duration as the equity-discount-rate input
+
+The Gordon-growth approximation gives the simplest map from rates to equity:
+
+$$ P = \frac{D_1}{r - g} $$
+
+where $P$ is price, $D_1$ is next-period dividend (or cash flow), $r$ is the discount rate, and $g$ is the perpetual growth rate. The Macaulay duration of this stream is approximately:
+
+$$ D_{\text{eq}} \approx \frac{1 + r}{r - g} $$
+
+For an S&P 500 with $r \approx 0.085$ and $g \approx 0.045$, $D_{\text{eq}} \approx 27$ years. A 25 bp move in the discount rate produces approximately:
+
+$$ \frac{\Delta P}{P} \approx -D_{\text{eq}} \cdot \Delta r \approx -27 \cdot 0.0025 = -6.75\% $$
+
+This is the back-of-envelope **first-order** effect. In practice the discount rate that matters is not the nominal Treasury yield but the equity discount rate $= r_f + ERP$, where the equity risk premium itself is endogenous to growth expectations. A 25 bp Treasury move that simultaneously raises growth expectations can leave the discount rate unchanged.
+
+For high-growth tech where $g$ approaches or exceeds $r$, the Gordon approximation breaks down and you need a multi-stage DCF — typically a high-growth phase of 5-10 years transitioning to a terminal phase. The **terminal value** in those models is where the discount-rate sensitivity concentrates. A 25 bp move in the terminal discount rate can move a high-multiple name 2-5%.
+
+<Sidenote>
+Damodaran's annual ERP update (NYU/Stern) is the gold-standard reference for the implied equity risk premium series. Implied ERP for the S&P 500 sat around 4.5% at the start of 2026, near the post-1960 average of 4.2%. ERP being near average means equity discount rates are dominated by the risk-free rate, not by ERP variation — so rate moves transmit relatively cleanly to multiples.
+</Sidenote>
+
+### The 2022 lesson — and why it does not apply now
+
+2022 produced a 33% peak-to-trough drawdown in the NDX driven by exactly this duration math. 10y TIPS yields rose from -1.0% to +1.5% — a 250 bp real-rate move in twelve months. Multi-stage DCFs that had assumed terminal real rates near zero re-priced violently when terminal real rates anchored to 1.0%+.
+
+The temptation is to extrapolate 2022 to any rate move. This is wrong. The 2022 move was unusually large (250 bp in real rates in one year), unusually concentrated in a specific factor (long-duration discount rate), and started from an unusually fragile valuation (S&P 500 forward P/E of 22x in early 2022 vs 17x average).
+
+In the current regime — Fed at 3.50-3.75%, 10y TIPS at 1.90% (May 8, 2026 print), forward P/E around 21x — a 50 bp move in real rates is unlikely to produce the same magnitude of multiple compression because the starting valuation is closer to the discount-rate justified level. **Do not run the 2022 mental model on 2026 data.** The episodic anchor is useful only if you remember the conditions that made it unusual.
+
+### Real rates as the cleaner signal
+
+The 10y TIPS yield (DFII10 in FRED) is the closest single number to "the discount rate equity should price off." It strips out inflation expectations, leaving the real cost of capital. The 5y5y forward inflation breakeven (DFII10 minus DGS10 stylized math, more precisely from Fed sources) is the regime classifier for what inflation expectations are doing — when 5y5y is above 2.5%, inflation expectations are unanchored; below 2.0%, deflation tail; the 2.0-2.5% range is the Fed's preferred zone.
+
+As of May 8, 2026: 10y TIPS at 1.90%, 5y5y forward inflation breakeven near 2.3%. Both are within historical norms; neither is signaling an acute regime shift.
+
+<Callout variant="verdict" title="What to actually track each week">
+The discipline: pull 10y TIPS yield, 2y nominal yield, 5y5y forward inflation breakeven, and the SOFR forward curve every Sunday. Compute the change vs prior week, vs one month ago, vs three months ago. Look for acceleration in any direction. **The change of the change matters more than the level.** A 10y TIPS that goes from 1.90% to 2.00% in a week is a regime-shift candidate; a 10y TIPS at 2.00% that has been there for two months is the prevailing regime.
+</Callout>
+
+### The yield curve as a recession signal
+
+The 2y/10y nominal Treasury yield curve is the most-cited recession indicator in financial markets. The empirical regularity: when 2y > 10y (the curve inverts), a recession typically follows 6-24 months later. The 2007-2009 recession was preceded by inversion in mid-2006; the 2020 recession was preceded by inversion in mid-2019; the much-anticipated 2023-2024 recession after the 2022-2023 inversion **did not arrive** — the soft landing.
+
+For the May 2026 regime: the 2y/10y is approximately +30 to +50 bp (positive slope), having steepened back from the deep inversion of 2022-2024. The bear-steepening (long end rising faster than short end) and bull-steepening (short end falling faster than long end) regimes have alternated through 2025-2026.
+
+The interpretation:
+
+- **Bear-flattening** (short end rising on Fed hawkishness, long end stable): tightening regime.
+- **Bull-flattening** (long end falling on duration demand, short end stable): risk-off duration buying.
+- **Bear-steepening** (long end rising on inflation fears, short end stable): inflation-tail regime.
+- **Bull-steepening** (short end falling on Fed dovishness, long end stable): cutting regime priced in.
+
+For equity trade: bear-steepening is the most-stressful regime (rising long-end yields compress duration multiples without the comfort of Fed cuts). Bull-steepening is supportive (cuts coming, duration assets bid). Each regime has different dealer-skew and vol-target implications.
+
+### The Chicago Fed Adjusted Financial Conditions Index (NFCI)
+
+The NFCI (released weekly, Wednesdays) summarizes 105 indicators of US financial conditions into a single Z-score. Positive values indicate tighter-than-average conditions; negative values indicate looser-than-average. The "Adjusted" version controls for current macroeconomic conditions, isolating the financial-conditions signal from the broader macro signal.
+
+The NFCI is a useful single-number summary for your weekly macro check. It moves slowly enough that week-over-week changes are interpretable; it moves fast enough that quarter-over-quarter trends are informative for regime classification.
+
+For 2026: NFCI has been near its 5-year average (Z-score near 0), reflecting the broadly normalized conditions. A meaningful tightening (Z-score above +0.5) would be a warning signal; a meaningful loosening (Z-score below -0.5) would be a risk-on confirmation.
+
+### The Goldman Sachs FCI and the Bloomberg US FCI
+
+Beyond NFCI, two private-sector financial conditions indices are widely cited:
+
+- **GS FCI**: combines short-term rates, long-term rates, equity prices, USD level, and credit spreads into a single index. Updated daily. The intuitive read: a higher GS FCI = tighter conditions; lower = looser.
+- **Bloomberg US FCI**: similar construction but slightly different weights. Updated continuously through the trading day.
+
+Both indices move with the underlying components, so they don't add information beyond watching the components separately. But the **levels** (especially relative to history) are useful regime indicators. The Z-score equivalents help compare current conditions to historical ranges.
+
+For trading purposes: pick one (NFCI is free; GS and Bloomberg require subscriptions) and watch the trend. Quarter-over-quarter changes are the regime-shift signal; week-over-week noise is usually not actionable.
+
+### The Fed funds futures curve and SOFR
+
+Fed funds futures (ZQ on CME) and SOFR futures (SR3 on CME) are the cleanest reads on market-implied policy expectations:
+
+- **ZQ**: month-by-month implied effective Fed funds rate. The August 2026 contract minus the May 2026 contract gives the implied Fed funds change over the period.
+- **SR3**: 3-month SOFR futures, traded out 5+ years. The Sep26-Dec26 spread implies the Fed funds change between those months. SOFR futures have replaced Eurodollars (LIBOR-based) for forward rate indication.
+- **CME FedWatch**: derived directly from ZQ pricing; shows implied probability of each FOMC outcome at the next meeting.
+
+For 2026: as of early May, FedWatch is pricing roughly 60% probability of a hold at the June meeting and 40% probability of a 25 bp cut, with the September meeting pricing closer to 70% cut probability. The "first cut" is being pushed out from June to September, then potentially to December, depending on inflation and labor data.
+
+The discipline: check FedWatch every Sunday. The biggest single-week change in cut probability is often a more important signal than any single data print, because it reflects market re-pricing across many institutional positioning frameworks.
+
+{/* CHART_NEEDED: name="fed-cycle-phase-diagram", description="Stylized timeline showing Fed cycle phases (ZIRP -> hiking -> pausing -> cutting -> pausing-with-dissent) with characteristic equity skew shape and vol regime annotated for each phase", inputs="Phase boundaries from FRED DFEDTARU; skew snapshots from CBOE SKEW or implied 25-delta put-call ratio" */}
+
+## Credit spreads as the early-warning system
+
+Credit spreads — the yield premium of risky debt over Treasuries — are one of the cleanest macro indicators for equity risk regime. The intuition: when credit investors are pricing wider spreads, they're seeing deteriorating fundamentals; equity follows on a lag of typically 5-20 trading days.
+
+### The spreads to actually watch
+
+For a swing-horizon equity trader, four credit series are sufficient:
+
+- **HYG / JNK price action** (high-yield ETFs). Easy to chart; tradeable as proxies. When HYG breaks down on heavy volume, equity follows within 10-20 days historically.
+- **ICE BofA US HY OAS** (FRED: BAMLH0A0HYM2). Option-adjusted spread on the broad US high-yield universe. The benchmark series.
+- **ICE BofA US IG OAS** (FRED: BAMLC0A0CM). Investment-grade OAS. More stable than HY but informative as confirmation.
+- **CDX HY and CDX IG indices**. CDS-based credit indices traded by institutional desks. Move faster than cash spreads (real-time vs end-of-day).
+
+### Percentile thresholds
+
+The empirical rule for credit-spread regime classification:
+
+- **HY OAS in bottom decile (below ~3.0% in normal times)**: complacency regime. Credit is tight; risk-on. This is where you historically have lived through 2024-early 2026.
+- **HY OAS in middle quintiles (3.0%-5.5%)**: normal regime. Credit is doing what it's supposed to do — pricing modest tail risk. Equity behaves on its own dynamics.
+- **HY OAS in top quartile (above 5.5%)**: warning regime. Credit is signaling deteriorating fundamentals. Equity drawdowns historically follow within 2-4 weeks.
+- **HY OAS in top decile (above ~8.0%)**: stress regime. Acute credit dislocation. Equity has typically already started selling off but more downside is likely.
+
+The 2022 episode hit ~5.9% peak HY OAS in October 2022, coincident with the SPX low. The 2020 COVID crash hit ~10.9% peak HY OAS in March 2020. These extremes are once-a-decade events; most of your trading life will be in the bottom-three-quintiles regimes.
+
+### Lead-lag mechanics
+
+Empirically, HY spreads widening leads SPX drawdowns by 5-15 days on average. The mechanism:
+
+1. **Credit investors** (pensions, insurance, dedicated HY funds) are typically more institutional and less retail than equity investors. They re-price faster on fundamental deterioration.
+2. **Credit spreads embed default expectations**, which depend on cash flow trajectory. When a sector's cash flows are slowing, credit re-prices first; equity re-prices once the cash flow weakness shows up in earnings.
+3. **Cross-asset arbitrage desks** monitor the spread-equity relationship. When credit moves first and equity lags, these desks lean against equity (short equity, long credit) which propagates the credit signal into equity prices.
+
+The lead is loose at any single observation — credit and equity sometimes co-move, sometimes credit lags equity. The reliability of the signal increases with the magnitude of the credit move and with confirmation from IG OAS (when both HY and IG are widening together, the signal is stronger than HY alone).
+
+### The credit-equity decoupling regime
+
+There are extended periods where credit stays tight while equity sells off, or vice versa. The 2018 Q4 selloff was largely an equity event with modest credit widening. The 2025 mid-year volatility was equity volatility around the Fed's pause-vs-cut decision while credit was unchanged.
+
+The lesson: **credit signals are most informative when they confirm equity weakness, less informative when they precede or contradict equity moves**. Use credit as a corroboration tool for de-grossing decisions, not as a standalone primary signal.
+
+### For AI infrastructure specifically
+
+The AI infrastructure complex (NVDA, AVGO, AMD, MU, MRVL, ASML, TSM) is mostly **investment-grade** debt territory — these are large, profitable companies with strong balance sheets. NVDA's net cash position is meaningful; AVGO has investment-grade debt; AMD is investment-grade; MU is BBB-; ASML and TSM are A-rated.
+
+The link to credit is therefore mostly through **risk regime, not direct funding**. When HY spreads blow out, multiple compression hits all equity, and high-multiple AI names take the biggest mark-to-market hits even though their own credit is unchanged. The Q4 2018 episode is a clean example: HY OAS rose from 3.4% to 5.4% over the quarter while NVDA fell ~50% — NVDA's own credit was fine, but its equity multiple compressed in sync with the broad credit-driven risk-off.
 
 <Callout variant="verdict" title="Credit spreads as a leading indicator">
-HY OAS in its top decile (above ~5.5% in normal times) is one of the highest-information macro warnings for equity drawdowns. **The signal is most actionable for de-grossing into a known stress regime, less actionable for re-entering** — credit can stay tight while equity makes new highs for years. Use credit weakness to defend your book; don't use credit tightness as confirmation to add risk.
+HY OAS in its top quartile (above ~5.5%) is one of the highest-information macro warnings for equity drawdowns. **The signal is most actionable for de-grossing into a known stress regime, less actionable for re-entering** — credit can stay tight while equity makes new highs for years. Use credit weakness to defend your book; do not use credit tightness as confirmation to add risk.
 </Callout>
 
-## DXY and JPY carry
+{/* CHART_NEEDED: name="hy-oas-spx-leadlag", description="HY OAS vs SPX 2018-2026 with shaded periods showing spread regime (tight/normal/warning/stress) and SPX drawdown periods", inputs="FRED BAMLH0A0HYM2 daily series; SPX daily closes" */}
 
-The dollar trade-weighted index (DXY) and the dollar-yen cross (USDJPY) are the two FX inputs that matter most for global tech.
+## FOMC day mechanics — full intraday signature
 
-### DXY mechanism
+The FOMC announcement is the single most consistently-shaped intraday tape in the calendar. The mechanics are stable enough that you can describe them in 15-minute increments and the description is correct most of the time. Aberrations from the standard pattern are themselves informative — they signal a regime shift.
 
-- **Strong DXY** is associated with global risk-off and weaker global liquidity. Emerging markets tighten financial conditions when the dollar strengthens.
-- **Tech stocks have material foreign revenue** (NVDA ~50% non-US, AVGO ~75%, ASML ~95%, TSM ~95%). Dollar strength compresses reported earnings via translation.
-- **Indian equities** (NIFTY constituents) have some FX sensitivity but are mostly domestic-revenue-driven; less impacted than EM equities at index level.
+### The standard pattern, in 15-minute slices
 
-For a swing trader: DXY rallies of more than 3-4% over a month generate noticeable headwind for the AI infrastructure complex. Below that magnitude, the effect is in noise.
+The reference is the 8 scheduled FOMC meetings per year (each is two days; the announcement comes on day two at exactly 14:00:00 ET). The press conference begins at 14:30 ET and runs ~45-60 minutes.
 
-### USDJPY and the yen carry
+**13:00-13:45 ET**: terminal volume slows, options markets compress bid-ask. ATM SPX 0DTE straddle pricing implies the market's expected move on the announcement. Typical pre-announcement straddle implies an 80-120 bp move in either direction. This is the "vol that is about to be released."
 
-The yen carry trade — borrowing in yen at near-zero rates to fund risk asset purchases — has been a structural feature since the 2000s. When USDJPY rallies (yen weakens), carry trades work; when USDJPY breaks (yen strengthens unexpectedly), forced unwinds create global risk-off.
+**13:45-14:00 ET**: realized volatility approaches zero as everyone waits. Market makers pull liquidity. The bid-ask on /ES widens.
 
-The August 2024 yen-carry-unwind episode was a textbook example: a sharp move in USDJPY from 162 to 142 over 3 weeks coincided with -10% drawdown in NVDA and a Vol-shock that took VIX from 15 to 65 intraday on August 5.
+**14:00:00 ET**: announcement releases. Three things happen in the first 30 seconds:
+- Algorithmic parsers read the statement, compute deviation from prior statement (specifically watching for changes in language around "strongly committed," "appropriate to lower," "balance of risks," etc.).
+- Rates futures (/ZN, /ZT, /ZF) move first. They are the cleanest read on the rate path implied by the statement.
+- Equity futures (/ES, /NQ) move with a 1-3 second lag, generally in the same direction as rates futures inverted (rates-down = equity-up).
 
-For your portfolio:
+**14:00-14:30 ET**: ATM IV crushes 20-40% in seconds. The straddle that was pricing 100 bp implied move is now pricing the realized move, which has happened. Short-vol holders gain; long-vol holders lose. The market establishes a tentative interpretation of the statement.
 
-- **Watch USDJPY at major levels (150, 155, 160)**. Monetary-policy-driven moves through these levels are what generate the carry-unwind cascade.
-- **Bank of Japan policy meetings** (8 per year, dates published) are the single largest scheduled risk to USDJPY.
-- **NIFTY/BANKNIFTY are particularly sensitive to yen carry unwinds** because Indian equities sit in the riskier basket of EM-tilted carry destinations.
+**14:30 ET**: Powell presser begins. Realized vol re-expands almost immediately. The first 5-10 minutes of the presser are scripted opening remarks (typically dovish-leaning summary of the statement); the Q&A begins around 14:40-14:45.
 
-### DXY/JPY interaction with credit
+**14:30-15:30 ET**: the Q&A is where the largest intraday moves happen. A single Powell phrase can move SPX 50-100 bp in 60 seconds. The phrases that matter most: anything about the **path** ("we are not in a hurry to cut," "we have time to evaluate"), about **inflation** ("we want to be more confident that inflation is on a sustainable path"), about **labor** ("the labor market is no longer a source of inflation pressure"), about **balance of risks** ("the risks have come into better balance").
 
-When DXY strengthens, JPY weakens, and credit spreads widen *simultaneously*, that's the highest-conviction macro risk regime. Single-factor moves are noise; **multi-factor confirmation matters**.
+**15:30-16:00 ET**: presser ends. Positioning flows dominate. The post-presser tape often partially reverses the most extreme presser-driven moves as the marginal trader takes profit.
 
-## Hyperscaler capex — the dominant fundamental driver
+**16:00 ET cash close**: the close price reflects the day's net interpretation. The next-day open is where overnight macro processors (Asian and European desks) re-price.
 
-For NVDA, AVGO, AMD, MU, MRVL, ASML, TSM, the single most-important fundamental driver is **AI infrastructure capex by the hyperscalers**: AWS (Amazon), Azure (Microsoft), GCP (Google), Oracle Cloud, Meta, plus the next tier (Apple capex internalization, IBM, Tesla AI).
+### The pre-FOMC drift — Lucca & Moench (2015)
 
-### The chain
+The single most-cited paper on FOMC microstructure is Lucca and Moench's 2015 *Journal of Finance* paper, "The Pre-FOMC Announcement Drift." Their central finding: from 1994 through approximately 2011, the cumulative excess SPX return in the 24 hours **before** scheduled FOMC announcements accounted for the entire post-1994 equity risk premium. The drift was approximately +49 bp on the day before and day of the announcement, vs ~0 bp on non-FOMC days.
+
+The mechanism is not fully understood, but the leading hypotheses are:
+1. **Risk premium for holding equity into the announcement**, paid out in advance.
+2. **Information leakage** to a subset of traders, with prices drifting in advance of the public release.
+3. **Volatility risk premium release**: realized vol on FOMC days is typically lower than implied vol pricing in suggests, and the drift compensates short-vol holders.
+
+The effect has compressed since publication. Post-2015, the magnitude is roughly half of what it was in the original sample, and in tightening cycles the effect can flip. Notably, in the 2022 tightening cycle several FOMC days saw negative pre-announcement drift as positioning into hawkish surprises went the other way.
+
+For 2026, the practical lesson: **do not bet on the pre-FOMC drift directly**, because it is too small and too regime-dependent at swing horizon to be a reliable trade. But understand that "long going into Fed" is a structurally common positioning, and the implication is that **Fed surprises that go against the consensus drift produce outsized unwinds**. If consensus is "Powell will be dovish" and the tape has drifted up into Wednesday 2 PM, a hawkish Powell produces a larger drawdown than the same hawkishness would on a flat tape.
+
+<Callout variant="info" title="Cross-reference to dealer flows">
+The 2:00 PM vol crush is the canonical setup for the **post-FOMC vanna trade** described in Module 3. Vol-down + dealer-call-short = dealer-buys-spot. The mechanism: as IV crushes, dealer call deltas (which are positive) shrink less than dealer put deltas (which are negative) — net dealer delta becomes more negative — dealers buy spot to re-hedge. This is the quiet upward grind that often shows up in /ES from 2:05 to 2:25 ET on FOMC days when the statement is "as expected."
+</Callout>
+
+### Worked example — the August 5, 2024 yen-carry cascade
+
+The August 5, 2024 cascade is the canonical recent example of a Bucket-D event. Walking through the sequence:
+
+**Setup (mid-July 2024)**: USDJPY at ~162; carry positions extended; Fed at 5.25-5.50% with the September cut not yet priced; VIX in the mid-teens.
+
+**Trigger 1 (July 31, 2024)**: BoJ hikes 15 bp to 0.25%. USDJPY begins weakening from 154 over the next several sessions.
+
+**Trigger 2 (Friday August 2, 2024)**: NFP prints 114K vs consensus 175K — soft. SPX -1.8% on the day. VIX closes near 23.
+
+**Cascade (Monday August 5, 2024)**: Asia opens to the weak-NFP read combined with soft Japanese data. Nikkei opens -3% and accelerates lower. USDJPY trades through 145, then 144, then 143 within hours. Forced unwinds of leveraged carry positions cascade. US futures gap down overnight; /ES limit-down at moments.
+
+**US session (August 5, 2024)**: SPX opens -3.5%; intraday low -5.5%. **VIX prints 65.7 intraday** — highest since March 2020. NVDA falls to session low approximately 15% below prior week peak. Mag-7 broadly -10% to -15% intraday at trough. Recovery into the close: SPX closes -3.0%, well off the lows.
+
+**Recovery (next 3-4 weeks)**: USDJPY stabilizes 145-150 range; equity recovers most of the drawdown by mid-August. By September the August episode is "history" but positioning is permanently scarred — leverage remains lower for months.
+
+The lesson: **the cascade lasted hours, not days**. The pre-positioning over weeks set up the move; the trigger combination (BoJ + soft NFP) was the catalyst; the leveraged unwind was the magnitude. For a swing trader, the operating implication is that **acute events are short-window opportunities to add risk into the panic** (provided gross is already defensive), not events to trade reactively. By the time you read the headlines, the trough is in.
+
+### Worked example — the September 18, 2024 first cut
+
+The first cut of the 2024-2025 cutting cycle is the canonical recent example of a meeting that "should have" produced a large move and instead produced a modest one because positioning was already aligned with the dovish surprise.
+
+Going into the meeting:
+- Fed funds futures pricing 50/50 between 25 bp and 50 bp cut.
+- Strong consensus that **some** cut would happen.
+- /ES had drifted up modestly into Wednesday on the rate-relief narrative.
+
+The decision: 50 bp cut (larger than 25 bp, smaller than the most-aggressive bull case of 50 bp + dovish guidance).
+
+The reaction:
+- /ES initial spike +0.5% on the dovish read.
+- Powell at presser hedged the cut size as "appropriate to recalibrate" rather than start of an accelerating cycle. /ES drifted down to flat.
+- Close: SPX +0.30%.
+- Day-after: SPX +1.7% as the "considered interpretation" tape priced the cycle as fully launched.
+
+The lesson: **the day-of move was small (positioning was right) but the day-after move was substantial (interpretation took 24 hours to fully cascade)**. Trading the day-of move would have under-captured; trading the day-after move would have caught the magnitude.
+
+### Worked example — the March 17-18, 2026 FOMC
+
+The March 17-18 meeting was the second of 2026. Fed held at 3.50-3.75% as expected; the statement language was substantially unchanged from January, which itself had been a "no information" hold. The pre-announcement straddle implied ~85 bp; the realized move was ~30 bp on the statement, then expanded to ~120 bp during the Q&A as Powell was pressed on the inflation outlook.
+
+Pre-2:00 PM tape: SPX drifted +25 bp from Tuesday close into Wednesday 1:55 PM, consistent with a typical pre-FOMC drift in a non-acute regime.
+
+2:00 PM through 2:15 PM: statement parsed as no-change; SPX +15 bp on the release; ATM IV down ~25%.
+
+2:30 PM through 3:15 PM: Powell pressed on whether the FOMC sees a path to cuts in 2026. He emphasized "we will need to see continued progress on inflation" and "we are not in a hurry." Tape interpretation: marginally hawkish. SPX -45 bp from 2:30 PM peak to 3:15 PM trough.
+
+3:15 PM through 4:00 PM: positioning unwind, partial recovery. Close was -10 bp from prior day.
+
+The next-day open was -25 bp; the second-day-after the meeting saw further selling on the Atlanta Fed GDPNow downward revision that morning. The classic pattern of "no surprise on the day, drift continues for 1-2 sessions on second-order interpretations" played out cleanly.
+
+### Verdict on FOMC-day trading
+
+For a swing-horizon trader, the rules:
+
+1. **Do not hold short-dated short premium through Powell's presser** unless you are explicitly trading IV crush and have stopped on the realized-vol re-expansion. The 2:00 crush is real but the 2:30-3:15 surge regularly takes back more than the crush gave.
+2. **The post-FOMC vanna grind is real for the 2:05-2:25 window** in non-acute regimes. It is not real (and inverts) when the statement contains a surprise.
+3. **Position into FOMC with regime-aware skew**: if the regime is "Fed paused with internal dissent," the asymmetry of surprises is roughly symmetric, and put-spread protection is not asymmetrically cheap.
+4. **The two-day-out tape** (the second session after the announcement) is where the considered interpretation prints. The day-of move is positioning; the day-after-the-day-after move is fundamentals.
+
+### A note on the press conference question dynamics
+
+Powell's press conferences follow a recognizable structure:
+
+- **Opening remarks (5-10 minutes)**: Powell reads from a prepared script. The script is typically dovish-leaning summary of the statement plus key SEP highlights. Wire services (Reuters, Bloomberg) headline the opening remarks within seconds.
+- **First several questions (Q1-Q5)**: tend to be from major outlets (WSJ, NYT, FT, Reuters, CNBC, Bloomberg). Questions are usually aimed at clarifying the statement language and the SEP.
+- **Mid-presser questions (Q5-Q10)**: usually from sector-specific outlets and trade press. Often probe specific topics (housing, labor market detail, banking stress, financial conditions).
+- **Late questions (Q10+)**: often from regional outlets and topic-specific reporters. Tend to be the most novel questions; sometimes elicit the most interesting answers.
+
+The trader's read: **the most market-moving Powell phrase often comes mid-presser, not at the start**. The opening remarks are scripted; the Q&A is where Powell extemporizes. A surprising clarification of "appropriate" or "data-dependent" can move the tape 30-50 bp on a single phrase.
+
+Algorithmic NLP systems parse Powell's language in real time, scoring sentences on hawkishness/dovishness based on word-choice vectors. A "we will need to see" vs "we have already seen" framing on inflation can produce a 20 bp /ES swing. Human discretionary traders cannot react as fast as the algos but can interpret nuance better; the human edge is in the second-order interpretation, not the first-order word-parsing.
+
+### Other FOMC episodes worth memorizing
+
+A working library of FOMC episodes that anchor different patterns:
+
+- **December 14, 2016**: first hike under Trump. Statement was as expected (25 bp hike); SEP added a hike to 2017 projection. SPX -0.8% on the day on the dot-plot revision; the hawkish surprise was in the SEP, not the rate decision.
+- **December 19, 2018**: 25 bp hike into clear deceleration. Powell at the presser indicated that QT was on "auto-pilot" — markets read this as the Fed ignoring tightening financial conditions. SPX -1.5% on the day, then -2% the next day, accelerating the Q4 selloff.
+- **March 15, 2020**: emergency Sunday-evening cut to zero plus QE re-launch. Equity futures opened limit-down Sunday night; SPX -12% Monday. The Fed's most aggressive single action in modern history; the equity reaction was the worst single-day in years because it signaled the severity of the crisis.
+- **June 16, 2021**: SEP added two hikes to 2023 projection (the "dot-plot tantrum"). Statement was unchanged but SEP was hawkish. SPX -0.5% on the day; 2y nominal yield +5 bp; DXY +0.6%. Classic SEP-driven move with statement neutrality.
+- **November 2, 2022**: 75 bp hike (the fourth consecutive 75 bp). Statement included new language suggesting future hikes might be smaller. SPX initial spike +1.5% on the dovish read, then Powell at the presser pushed back hard ("we have a ways to go") and SPX closed -2.5%. Largest 2:00-to-4:00 reversal of any modern FOMC day; the lesson is that statement and presser can deliver opposite signals.
+- **September 18, 2024**: first cut of the 2024-2025 cycle, 50 bp. Larger than consensus (which was split between 25 and 50). SPX +0.3% on the day; modest reaction because the cut size was already partially priced.
+- **March 19, 2025**: held at 4.25-4.50%; SEP retained two cuts in 2025 dot. SPX +1% on the day on the SEP being broadly as expected (markets had feared a hawkish SEP shift). Modest example of the "consensus expected hawkishness, got neutrality" relief rally.
+- **April 28-29, 2026**: held at 3.50-3.75% with **four dissents**. Most dissents since 1992. Statement language unchanged. The dissent pattern itself was the news — three dissents (Hammack, Kashkari, Logan) opposed easing-bias language while one (Miran) preferred a 25 bp cut. SPX -0.7% on the day on the perception that the Committee is paralyzed; 2y nominal yield +4 bp; DXY +0.3%.
+
+The pattern across these episodes: **the unexpected element of the meeting is the trade**. Sometimes that is the rate decision; sometimes the SEP; sometimes the statement language; sometimes the presser; sometimes the dissent pattern. Identifying which element is doing the work on a given meeting is the analytical task.
+
+### The "hawkish hold" and "dovish hike" patterns
+
+Two common patterns worth naming:
+
+**Hawkish hold**: rate decision is to hold, but the statement, SEP, or presser signals that future moves will be tighter than expected. Example: April 2026's hold-with-three-anti-easing-dissents.
+
+**Dovish hike**: rate decision is to hike, but the statement, SEP, or presser signals that the hiking cycle is near its end. Example: December 2018's hike was technically dovish in dot-plot terms (only one more hike projected for 2019) but Powell's QT-on-autopilot comment overrode the dovish dot.
+
+The lesson: **the rate decision is one element of a larger communication package**. Trade the package, not the headline.
+
+## CPI / NFP / GDP / PPI mechanics
+
+The economic-data calendar dominates intraday vol regimes between FOMC meetings. Four prints matter most: CPI (monthly, mid-month), NFP (first Friday), GDP (quarterly advance/second/third estimates), and PPI (monthly, day before or after CPI). All four release at 8:30 ET — pre-market for cash equities, but during regular hours for futures and rates futures.
+
+### Schedule and mechanics
+
+- **CPI**: released by BLS at 8:30 ET on its scheduled day, typically the second Tuesday or Wednesday of each month covering the prior month's data. The April 2026 CPI release is scheduled for May 12, 2026 at 8:30 ET. Headline + core (ex food and energy) are the two numbers; consensus is the Bloomberg survey median.
+- **NFP**: released by BLS at 8:30 ET on the first Friday of each month (with rare exceptions for holidays). Headline payrolls change, unemployment rate, average hourly earnings, and labor force participation are the four numbers consensus is built around.
+- **GDP**: BEA releases advance estimate ~30 days after quarter end, second estimate ~60 days after, third estimate ~90 days after. The Atlanta Fed GDPNow nowcast updates continuously between releases and is the cleaner real-time read.
+- **PPI**: released by BLS at 8:30 ET, typically one day before or after CPI. Producer prices have less direct equity reaction but are watched as a CPI-leading indicator.
+
+### The 8:30 AM pre-market mechanics
+
+The release at 8:30 ET hits a market structure that is fundamentally different from FOMC days: cash equities are closed, but /ES, /NQ, /ZN, /ZB, /6E, /6J are all liquid in their pre-market sessions. The reaction sequence:
+
+1. **8:30:00 ET**: print releases. Algorithmic parsers compute headline deviation, core deviation, three-month annualized core trend, and any revisions to prior months.
+2. **8:30:00-8:30:30 ET**: rates futures move first and largest. A +0.1 surprise to core CPI typically moves /ZN -10 to -25 ticks (each tick = 1/64 of a point), corresponding to roughly +5 to +12 bp on the 10y yield.
+3. **8:30:30-8:31:00 ET**: equity futures move with a brief lag. /ES typically moves -25 to -75 bp on a +0.1 core CPI surprise in a "Fed paused" regime where hot inflation gates cuts.
+4. **8:31:00-9:30:00 ET**: positioning sorts itself out in pre-market. The 9:30 cash open is where dealer hedging first becomes a real flow rather than an algorithmic signal.
+5. **9:30:00-10:30:00 ET**: the cash-open hour on a CPI day has structurally wider range than on a non-CPI day. Liquidity is normal; the moves are dealer hedging plus positioning catch-up.
+6. **10:30 onward**: the "considered interpretation" tape begins. Often this involves a partial reversion from the initial reaction as more nuanced reads (e.g., shelter inflation slowing while goods CPI hot) are processed.
+
+### The CPI deviation framework
+
+The single most useful operating model:
+
+$$ \text{SPX intraday move} \approx \beta_{\text{regime}} \cdot \text{surprise}_{\text{core}} $$
+
+where surprise is in percentage points (e.g., consensus 0.30%, actual 0.40%, surprise = +0.10), and $\beta_{\text{regime}}$ is the regime-dependent multiplier. Empirically:
+
+- **Fed paused, inflation-concerned regime** (current, May 2026): $\beta \approx -5$, meaning a +0.1 surprise produces ~-50 bp on SPX intraday.
+- **Fed cutting regime, inflation-cooperative**: $\beta \approx -2$, smaller reaction because the cut path is already priced.
+- **Fed hiking regime, inflation-uncertain**: $\beta \approx -7$, large reaction because the hike path can extend.
+- **Fed pausing, growth-uncertain regime**: $\beta$ can flip sign — bad inflation can be read as recession evidence and bond proxies rally.
+
+The skill is in **identifying which regime you are in before the print**, not in trying to trade the print outcome itself.
+
+### NFP regime asymmetry
+
+NFP has the cleanest regime-asymmetry of any scheduled print. The hot-vs-cool framework:
+
+- **Hot NFP in a tightening regime**: bad for stocks. More rate-hike risk dominates.
+- **Hot NFP in a cutting regime**: good for stocks. Growth confirmation dominates.
+- **Hot NFP in a pausing-with-dissent regime (May 2026)**: ambiguous. In April 2026 the dissent was around easing bias, so a hot NFP arguably **strengthens the hawkish dissent's case** — though the equity reaction depends on how much of that was already priced.
+- **Cool NFP in a pausing regime**: usually good for stocks (gives the cutters in the dissent more leverage).
+- **Cool NFP in a cutting regime**: ambiguous. Could be growth slowing (bad) or could be more cuts (good).
+
+The lesson: **memorize the regime, then the asymmetry table tells you the sign of the reaction**. The magnitude is then a function of the surprise size.
+
+<Callout variant="exercise" title="The regime-asymmetry pre-mortem">
+Before the next CPI print, write down on paper: (1) what regime we are in, (2) what the consensus expects, (3) what reaction sign each of upside/downside surprise should produce, (4) what magnitude you expect for a +/-0.1 surprise. After the print, compare to actual. Five iterations of this exercise will calibrate your regime-detection more than reading a hundred sell-side notes.
+</Callout>
+
+{/* CHART_NEEDED: name="cpi-print-day-intraday", description="Stylized intraday tape on a typical CPI day showing 8:30 ET print, immediate /ES move, 9:30 cash open widening, 10:00 considered interpretation; overlay /ZN move on second axis", inputs="1-minute /ES and /ZN bars on representative CPI days from 2024-2026" */}
+
+### CPI internals — what the headline misses
+
+The CPI release contains substantially more detail than headline + core. The internals that move the tape independently of the headline:
+
+- **Shelter inflation** (about 35% of CPI weight): the largest single category. Owner's equivalent rent (OER) is the imputed component; rent of primary residence is the actual rent component. Shelter is **slow-moving** because it is sampled with substantial lag; a shelter print that finally cools after months of stickiness can move the equity tape even on an as-expected headline.
+- **Services ex shelter** (often called "supercore"): the Fed's preferred trend indicator. Excludes goods and shelter to focus on labor-intensive services where wage pressure transmits most directly.
+- **Goods deflation/inflation**: post-COVID goods inflation has been weak; goods prices have been disinflating for much of 2024-2025. A re-acceleration in goods (e.g., on tariff implementation) is a regime-shift signal.
+- **Energy**: volatile, headline-only impact; Fed strips it out for most policy purposes but headline CPI itself moves equity multiples through inflation expectations channel.
+
+The **3-month annualized core trend** is what the Fed actually targets in operational terms. A single core CPI print of 0.40% looks hot if the 3-month annualized is running 3.5%; the same 0.40% looks cooperative if the 3-month annualized was at 4.5% (the print has slowed the trend).
+
+### PPI as a CPI-leading indicator
+
+PPI (Producer Price Index) releases at 8:30 ET typically the day after CPI. The PPI-to-CPI transmission is partial:
+
+- **Final demand goods PPI** transmits to goods CPI with 1-2 month lag.
+- **Final demand services PPI** transmits to services CPI with 1-3 month lag.
+- **Healthcare and financial services components of PPI** are key inputs to PCE (the Fed's preferred inflation measure). A hot PPI in these components can foreshadow a hot PCE even if CPI was cooperative.
+
+For equity trading, PPI matters most when it **diverges from CPI** in informative directions. A cool CPI followed by a hot PPI is a "watch for next month's CPI" signal, not an immediate trade.
+
+### GDP and the GDPNow nowcast
+
+Quarterly GDP releases (advance / second / third estimate) are mostly already-priced events because the underlying data is observable through the quarter. The Atlanta Fed's GDPNow nowcast updates every few days during the quarter as new data prints, providing a real-time read on the upcoming GDP release.
+
+For equity trading:
+
+- **GDPNow surprise revisions** of >50 bp can move /ES on the day of revision. A GDPNow that drops from +2.5% to +1.5% in a week is a meaningful growth signal.
+- **The advance GDP release** typically moves /ES less than CPI or NFP because the magnitude is smaller relative to consensus (most of the move was already absorbed via GDPNow).
+- **The PCE deflator within GDP** is closely watched as a Fed-relevant inflation read; this can produce a follow-on equity move on the GDP release day.
+
+The May 2026 backdrop: GDPNow has been running 1.5-2.0% annualized for Q2 2026, somewhat below the 2024-2025 trend of 2.5-3.0%. The slowing growth is part of why the FOMC has held — a soft-landing path that doesn't require cuts but doesn't permit more hikes.
+
+### The "three-pile" reaction model
+
+A useful mental model for the immediate post-print reaction:
+
+**Pile 1 — Algorithmic parsers (8:30:00 to 8:30:30)**: hit the headline, hit the deviation, fire. Move is mostly mechanical, sized to the deviation magnitude.
+
+**Pile 2 — Human discretionary traders (8:30:30 to 8:35:00)**: read the internals, identify divergences (e.g., cool headline but hot supercore), adjust positioning. This is where the move can partially reverse if the internals contradict the headline.
+
+**Pile 3 — Sell-side desk re-cuts (8:35 to 9:30)**: equity strategists, rates strategists, FX strategists send notes to their clients with sector-rotation implications. By 9:30 cash open, the "considered interpretation" is propagating into individual stock prices via sector ETF flows.
+
+The implication for trading: **the first 30 seconds is mechanical and not informative**. The 30-second to 5-minute window is where human edge is exercised on internals. The 5-minute to cash-open window is where the considered-interpretation tape sets the day's direction. Trying to trade in the first 30 seconds is fighting the algos; waiting until cash open often means the move is mostly done.
+
+## Treasury auctions
+
+Treasury auctions are the most under-watched scheduled macro events for equity traders, and the most directly cause-and-effect when they tail. The mechanism: a weak auction (yield prints higher than the pre-auction "when-issued" level) signals reduced demand for Treasuries, pushing yields higher, which transmits to equity via duration.
+
+### Schedule
+
+- **Bills**: 4-week, 8-week, 13-week, 17-week, 26-week, 52-week. Settle weekly (4-, 8-, 13-, 17-week typically Tuesdays/Thursdays).
+- **2y, 5y, 7y notes**: monthly, settled in the last week of each month.
+- **3y, 10y, 30y notes/bonds**: monthly, settled mid-month.
+- **TIPS**: 5y, 10y, 30y, on a quarterly cycle.
+- **FRN (floating-rate notes)**: 2y FRN monthly.
+- **Quarterly Refunding Announcement**: the Wednesday before NFP in February, May, August, November. Treasury announces the size and mix of upcoming long-dated issuance.
+
+### 1:00 PM ET settlement
+
+Treasury auctions close at 1:00:00 PM ET. The result is published within seconds. Three numbers matter:
+
+1. **High yield**: the actual auction-clearing yield.
+2. **Pre-auction WI yield**: the "when-issued" yield trading in the secondary market just before the auction.
+3. **The tail**: high yield minus pre-auction WI. Positive = weak demand, negative = strong demand.
+
+A tail of +1 bp on a 10y auction is meaningful; +2 bp is notable; +3 bp or more is a "weak auction" headline. The reaction:
+
+- **Bonds sell off** (yields rise) as the auction tail confirms reduced demand.
+- **Equity duration drag** kicks in — long-duration sectors (tech, REITs, utilities) underperform.
+- **The reaction window is short**: most of the move happens between 1:00 and 2:30 PM ET; by the next morning the move has either been validated by other data or partially reversed.
+
+Empirically, when 10y TIPS yield rises >5 bp on a 10y auction tail, expect SPX duration-sensitive sectors to underperform 1-2 days. The cross-section trade — long short-duration sectors (financials, energy), short long-duration (tech, utilities) — works in the days following weak auctions in non-acute regimes.
+
+### Refunding announcements
+
+The quarterly Refunding Announcement (Wednesday before NFP, in February, May, August, November) is where Treasury reveals its issuance mix for the quarter ahead. Three things matter:
+
+1. **Total marketable borrowing**: the dollar amount Treasury plans to issue.
+2. **Coupon vs bill mix**: more coupon issuance (long-dated) puts upward pressure on long-end yields; more bill issuance (short-dated) is absorbed by money-market funds with limited yield impact.
+3. **TGA balance projection**: the Treasury General Account at the Fed. A rising TGA drains bank reserves; a falling TGA adds reserves. Reserves are the lubricant for risk-asset liquidity.
+
+The Bessent-era TBAC adjustments (post-January 2025) have generally favored shorter-dated issuance, keeping long-end pressure manageable. This is a structural support for duration assets that is not always visible day-to-day.
+
+<Callout variant="warning" title="The 10y auction tail as a SPY signal">
+A 10y auction tailing by 3+ bp into a week with elevated SPX positioning (say, MOC imbalances net long, dealers short gamma) is one of the highest-information short-term equity signals available. The correlation is loose at any single observation but real on average. Track it; do not bet sized on a single instance.
+</Callout>
+
+### Auction internals — bid-to-cover, indirect bidders, dealer takedown
+
+Beyond the high yield and tail, three internals matter:
+
+- **Bid-to-cover ratio**: total bids submitted divided by amount accepted. A bid-to-cover above the trailing 12-auction average signals robust demand; below the average signals weak demand. The 10y auction trailing 12-month average bid-to-cover has been around 2.50-2.55 in 2024-2026.
+- **Indirect bidder share**: portion of the auction taken by foreign central banks, sovereign wealth funds, and other non-primary-dealer institutional buyers. Rising indirect share signals foreign demand for USD-denominated duration; falling share is a USD/Treasury demand warning.
+- **Dealer takedown**: the residual taken by primary dealers. High dealer takedown means the auction did not clear into end-buyer demand and dealers are now sitting on inventory they need to distribute. Dealer takedown above 20% on a 10y auction is a warning sign; above 25% is a structural concern.
+
+The 2024-2025 pattern was generally robust — bid-to-cover near average, indirect demand strong (driven by Japanese and European institutional buying despite higher hedging costs), dealer takedown manageable. The 2026 pattern has been more mixed, with episodic weak auctions in February and March 2026 that contributed to the 10y yield rising back from 4.10% to 4.45% over those two months.
+
+### TIPS auctions and real-rate signaling
+
+TIPS (Treasury Inflation-Protected Securities) auctions are smaller but more informative for the macro lens. The 10y TIPS auction (quarterly) in particular reveals the marginal demand for inflation protection. A weak 10y TIPS auction (rising real yields on the auction) is a "no one wants inflation protection" signal — typically associated with a regime where inflation expectations are well-anchored.
+
+A strong 10y TIPS auction (falling real yields on the auction) can signal either inflation hedging demand (defensive) or duration demand (offensive). The interpretation depends on the move in the 10y nominal vs the 10y TIPS — a TIPS rally with nominals stable means breakeven inflation expectations are rising; a TIPS rally with nominals also rallying means real duration demand.
+
+### The Bessent-era TBAC adjustments
+
+Treasury Secretary Scott Bessent (confirmed January 2025) led an early reform of the Treasury Borrowing Advisory Committee (TBAC) recommendations toward shorter-dated issuance. The mechanism:
+
+1. **Long-dated coupon issuance increases long-end duration supply**, putting upward pressure on 10y and 30y yields.
+2. **Bill-heavy issuance** is absorbed by money-market funds with limited yield impact (bills are essentially cash equivalents).
+3. **The 2025 Refunding Announcements** (each quarter) showed a tilt toward bills relative to the late-2024 baseline.
+
+The implication: the 2025-2026 path of long-end yields has been supported (held lower than pure macro fundamentals would suggest) by the Bessent-era issuance composition. This is a structural support for duration assets — including high-multiple AI infrastructure equity — that is not always visible in the daily tape but matters over months.
+
+A reversal of this strategy (a shift back toward long-dated issuance) would be a meaningful headwind for duration assets. Watch the next two Refunding Announcements (May and August 2026) for any signal of mix change.
+
+### The Treasury basis trade and its tail risk
+
+The "Treasury basis trade" — long Treasury cash bonds, short Treasury futures, financed via repo — has grown to an estimated $1+ trillion in notional through 2024-2025. The trade earns a small spread (typically 5-15 bp annualized) for capturing the basis between cash and futures pricing.
+
+The tail risk: when repo financing tightens (as it did briefly in March 2020 and again in stress episodes since), the basis trade requires forced unwinds that generate Treasury selling pressure. The 2020 dash-for-cash episode involved Treasury yields rising sharply during a flight-to-quality regime — counterintuitive, until you account for the forced basis-trade unwind.
+
+For 2026: the Treasury basis trade size is at multi-year highs, supported by stable repo funding. A repo dislocation (which can happen on quarter-end balance sheet constraints, or on bank stress events) could trigger another forced unwind. This is a tail risk that periodically flares; track repo rate spreads (e.g., SOFR vs IORB) for early warning.
+
+The equity transmission: a basis-trade unwind would push Treasury yields sharply higher in a short window, transmitting to long-duration equity (tech, REITs, utilities) as duration drag. The signature would be **simultaneous** falls in stocks and bonds, breaking the usual stocks-bonds inverse correlation.
+
+## USD/DXY and FX overlay
+
+The dollar is the single most-cited and most-misunderstood macro input for global equity. The textbook says "strong dollar = bad for stocks"; reality is much more regime-dependent.
+
+### DXY composition
+
+The DXY index is a fixed-weight basket against six currencies, set in 1973 and never re-weighted:
+
+| Currency | Weight |
+|---|---|
+| EUR | 57.6% |
+| JPY | 13.6% |
+| GBP | 11.9% |
+| CAD | 9.1% |
+| SEK | 4.2% |
+| CHF | 3.6% |
+
+The 57.6% EUR weight means **DXY is mostly EURUSD inverted**. ECB policy, eurozone growth, and German Bund yields drive DXY almost as much as Fed policy.
+
+A more representative trade-weighted dollar index is the Fed's broad nominal index (DTWEXBGS in FRED), which weights against ~26 currencies including CNY, MXN, KRW. For practical equity-trade purposes, DXY is fine as long as you remember it is dominated by EUR and JPY.
+
+### USD-equity correlation regime-dependent
+
+The textbook claim "USD-up = stocks-down" is true on average but the average masks important regime variation:
+
+- **2022 risk-off regime**: USD rose ~20% and stocks fell ~20%. Classic negative correlation.
+- **2024-2025 "AI rally + dollar firmness"**: USD rose modestly (DXY ~100 to ~108) while SPX rose ~25%. Both were driven by US growth exceptionalism (AI capex pulling capital into US assets, including USD).
+- **Early 2026 "dollar weakness + flat equity"**: DXY weakened from 108 to 97.9 (May 8, 2026) while SPX has been roughly flat. Inflation concerns have weakened the dollar (cuts back on the table) but kept equity multiples capped.
+
+The lesson: **DXY direction interacts with the driver of DXY**. A strong dollar driven by Fed hawkishness is bad for stocks. A strong dollar driven by US growth out-performance is good for US stocks. Always ask "what is moving the dollar?" before assuming a sign.
+
+### Translation FX exposure for the AI infrastructure complex
+
+Currency translation is the channel by which non-USD revenue is converted to USD-reported earnings. The mechanics:
+
+- **Reported revenue impact**: a 5% USD strengthening reduces non-USD revenue (when translated to USD) by 5%. If a company has 60% non-USD revenue, the USD-reported revenue impact is 5% × 60% = 3%.
+- **EPS impact**: assuming margins flow through similarly, the EPS impact is also ~3%. Some companies have natural hedges (non-USD costs offsetting non-USD revenue) that reduce the EPS impact below the revenue impact.
+- **Multiple impact**: persistent FX-driven EPS compression can lead to multiple compression as forward growth expectations slow.
+
+For NVDA specifically: with ~55-65% non-US end-customer revenue, a sustained 10% DXY rally would compress EPS by approximately 5-7%, with corresponding multiple pressure. The 2022 DXY rally (DXY +20%) coincided with NVDA's largest drawdown of the cycle; FX was one of multiple contributors.
+
+For 2026, the DXY trend has been the opposite — weakening dollar is a tailwind for translation. This is a slow-burning support that compounds over months but does not generate dramatic same-day moves.
+
+### EM FX correlation patterns
+
+Beyond DXY, the EM FX basket (proxied by JPM EMBI or Bloomberg EM FX index) is a useful read on global risk regime. EM FX strength typically correlates with risk-on (commodity-exporter currencies bid on growth, EM rate-cut cycles supportive). EM FX weakness correlates with risk-off (USD-funded EM debt becomes harder to service, EM central banks have to defend currencies).
+
+For 2024-2026, the EM FX picture has been mixed — Asian EM (KRW, TWD, CNY, INR) generally weaker on China demand concerns and tech-cycle FX exposure; LatAm (BRL, MXN) more stable on commodity support. The mix matters more than the headline level.
+
+For US equity trade purposes: EM FX weakness is a moderate risk-off signal, secondary to credit spreads and equity-vol-surface signals. Use as confirmation, not as primary signal.
+
+### USDCNY and the offshore CNH
+
+USDCNY (onshore) is set daily by the PBoC fixing within a +/- 2% trading band; USDCNH (offshore, Hong Kong) trades freely 24/7. The CNH-CNY spread is a real-time read on market pressure on the yuan:
+
+- **CNH > CNY** (offshore weaker): selling pressure on yuan; PBoC may intervene.
+- **CNH < CNY** (offshore stronger): buying pressure on yuan; PBoC has more flexibility on the fixing.
+- **Spread > 200 pips** (significant): pressure is meaningful; PBoC response increasingly likely.
+
+For 2024-2026, USDCNY has been managed in the 7.10-7.30 range. CNH has periodically traded weaker (USDCNH near 7.35) on bouts of capital outflow concern, but PBoC has consistently leaned against excessive depreciation through stronger fixings.
+
+A sustained move in USDCNY/CNH above 7.30 would be a meaningful regime shift, transmitting to global risk via:
+
+1. China export competitiveness vs other Asian exporters (KRW, TWD, JPY all weaken in sympathy).
+2. Commodity demand concerns (yuan weakness signals China growth concern).
+3. Risk-off cascade through EM FX.
+
+For your AI infrastructure portfolio, the yuan watch is mostly relevant as a leading indicator of broader Asia FX stress; direct transmission to NVDA/AVGO/AMD is limited but real.
+
+### Cross-currency basis swaps as funding stress indicator
+
+The cross-currency basis swap (typically 3-month USD/JPY or USD/EUR basis) measures the cost of swapping one currency's cash flows for another's. The basis should theoretically be zero in arbitrage-free markets; in practice, the basis is non-zero because of regulatory constraints, balance sheet costs, and counterparty risk premiums.
+
+A widening (more negative) basis indicates funding stress — non-USD entities are paying a premium to access USD funding. The 2008 financial crisis saw the USD/EUR basis widen to -300 bp (extreme stress). The 2020 COVID dash-for-cash saw it widen to -150 bp briefly. Normal range is 0 to -50 bp.
+
+For 2026, the basis has been within normal range, indicating no acute USD funding stress. A widening to -100 bp or worse would be a significant warning signal for global risk assets.
+
+### The structural USD demand from foreign reserve managers
+
+A long-term support for the USD comes from foreign central bank and sovereign wealth fund holdings of USD-denominated assets. As of 2026, USD's share of global FX reserves is approximately 58% — down from ~70% in 2000 but still dominant. Yuan, gold, and euro have been the primary share-takers.
+
+For an equity trader, this matters because:
+
+1. **Foreign reserve managers are price-insensitive buyers** of US Treasuries, providing structural duration demand.
+2. **Periodic announcements of reserve diversification** (e.g., Saudi Arabia exploring CNY-denominated oil sales, BRICS-related discussions) can generate near-term USD weakness on the margin.
+3. **The structural shift away from USD** is slow but real; over a 5-10 year horizon it is a tailwind for gold and an uncertain factor for USD.
+
+The 2026 watch: any major announcement from a top-10 USD-reserve-holder about diversification could move DXY 1-2% on the day. These announcements are infrequent; they matter when they happen.
+
+### Yen carry dynamics — the August 2024 episode
+
+The yen carry trade is the structural feature most likely to produce a global risk-off cascade. The mechanism: leveraged investors borrow in yen at near-zero rates, buy higher-yielding assets (US Treasuries, US equities, Mexican peso, Brazilian real, etc.), and earn the carry. When the yen strengthens unexpectedly, the carry collapses and forced unwinds cascade through the carry-funded assets.
+
+The August 2024 episode is the canonical recent example:
+
+- **Early July 2024**: USDJPY peaked near 162. Yen-carry positions were near maximum extension.
+- **July 31, 2024**: BoJ raised rates 15 bp to 0.25%. JPY strengthened.
+- **Friday August 2, 2024**: weak NFP print (114K vs consensus 175K). VIX closed near 23.
+- **Monday August 5, 2024**: cascading carry unwind. Nikkei -12.4%. USDJPY traded as low as 142 intraday. **VIX printed an intraday high of 65.7**, the highest since the COVID crash. NVDA fell to its session low approximately 15% below its prior week peak.
+- **Recovery**: by mid-August, USDJPY had stabilized in the 145-150 range and VIX had compressed back below 20. The peak-to-trough on equity took about 3 weeks; the recovery took another 3-4 weeks.
+
+The episode is a textbook reminder that **yen carry unwinds compress timeframes**. A move that "should have" taken months happened in days because of the leveraged unwind.
+
+### BoJ rate path 2024-2026
+
+The path matters more than the level for carry dynamics:
+
+- **March 2024**: BoJ exited NIRP (negative interest rate policy), bringing the policy rate to 0%.
+- **July 2024**: BoJ hiked to 0.25%.
+- **January 2025**: BoJ hiked to 0.50%.
+- **December 19, 2025**: BoJ hiked to 0.75% — the highest level in 30 years. The decision was unanimous; the SOEP (Outlook Report) revisions emphasized that the wage-price mechanism is taking hold.
+- **2026 expectations**: market consensus places the next hike around the June 2026 meeting (after Shunto wage negotiation outcomes are processed), bringing the rate to 1.00%. The June MPM is the key calendar event.
+
+### Watch levels for USDJPY
+
+Round-number levels matter because central bank intervention historically clusters around them:
+
+- **150**: psychological level; in 2024 the MoF intervened around 152.
+- **155**: in 2026, this has been the active "intervention zone" — Finance Minister Katayama warned of "decisive measures" in late April when USDJPY pushed toward 156-157.
+- **160**: extreme level last touched in July 2024; would likely trigger heavy intervention.
+
+USDJPY traded around 156-159 through April-May 2026, with a brief intervention-driven spike to ~152 in late April that has since faded. The market is pricing 50/50 odds of further intervention at 158-160; a move through 160 without intervention would be a major signal.
+
+<Callout variant="warning" title="Yen-carry-unwind risk in the current regime">
+With BoJ paused at 0.75% and Fed paused at 3.50-3.75%, the rate differential narrative supports continued carry. But the absolute differential is narrower than 2024: the 10y US-Japan yield gap has compressed from ~350 bp to ~220 bp. A surprise BoJ hike to 1.00% in June 2026, combined with any soft US data that brings forward Fed cut expectations, could compress the differential enough to trigger an unwind. **Watch USDJPY at 158 and 152 as decision points.**
+</Callout>
+
+### Worked example — the December 19, 2025 BoJ hike to 0.75%
+
+The December 2025 BoJ hike is the most recent example of a major BoJ surprise. The setup:
+
+- BoJ at 0.50% since January 2025; consensus before the meeting split on whether the December meeting would hike to 0.75% or hold.
+- USDJPY trading around 156-157 going into the meeting; carry positions extended.
+- US Fed had cut earlier in December to 3.50-3.75%; the rate differential narrative was already narrowing.
+
+The decision (released approximately 11:30 JST on December 19, 2025): unanimous hike to 0.75%. SOEP revisions emphasized the wage-price mechanism is taking hold.
+
+The reaction:
+- USDJPY fell from ~157 to ~152 within 24 hours (strong yen on the hawkish surprise).
+- Nikkei -2.5% on the day (banks weak on rate-curve flattening, exporters weak on yen strength).
+- US /ES futures -0.5% in pre-market US trading on yen-carry-unwind concern; SPX cash open -0.7%; intraday recovery; close -0.3%.
+- US tech basket (NDX) -0.6% on the day.
+- Within a week, USDJPY had stabilized in the 153-156 range and US equity had recovered.
+
+The lesson: **a surprise BoJ hike of 25 bp produces a sharp but bounded reaction in US equity (50-100 bp on the day)**. The cascade only intensifies if accompanied by other risk catalysts (soft US data, geopolitical escalation, etc.). The August 2024 episode was so violent because multiple catalysts aligned simultaneously; the December 2025 hike was an isolated catalyst and produced an isolated reaction.
+
+### Carry-trade mechanics in detail
+
+The yen carry trade is not a single trade but a set of structurally similar positions:
+
+1. **Direct USDJPY long** (or equivalents in EURJPY, AUDJPY, MXNJPY): borrow in JPY at near-zero rates, convert to USD/EUR/AUD/MXN, hold the higher-yielding currency. Earn the rate differential as carry.
+2. **JGB-funded foreign asset purchase**: Japanese institutional investors (life insurers, pension funds, GPIF) borrow in JPY (often via repo against JGB collateral) and buy foreign bonds and equities. This is the "structural" carry that is hardest to unwind quickly.
+3. **Synthetic carry via FX forwards**: FX-hedged foreign bond holdings where the hedging cost (annualized FX forward premium) is a function of the rate differential. When BoJ rates rise, hedging costs fall and carry compresses.
+4. **Levered hedge fund carry**: macro hedge funds running short-yen books with 5-10x leverage. These are the most volatile component — they can be unwound in days rather than quarters.
+
+The August 2024 cascade was primarily a **levered hedge fund carry unwind**, not a structural Japanese institutional unwind. The structural unwind (#2 and #3) is a slow process spanning years; the levered unwind (#4) is the source of acute moves like August 5, 2024.
+
+For a swing trader, the focus is the levered component, which has these warning signs:
+
+- USDJPY rapidly rising into BoJ meeting (positioning into expected BoJ dovishness or unchanged policy).
+- Japanese authorities (MoF, BoJ) issuing escalating verbal warnings about FX moves.
+- 10y US-Japan rate differential compressing on US-soft-data combined with Japan-firm-data.
+- VIX low and US equity at highs (carry funded into risk-on positioning).
+- USDJPY trading meaningfully above the 200-day moving average.
+
+When all five conditions are present, the levered carry is at its most extended and the unwind risk is highest.
+
+### Yen intervention mechanics
+
+When USDJPY moves to "uncomfortable" levels for Japanese authorities, intervention by the Ministry of Finance (executed by the BoJ on behalf of the MoF) becomes a real risk. Modern intervention episodes:
+
+- **September 22, 2022**: USDJPY at 145.9; MoF intervened, USDJPY fell to 140 within hours. ¥2.8 trillion intervention size.
+- **October 21, 2022**: USDJPY at 151.9; MoF intervened, USDJPY fell to 144 within hours. ¥6.3 trillion intervention size.
+- **April 29, 2024**: USDJPY at 160.2 (the highest since 1990); MoF intervention drove USDJPY to 154 within hours. ¥5.5 trillion intervention size.
+- **May 1, 2024**: second intervention pushed USDJPY from 158 to 153. ¥3.9 trillion intervention size.
+- **April 30, 2026**: MoF intervention amid Golden Week holiday thin liquidity drove USDJPY from ~159 to ~152 intraday before fading back to ~156 within days. Intervention size has not been confirmed but estimates are in the ¥4-6 trillion range.
+
+The pattern: **intervention works mechanically in the short run** (USDJPY drops 3-7% intraday) **but fades over days-to-weeks** unless accompanied by policy follow-through. The April 2024 interventions were reversed within months as the Fed-BoJ differential remained wide; the April 2026 intervention has similarly faded as the rate differential, while narrower, still favors carry.
+
+For an equity trader: intervention episodes produce sharp risk-on moves in US equity (USDJPY-down = risk-off-globally; USDJPY-down-on-intervention = risk-relief because the carry-unwind tail recedes). The reaction window is short — usually within the same session as intervention.
+
+## BoJ and ECB calendars
+
+After the Fed, the BoJ and ECB are the central banks whose decisions most directly transmit to US equity vol. The BoJ via yen carry; the ECB via euro flows and bund-yield-driven duration.
+
+### BoJ Monetary Policy Meetings
+
+The BoJ holds **8 MPM per year**, on dates published a year in advance. The 2026 schedule:
+
+- January 22-23, 2026
+- March 18-19, 2026
+- April 27-28, 2026
+- June 16-17, 2026
+- July 30-31, 2026
+- September 17-18, 2026
+- October 29-30, 2026
+- December 17-18, 2026
+
+The decision is announced around lunch in Tokyo (typically 11:30-12:30 JST), with a press conference at 15:30 JST. In US time, this is approximately the late evening of the prior day Eastern. The most relevant cross-asset reactions show up in the early Asia session of the day after, then propagate into European and US sessions.
+
+The **SOEP (Outlook Report on Economic Activity and Prices)** is published twice yearly — at the April meeting and the October meeting. SOEP releases include the BoJ's median FY GDP and CPI projections; revisions in SOEP outlooks frequently move USDJPY 1-3% on the day.
+
+For an equity trader: **the June and October MPMs are the highest-information events**. June often coincides with post-Shunto wage assessments; October includes a fresh Outlook Report.
+
+### ECB Governing Council
+
+The ECB GC meets **8 times per year** with rate-setting power, dates published in advance. The 2026 schedule:
+
+- January 29
+- March 12
+- April 16
+- June 4
+- July 23
+- September 10
+- October 29
+- December 17
+
+The decision is released at 14:15 CET (8:15 AM ET), with the press conference at 14:45 CET (8:45 AM ET). In US time, this is **before the NYSE open** but in active /ES, /6E, /ZN trading.
+
+ECB decisions move EURUSD by 0.5-2% on average and 1-3% on surprise. The EURUSD move flows through to DXY (57.6% weight), and through to US duration via cross-Atlantic yield arbitrage. A surprise ECB hawkish hold can push DXY down 1-2% intraday, supporting US equity multiples on the rate-channel.
+
+### Spillover to US risk assets
+
+Both BoJ and ECB can move USDJPY/EURUSD by 1-3% on surprise. The transmission to US equity:
+
+1. **Via duration**: rate-policy surprises move global yields, which transmit to US duration via arbitrage.
+2. **Via carry**: BoJ hikes specifically can trigger yen-carry unwind, which is the highest-magnitude transmission channel.
+3. **Via dollar level**: ECB and BoJ together drive 71% of DXY weight, so foreign central bank surprises move DXY directly.
+
+For your weekend prep: **mark BoJ MPM dates and ECB GC dates on your calendar 12 months out**. They are the only foreign-central-bank events that consistently move SPX vol regime.
+
+{/* CHART_NEEDED: name="usdjpy-vix-comovement", description="USDJPY vs VIX scatterplot or two-axis time series showing the August 2024 episode and other carry-unwind incidents", inputs="Daily USDJPY and VIX from 2020-2026, with August 2024 highlighted" */}
+
+### The PBoC and CNH/CNY for completeness
+
+While not as direct a transmission to US equity as BoJ or ECB, the People's Bank of China sets the daily USDCNY fixing and intervenes in the offshore CNH market. A surprise CNY devaluation (e.g., the August 2015 episode where USDCNY rose 4% in three days) creates a global risk-off cascade through the China-export channel and the EM-FX correlation channel.
+
+In the current regime (early 2026), the PBoC has maintained a relatively stable USDCNY in the 7.10-7.30 range, using the daily fixing to lean against excessive depreciation. A sustained move above 7.30 would be a meaningful regime-shift signal for global risk assets.
+
+### The "G3 central bank week" pattern
+
+When Fed, BoJ, and ECB meetings cluster within a single week, the cross-asset positioning becomes acute. The June 16-17, 2026 calendar is exactly this case:
+
+- June 4: ECB Governing Council
+- June 16-17: FOMC (with SEP)
+- June 16-17: BoJ MPM (potential hike to 1.00%)
+- June 12: US May CPI release
+- June 13: US May NFP release
+
+This is a **dense calendar week** where any single surprise can cascade through multiple cross-asset channels. The mechanics:
+
+1. A hawkish ECB shifts EURUSD up, pulls DXY down, supports US duration.
+2. A hawkish BoJ shifts USDJPY down (yen strengthens), squeezes carry, can trigger US equity risk-off.
+3. A dovish Fed (SEP adds cuts) shifts US 2y down, supports duration assets, weakens DXY.
+4. The interaction matters most: a hawkish ECB + hawkish BoJ + dovish Fed combination in the same week is the classic "carry unwind" setup that produced August 2024.
+
+Position sizing into G3 weeks should be smaller than into single-central-bank weeks. The asymmetry of multi-shock interaction is high.
+
+## Hyperscaler capex super-cycle
+
+For NVDA, AVGO, AMD, MU, MRVL, ASML, TSM and the broader AI infrastructure complex, the single most important fundamental driver is **AI infrastructure capex by the hyperscalers**: AWS (Amazon), Azure (Microsoft), GCP (Google), Meta, Oracle Cloud, plus the next tier (Apple capex internalization, IBM, Tesla AI). Macro inputs (rates, credit, dollar) are second-order to capex direction in this complex.
+
+### The framework
+
+The chain:
 
 Hyperscaler announces $X capex → orders for AI accelerators (NVDA primary, AVGO/AMD secondary) → orders for memory (MU primary, plus Hynix, Samsung) → orders for networking (AVGO/MRVL) → orders from foundries (TSM primary) → orders for litho equipment (ASML primary).
 
-The chain has lag of 1-4 quarters at each step. A capex announcement today shows up in:
+Each step has lag of 1-4 quarters. A capex announcement today shows up in:
 
 - NVDA bookings: 1-2 quarters
 - AVGO/AMD: 2-3 quarters
+- MU memory revenue: 1-2 quarters
 - TSM revenue: 3-4 quarters
 - ASML revenue: 4-6 quarters
 
-### Tracking capex
+### The numbers
 
-The data sources:
+Aggregate Big-5 hyperscaler capex (MSFT, GOOGL, META, AMZN, ORCL):
 
-- **Hyperscaler 10-Q filings**: full capex disclosed quarterly. The "Big 5" (AMZN, MSFT, GOOGL, META, AAPL) capex sum is the most important single number for your portfolio.
-- **Hyperscaler earnings call commentary**: forward guidance on capex; matters more than the prints.
-- **NVDA, AVGO, AMD, MU earnings**: each prints commentary on order flow and visibility.
+- **2024 actual**: ~$256B
+- **2025 actual**: ~$443B (+73% YoY)
+- **2026 consensus**: ~$600-700B (+36% YoY at the lower end)
+- **Higher-end estimates**: $725-805B for 2026 (Morgan Stanley at $805B, Yahoo Finance reporting $725B, Futurum at $690B, MUFG at $602B)
 
-Aggregate Big 5 capex 2024 is approximately \$250B annualized; consensus estimates for 2025 are \$325-380B. The pace and direction of these revisions are the primary fundamental driver for AI infrastructure.
+The $443B figure for 2025 is the actual, consolidated from quarterly 10-Qs. The 2026 range reflects upward revisions through Q1 2026 earnings — most hyperscalers raised capex guidance on their Q1 2026 calls.
 
-### What this means for swing trading
+Approximately 75% of 2026 capex is estimated to be AI-specific, translating to ~$450-600B of pure AI infrastructure spend. This represents roughly **2.2% of US GDP** — an unprecedented scale of single-sector infrastructure investment.
 
-1. **The week of major hyperscaler earnings is high-information for your portfolio.** AMZN/MSFT/GOOGL/META all report within a 2-week window each quarter. Their capex prints set the tape for NVDA/AVGO/AMD into the following month.
-2. **Capex revisions cause sharp re-pricings.** When MSFT raises capex guidance by \$20B, NVDA can move 5-10% on the day even though MSFT reported it.
-3. **Hyperscaler-specific capex trajectory is what fundamentals-side investors watch.** Macro inputs (rates, credit, dollar) are noise relative to these numbers when they're moving.
+### Quarterly print mechanics
 
-<Callout variant="info" title="The 2024-2025 capex regime">
-We are in an AI capex super-cycle. Aggregate Big 5 capex is up >40% year-over-year in 2024. Whether this rate of growth sustains is the single biggest fundamental question for your portfolio. Watch the **Q1 2025 capex prints particularly** — first signs of a slowdown will be visible there if it comes.
+Capex guidance updates after quarterly prints drive same-day moves of 5-15% on the affected names. The mechanics:
+
+1. **Hyperscaler reports earnings** (typically week 3-4 of earnings season).
+2. **Capex line in cash flow statement** discloses actual quarterly capex.
+3. **MD&A and earnings call commentary** updates forward guidance.
+4. **NVDA/AVGO/AMD price reaction** is mostly to the **forward guidance**, not the actual print.
+
+Example: when MSFT raises capex guidance by $20B on a quarterly call, NVDA can move 5-10% on the day even though MSFT reported, not NVDA. The reverse: a hyperscaler that **trims** guidance can produce a 5-15% drawdown across the AI infrastructure complex.
+
+The clustering: AMZN, MSFT, GOOGL, META, ORCL all report within a 2-3 week window each quarter. The capex commentary in this window is the dominant fundamental input for the next quarter's NVDA/AVGO/AMD trajectory.
+
+### The 2025 question (which did not materialize)
+
+Going into 2025, the consensus question was: "Will Q1 prints show capex slowdown?" The bear case was that ROI on 2024 capex would not materialize fast enough to justify acceleration; the Q1 prints would show flat or modest growth. **This did not happen.** Q1 2025 prints showed acceleration, not deceleration. Aggregate 2025 capex came in at ~$443B vs the early-2025 consensus of $325-380B. The +73% YoY growth was the largest single-year acceleration in hyperscaler capex history.
+
+The lesson: in a regime where hyperscalers are competitively building AI capacity, the marginal incentive to underspend is asymmetric — falling behind in compute capacity is much more costly than over-building. The consensus consistently under-estimated 2025 because it priced in normal capex discipline; what actually played out was an arms race.
+
+### The 2026 question
+
+The 2026 consensus question is different: "When does ROI realization gate the spend trajectory?" Specifically:
+
+1. **Revenue conversion**: how fast does AI capex translate into AI-attributable revenue? OpenAI's reported ARR, Anthropic's ARR growth, and the AI-specific revenue lines in Azure / GCP / AWS are the metrics being watched.
+2. **Depreciation drag**: AI infrastructure is being depreciated over 5-6 years. The aggressive 2024-2025 capex creates a depreciation wall in 2026-2030 that compresses operating margins. Hyperscalers will have to either grow revenue commensurately or accept margin compression.
+3. **Energy availability**: the constraint is increasingly power, not chips. Data center power availability in key US markets (Northern Virginia, Phoenix, Dallas) is the binding constraint on additional capacity. Hyperscalers are signing 10-20 year power purchase agreements for nuclear and gas-peaker capacity.
+
+For 2026, the most-likely scenario is **continued acceleration in dollar terms but moderating growth rate** — the +36% YoY consensus is plausible, the +75% repeat is unlikely. Surprises will come from individual hyperscalers either over- or under-spending vs the consensus baseline.
+
+### Individual hyperscaler 2026 capex breakdown
+
+Approximate consensus and individual estimates for 2026 (ranges reflect different sell-side estimates):
+
+| Company | 2025 actual capex | 2026 consensus | 2026 high-end |
+|---|---|---|---|
+| AMZN (AWS) | ~$108B | $180-200B | ~$220B |
+| MSFT (Azure) | ~$95B | $115-135B | $145B |
+| GOOGL (GCP) | ~$75B | $135-175B | $200B |
+| META | ~$70B | $115-135B | $160B |
+| ORCL | ~$25B | $40-55B | $70B |
+| **Big-5 total** | ~$443B | ~$600-700B | ~$725-805B |
+
+The GOOGL and META growth rates are the most-watched; both have been signaling continued acceleration into 2026. ORCL has emerged as a fifth major hyperscaler primarily through its OpenAI compute deal and Stargate-adjacent infrastructure build. AMZN is the largest in absolute dollars, reflecting AWS scale.
+
+The implication for the AI infrastructure complex: each of these names is a positive feedback loop on NVDA, AVGO, AMD orders. A revision of $20B+ at any single hyperscaler is a 5-10% NVDA-day-move event.
+
+### The customer concentration risk
+
+A counter-narrative: NVDA's AI-revenue customer concentration is high. The top 4 customers (typically MSFT, META, AMZN, GOOGL in some order, plus ORCL/Tesla/Apple incrementally) represent 40-50% of NVDA data-center revenue. If any single hyperscaler trims capex sharply, NVDA bookings take a near-immediate hit.
+
+The bull counter-counter-argument: the customer concentration is concentrated *because* the hyperscaler arms race is real — these customers are competing on AI capability, and competitive dynamics make under-investment more costly than over-investment. As long as the arms race continues, the concentration is a feature not a bug.
+
+For your trading framework: customer concentration is a **structural risk** that should constrain position sizing on NVDA specifically. Do not run NVDA at maximum leverage even when the macro and micro signals are aligned positive; the concentration risk is non-trivial and produces fat tails to the downside.
+
+### Geographic mix
+
+Hyperscaler capex is increasingly geographically diversified, but the **revenue exposure** of the AI infrastructure complex is heavily non-US:
+
+- **NVDA**: ~55-65% non-US revenue (Singapore-billing inflates the headline materially relative to true end-customer geography; the actual end-customer mix is closer to 60% US, 40% non-US once Singapore is unwound).
+- **AVGO**: ~75% non-US revenue.
+- **AMD**: ~65-70% non-US.
+- **ASML**: ~95% non-US (Dutch company, primarily ships to TSM in Taiwan, Samsung in Korea, SMIC in China).
+- **TSM**: ~95% non-US revenue (Taiwan-based, ships to global customers).
+
+This matters for FX overlay: USD strength compresses reported earnings via translation. A 5% DXY move produces approximately 1-3% drag on reported EPS for the AI infrastructure complex via the geographic mix.
+
+<Callout variant="info" title="The Singapore revenue puzzle">
+NVDA's filings report Singapore as a meaningful share of revenue (often 15-20%). This is largely **billing geography**, not end-customer geography — Singapore is a tax-efficient billing jurisdiction for chips that are physically shipped to data centers in the US, Saudi Arabia, India, and elsewhere. When analysts cite "NVDA non-US revenue at 70%+" they are usually citing the billing geography, not the end-customer geography. The true end-customer geography is closer to 55-65% non-US. This matters for sanctions risk (China-related) and for translation FX sensitivity.
 </Callout>
 
-## Combining the inputs
+{/* CHART_NEEDED: name="hyperscaler-capex-yoy", description="Aggregate Big-5 hyperscaler capex by year 2018-2026 with YoY growth annotation; 2026 shown as range $600-805B with consensus marker", inputs="MSFT/GOOGL/META/AMZN/ORCL 10-Q filings; consensus from CreditSights, Morgan Stanley, Futurum" */}
 
-A practical mental framework for your portfolio's macro context:
+### Earnings season clustering
 
-1. **Real yields**: how much pressure is there on long-duration multiples?
-2. **Credit spreads**: are credit investors signaling deteriorating fundamentals?
-3. **DXY/JPY**: is global FX in risk-on or risk-off configuration?
-4. **Hyperscaler capex trajectory**: is the AI super-cycle on track or rolling?
+US earnings season has a well-known internal structure that interacts with the capex super-cycle. The cycle:
 
-When all four are aligned positive (real yields stable, credit tight, dollar weak, capex accelerating), you can be aggressive long AI infrastructure. When one or two flip negative, expect chop. When three or four flip negative, expect a multi-month drawdown — that's the 2022 setup.
+- **Week 1 — bank kickoff**: JPM, WFC, C, BAC, GS, MS report mid-week starting the second Friday of January, April, July, October. Bank prints anchor expectations for credit conditions, NII (net interest income), capital markets activity, and consumer credit health.
+- **Week 2-3 — broad industrials and consumer**: spread of S&P 500 reports. Industrial bellwethers (HON, GE, CAT) and consumer staples (PG, KO, PEP) provide breadth read.
+- **Week 3-4 — megacap tech week**: MSFT, GOOGL, META, AAPL, AMZN cluster within a 7-10 day window. **This is the single most important week of each quarter for AI infrastructure positioning.** Hyperscaler capex commentary lands in this window and immediately re-prices NVDA/AVGO/AMD.
+- **Week 5-6 — semi reports**: NVDA, AVGO, AMD, MU, MRVL print after the megacaps. They report into a tape that has already absorbed the capex setup.
+- **Late stragglers**: TSM (mid-month after quarter end), ASML (mid-month after quarter end). Both report **before** the US megacap cluster on the calendar — TSM and ASML are the **earliest signals** for the upcoming US semi prints.
 
-Most of the time you'll be in a mixed regime. The skill is in **weighting the inputs by current sensitivity** — capex direction matters most when it's revising; rates matter most when they're moving fast; credit matters most when spreads are at extremes.
+### Dispersion mechanics during megacap week
 
-### India-specific macro
+When megacap earnings cluster, **single-stock IV stays elevated while index IV is held down** by the offsetting nature of the prints (one beats, another misses, SPX moves less than the sum of the components). This is the standard **dispersion trade** setup: long single-stock vol via straddles on individual megacaps, short index vol via SPX options.
 
-For NIFTY/BANKNIFTY positioning:
+For a swing trader you do not trade dispersion directly, but the implication is operational:
 
-- **USDINR**: matters more for sector rotation (IT services benefit from INR weakness; consumer staples hurt) than for index level. Watch RBI interventions.
-- **10y G-Sec yield**: India's rate cycle is more domestic-driven than tech-related, but extreme moves matter.
-- **Crude oil**: India is structurally crude-importing. Sustained \$90+ oil weakens FX and inflation, hurting equity.
-- **Foreign Portfolio Investor (FPI) flows**: monthly FPI net buying/selling published by SEBI. When FPIs are sustained net sellers, NIFTY underperforms even on positive domestic data.
+- **SPX IV understates the realized intraday range during megacap week.** If you sell SPX premium that week expecting a quiet tape, you may be right on close-to-close but wrong on intraday whipsaws.
+- **Single-stock straddles on megacaps look "expensive" relative to SPX during this window.** They are not necessarily mispriced; the dispersion premium reflects the real correlation breakdown.
+- **Sector ETF IV (XLK, SMH, SOXX) sits between single-stock and index IV** — a useful midpoint for hedging exposure to the cluster.
 
-Indian equities also have a domestic catalyst that the US doesn't: **SIP (Systematic Investment Plan) inflows**. Monthly retail SIP volumes have been ₹20K+ crore per month in 2024 — a structural buying flow that supports the index even when FPIs sell. The interaction between FPI selling and SIP buying is the dominant flow dynamic for NIFTY at the index level.
+### TSM and ASML as leading indicators
+
+Because TSM and ASML report 1-2 weeks before NVDA each quarter, their commentary on bookings, utilization, and AI demand is a **leading indicator for the upcoming NVDA print**. Two heuristics:
+
+- **TSM monthly revenue** (released ~10th of each month) is a higher-frequency proxy for AI accelerator demand than waiting for the quarterly call. Three consecutive months of >25% YoY revenue growth is a strong AI-demand signal; deceleration is a warning.
+- **ASML quarterly bookings** are the cleanest read on long-cycle litho demand. A weak ASML booking print into a strong NVDA setup is a divergence worth respecting — ASML bookings reflect 18-24 month forward demand, so weakness there can foreshadow capex slowdown that NVDA's near-term tape doesn't yet show.
+
+### What capex revisions actually look like
+
+A worked example of capex revision mechanics: the META Q3 2024 print (released October 30, 2024).
+
+Going into the print:
+- META 2024 capex guidance: $37-40B (raised from $35-40B at Q2).
+- Consensus 2025 capex estimate: ~$50B.
+- Stock had rallied ~50% YTD; positioning was extended.
+
+The print:
+- Q3 actual capex: $9.2B (in line).
+- 2024 guidance: raised to $38-40B (narrowed range up).
+- 2025 guidance: ~$50-55B with "significant capex growth" — markets read this as $55-65B+ effectively.
+- Operating margin commentary: depreciation will be a headwind in 2025.
+
+The reaction:
+- META: -4% the next day on the depreciation-headwind read.
+- NVDA: +2% the next day on the capex-acceleration read.
+- AVGO, MRVL: +1-3% on the AI-networking read.
+- The aggregate AI-infrastructure-basket move was +1-2%.
+
+The lesson: **the capex revision can be both bullish (for capex-recipients) and bearish (for the spending company) in the same print**. Cross-stock relative-value trades are often the cleanest expression around capex revisions.
+
+### Power and grid as the new gating constraint
+
+Through 2025, the binding constraint on AI infrastructure expansion shifted from chip supply (NVDA-allocation-driven) to power availability. Data center power draw has grown faster than US grid capacity additions in key markets:
+
+- Northern Virginia (the largest US data center cluster): power constraints have led to multi-year delays for new builds.
+- Phoenix, Dallas-Fort Worth: similar though less acute.
+- Wisconsin, Iowa: emerging as alternative locations due to power availability.
+
+Hyperscalers are signing 10-20 year power purchase agreements (PPAs) for nuclear (Microsoft-Constellation, Amazon-Talen), gas peaker (Meta), and renewable+storage capacity. The PPA market itself has become a leading indicator for hyperscaler capex willingness — willingness to sign long-dated PPAs at premium prices signals confidence in multi-year capex acceleration.
+
+Equity beneficiaries of the power-gating constraint: utilities with nuclear exposure (CEG, VST, NRG), independent power producers, and pure-play data-center REITs (DLR, EQIX, AMT). These names have re-rated meaningfully through 2025-2026 as the power story has become consensus.
+
+For your AI infrastructure portfolio: the power constraint **caps the upside on capex acceleration** (you can't spend on chips faster than you can power them) but also **floors the downside on capex maintenance** (existing committed power requires existing committed chip purchases). It's a stabilizer on both sides of the spend curve.
+
+## Oil and commodities feedback
+
+Oil and commodities matter for equity in two regimes-dependent ways: as an inflation pulse (energy is a CPI input) and as a global growth signal (demand-driven moves vs supply-driven moves transmit differently).
+
+### Oil-equity correlation regimes
+
+The correlation has flipped sign multiple times in the last decade:
+
+- **2014-2016**: oil collapsed from $100 to $26 on shale supply. Energy stocks dragged S&P; correlation became positive (oil-down = energy-down = SPX-down via sector weight).
+- **2022**: oil rose from $80 to $130 on the Russia-Ukraine invasion, driving headline inflation and the Fed hiking cycle. Correlation negative on net (oil-up = inflation-up = rate-hike-up = equity-down).
+- **2024-2025**: oil traded in a $70-85 range. Correlation roughly zero.
+- **2026**: oil has firmed on Middle East tensions and OPEC+ discipline. The April-May 2026 dissent at the FOMC explicitly cited "rising oil and gas prices" as a constraint on near-term cuts. Correlation is currently negative (oil-up = cuts delayed = equity-down via duration).
+
+The framework: **ask what is driving oil**. Demand-driven moves (China growth, US ISM expanding) are positive for equity. Supply-driven moves (OPEC discipline, Middle East tension) are negative for equity in inflation-concerned regimes.
+
+### OPEC+ schedule
+
+OPEC+ holds Joint Ministerial Monitoring Committee (JMMC) meetings monthly, with full ministerial meetings quarterly. Surprise production decisions move WTI 3-7% intraday. The 2026 schedule has been roughly:
+
+- February: rolled production cuts.
+- April: extended cuts; Saudi Arabia signaled discipline.
+- June (upcoming): widely watched for any guidance on H2 2026 production path.
+
+For an equity trader: OPEC surprises matter most when oil is the binding constraint on Fed policy, which it currently is.
+
+### Saudi production policy as the swing variable
+
+Within OPEC+, Saudi Arabia is the variable that determines actual supply discipline. Saudi Aramco has the lowest marginal production cost of any major producer (~$3-5/barrel lift cost) and the largest spare capacity (~3 million barrels per day above current production). Saudi can choose to defend price (cut production) or defend market share (increase production); the choice has shifted multiple times in the past decade.
+
+The 2014-2016 Saudi market-share defense (refusing to cut production despite shale supply growth) drove WTI from $100 to $26. The 2020 Saudi-Russia price war similarly drove crude into negative pricing territory. Through 2024-2026 Saudi has been in a price-defense posture, accepting reduced market share to support prices in the $70-90 range.
+
+A shift from price-defense to market-share-defense by Saudi (announcement of significant production increase) would be a major bearish oil event, with secondary effects on:
+
+- Inflation: lower oil = lower headline CPI = Fed more comfortable cutting = duration assets bid.
+- Energy equity: XLE, XOM, CVX would be hit hard.
+- EM oil exporters: Russia, Brazil, Mexico, Nigeria would face fiscal stress.
+
+For 2026, Saudi has signaled continued discipline through the next several JMMC meetings. A shift would likely come from either Saudi fiscal pressure (their breakeven oil price is estimated at $80-90) or from a demand collapse forcing the issue.
+
+### EIA inventories
+
+The EIA Petroleum Status Report releases Wednesday at 10:30 AM ET (delayed to Thursday for holiday weeks). Crude inventory and gasoline inventory deviations from API estimates the prior evening drive WTI moves of 1-3% intraday. The transmission to SPX is weak unless the surprise is large enough to move broader oil sentiment; the direct impact is on /CL futures and energy-sector equity (XLE).
+
+### Gold
+
+Gold is a real-rate proxy plus a macro-hedge demand component. The simplified pricing model:
+
+$$ \text{Gold price} \approx f(\text{real rates}, \text{macro hedge demand}, \text{central bank buying}) $$
+
+In the FOMC/CPI signature, gold moves opposite to real rates: hot CPI = real rates up = gold down. The exception is when hot CPI is read as "inflation re-accelerating, Fed will be slow," in which case both real rates and gold can rise (gold as inflation hedge).
+
+Central bank gold buying (China, Russia, India, others) has been a structural support for gold since 2022. This is a slow-moving overlay; it compresses the magnitude of gold drawdowns on real-rate spikes.
+
+For equity-trade purposes: **gold direction is a useful confirmation of macro regime**. Gold rising while equity rising is a "macro-hedge plus risk-on" regime, often early-cycle. Gold rising while equity falling is acute risk-off. Gold falling while equity rising is mid-cycle expansion. Gold falling while equity falling is liquidation (everything sold for cash).
+
+### Copper as the global growth proxy
+
+Copper (HG futures) is the textbook industrial metal for global growth signaling. Its uses (electrical wiring, construction, EV motors) are widespread enough that copper demand correlates closely with global industrial activity. Two channels:
+
+1. **Direct demand**: copper price rises with global industrial expansion. Falling copper is a global growth concern.
+2. **China specifically**: China is the world's largest copper consumer (~50% of global demand). China property and infrastructure activity drive marginal copper demand swings.
+
+Through 2024-2025, copper traded in a $4.00-4.80/lb range, with the upper end touching on AI-related electrification demand (copper for data center power infrastructure) and the lower end touching on China property weakness. The 2026 trajectory has favored the upper end as the AI electrification narrative has gained traction.
+
+For equity trade: **copper-up while oil-up** is a pure global-growth signal (positive for cyclicals, energy, materials). **Copper-up while oil-flat** is more likely an electrification-narrative signal (specifically positive for utility infrastructure, EV supply chain, AI data center power). **Copper-down with oil-down** is global slowdown.
+
+### Silver as the secondary precious-metals signal
+
+Silver (SI futures) shares gold's monetary properties but has substantially more industrial demand (solar panels, electronics, EV connectors). The gold/silver ratio is a useful regime indicator:
+
+- **Gold/silver ratio rising (>85)**: silver underperforming gold, signaling industrial demand weakness vs monetary demand. Often coincides with risk-off.
+- **Gold/silver ratio falling (\<75)**: silver outperforming gold, signaling industrial demand strength. Often coincides with risk-on / reflation.
+
+The 2024-2026 ratio has hovered around 80-90, reflecting a mixed regime.
+
+### Natural gas as the regional energy story
+
+US natural gas (NG futures) has decoupled from global oil since the shale revolution. NG is now primarily a domestic story driven by LNG export capacity, US weather, and US power demand (including AI data centers, increasingly).
+
+For equity trade: **NG matters most for US utilities (XLU) and for NG-exposed E&P names (EQT, RRC)**. Direct transmission to SPX is limited; NG moves can be 20-30% in a month without significant SPX impact.
+
+A relevant 2025-2026 dynamic: AI data center power demand is incrementally bullish for natural gas because **the marginal new generation capacity for data centers is overwhelmingly gas-fired peakers** (renewable + battery cannot meet 24/7 baseload reliability needed for AI training and inference). This is a multi-year structural support for US natural gas demand.
+
+### Cross-commodity confirmation patterns
+
+A useful framework: classify the commodity tape into one of four regimes based on the joint signal from oil, copper, gold:
+
+| Regime | Oil | Copper | Gold | Equity implication |
+|---|---|---|---|---|
+| Reflation | Up | Up | Flat-Up | Bullish cyclicals, materials, energy |
+| Risk-off / inflation hedge | Up | Down | Up | Bearish growth, defensive bid |
+| Disinflation / soft landing | Flat-Down | Up | Flat | Bullish duration, tech, growth |
+| Recession / liquidation | Down | Down | Flat-Down | Bearish all risk; cash bid |
+
+For May 2026: oil firm, copper firm, gold firm — closest to the "reflation" regime but with elements of "risk-off / inflation hedge" given the geopolitical premium in oil. The cross-commodity tape supports the "Fed paused with inflation concern" macro classification.
+
+## Geopolitical premium
+
+Geopolitical risk is the macro overlay most likely to be misread by retail traders. The structure of geopolitical premium:
+
+### Build vs decay asymmetry
+
+Geopolitical premium **builds slowly** (weeks of escalation) and **decays fast** (days post-deescalation). The mechanism: as escalation builds, vol-target funds delever, dealer skew steepens, hedging demand pulls put premium up. Once an off-ramp emerges or the worst outcome is averted, the same flows reverse rapidly — vol-target funds re-lever, dealers harvest the premium they had been short, put premium collapses.
+
+The asymmetry has a clear behavioral explanation. Building premium requires successive marginal hedge-buyers each willing to pay up for protection; this is a slow process because each marginal buyer needs convincing. Decaying premium requires only that the hedge-buyers stop buying and start selling; once the catalyst recedes, the unwind is mechanical and fast. Add to this the volatility-of-volatility dynamics — vol-target funds re-lever as realized vol falls — and the decay is structurally faster than the build.
+
+Examples:
+
+- **Russia-Ukraine, February 2022**: VIX rose from 19 (Feb 1) to 36 (Feb 24) over three weeks of escalation. Within a week of the initial invasion, VIX had compressed to 28; within three weeks, to 20. The build took a month; the decay took two weeks.
+- **Israel-Iran, April 2024**: VIX rose from 13 (early April) to 21 (April 19, after Iran's strike). By April 26, VIX was back to 15 — a one-week decay vs a three-week build.
+- **Israel-Iran flare-up, October 2024**: VIX rose from 18 to 23 over 10 days; decayed to 19 within a week of the de-escalation signal.
+- **Taiwan tensions, March 2025**: VIX rose from 14 to 18 over 5 days on PLA exercises and chip-export-control rumors; decayed to 15 within 4 sessions as the rumors did not materialize into actual policy.
+
+### The vol-of-vol expression
+
+VVIX (the vol-of-vol, the implied vol of VIX options) ramps faster than VIX in geopolitical stress. The mechanism: VIX call-buyers (volatility hedgers) bid VVIX as they buy protection; VIX call dealers re-hedge by buying SPX puts, which steepens skew. The result is a characteristic "VVIX leads VIX up" pattern in geopolitical episodes.
+
+For an early-warning signal: **track VVIX/VIX ratio**. When VVIX is rising while VIX is flat, the market is starting to bid vol-of-vol — the precondition for a geopolitical regime shift.
+
+### What you can do at swing horizon
+
+You cannot predict geopolitical events. You can:
+
+1. **Recognize regime shift in vol surface**: skew steepening, term structure inverting (short-dated vol > long-dated vol), VVIX/VIX rising. These are reliable indicators that the tape is starting to price geopolitical risk.
+2. **Reduce gross exposure** when these signals fire, even if you have no view on the underlying event.
+3. **Hold dry powder** for the post-decay re-entry. Geopolitical-driven drawdowns typically present better entry levels than fundamentals-driven drawdowns because they compress so quickly.
+4. **Avoid trading the event itself**. The day-of move on a geopolitical headline is dominated by algorithmic interpretation; human edge is in the multi-day decay window.
+
+### 2025-2026 episodes
+
+- **Taiwan tensions (early 2025)**: chip-export restrictions and PLA exercises generated brief vol spikes that decayed within a week each time.
+- **Israel-Iran (mid-2024 through 2025)**: episodic flare-ups have produced 2-5 VIX point moves that have decayed within 2 weeks each time.
+- **Middle East (2026 ongoing)**: oil-price-feedback channel makes the 2026 regime more inflationary than the 2024 regime, which in turn gates Fed action — so the "geopolitical premium" is partially expressed through oil and FX rather than through equity vol directly.
+
+<Callout variant="verdict" title="Geopolitics at swing horizon">
+Do not trade specific geopolitical events. **Trade the vol-surface response to geopolitical regime shifts**. The pattern: skew steepens 5-7 days before retail headlines catch the escalation; vol-target funds delever; SPX makes a multi-week local low; the off-ramp emerges; vol-of-vol collapses; entry opportunity prints. Your skill is in pattern recognition of the surface, not in geopolitical forecasting.
+</Callout>
+
+### The geopolitical premium ladder
+
+A useful operational ladder for sizing into geopolitical regimes:
+
+**Level 0 — Background state**: VIX 14-18, VVIX 80-100, skew flat-to-moderate. No active geopolitical premium. Default risk-on positioning.
+
+**Level 1 — Watch state**: news flow elevated but specific event not imminent. VIX 18-22, VVIX 100-120, skew steepening modestly. Reduce gross exposure by 10-20%; do not aggressively add risk.
+
+**Level 2 — Active premium**: specific event in active escalation phase. VIX 22-30, VVIX 120-160, skew clearly steepened, term structure flattening. Reduce gross exposure by 30-50%; hold dry powder for post-decay re-entry.
+
+**Level 3 — Acute event**: specific event has materialized or is imminent. VIX 30-50, VVIX 160-200, skew very steep, term structure inverted (front-month vol > back-month vol). Defensive only; no new long risk.
+
+**Level 4 — Liquidation**: forced unwinds in process. VIX 50+, VVIX 200+, all assets correlating to one. Cash management mode; preserve capital for the eventual reset.
+
+The vast majority of trading life is at Level 0-1. Level 2 episodes are 2-4 per year on average. Level 3 episodes are 1-2 per year. Level 4 episodes are once-per-3-5-years (COVID March 2020, August 2024 cascade, 2022 Russia invasion week were all Level 4 transient events).
+
+The skill is in **moving up the ladder gradually as signals confirm**, not in oscillating between extremes. Most retail traders either ignore the premium until it's at Level 3 (too late to defensively position) or panic at Level 1 (over-react to false signals).
+
+### How VIX and SPX vol-of-vol products express the premium
+
+For an equity trader, the cleanest expressions of geopolitical premium are in VIX and VVIX-derived products:
+
+- **VIX itself**: 30-day SPX implied vol. The classic risk gauge. VIX above 25 is "stress," above 35 is "acute," above 50 is "panic."
+- **VIX futures (UX1, UX2, etc.)**: tradeable expression of VIX expectations 1, 2, 3+ months forward. The term structure (UX1/UX2 ratio) is the regime indicator — contango (UX1 < UX2) is normal; backwardation (UX1 > UX2) signals stress.
+- **VVIX**: the implied vol of VIX itself. Rises faster than VIX in geopolitical stress because VIX call-buyers bid VVIX. Above 120 is elevated; above 150 is acute.
+- **SKEW index** (CBOE): a normalized measure of out-of-the-money put premium relative to ATM. Higher SKEW = steeper skew = more tail-risk pricing. SKEW above 140 is elevated; above 150 is acute.
+- **VIX9D**: 9-day implied vol. Front-of-the-curve vol; reacts fastest to event risk.
+
+For monitoring: track VIX, VVIX, and the VIX9D/VIX ratio every Sunday. A VIX9D/VIX > 1.0 (front vol > 30-day vol) is a backwardation signal that often precedes acute moves.
+
+### What kinds of events produce what kinds of premium
+
+Different categories of geopolitical events produce structurally different premium patterns:
+
+- **Single-state escalation** (Israel-Iran tit-for-tat): premium concentrates in oil and Middle-East-related equity. SPX-level vol moves are 2-5 VIX points typically. Decay is fast (days).
+- **Major-state conflict** (Russia-Ukraine 2022): premium spans oil, agricultural commodities (wheat, corn — Ukraine is a major producer), European equity, and EM FX. SPX-level moves are 5-10 VIX points. Decay is slow (weeks-to-months) because the structural shift is permanent.
+- **Trade-policy shocks** (China tariff changes, export controls): premium concentrates in affected sectors (semis on chip restrictions, retailers on consumer tariffs). SPX-level moves 3-7 VIX points. Decay depends on policy reversal odds.
+- **Election-related uncertainty** (2024 US election week, 2027 cycle): premium is calendar-driven and decays mechanically post-event. SPX-level moves 4-8 VIX points concentrated in the 2-week window.
+- **Pandemic/health shocks** (COVID 2020): tail event that produces all-asset correlation-to-one. Once-per-decade kind of move. SPX-level moves 30+ VIX points. Decay is long because the structural disruption is wide.
+
+### A note on social-media-driven event noise
+
+Modern markets see frequent vol spikes around social-media headlines that prove not to be material. The pattern: a tweet from a relevant policymaker or executive triggers algorithmic vol-buying within seconds; vol spikes 1-2 VIX points; within minutes-to-hours the lack of follow-through deflates the premium.
+
+For a swing trader, these intraday "Twitter spikes" are usually fade opportunities, not regime-shift signals. The discipline: **wait for the vol surface to confirm the premium with steepening skew and rising VVIX**, not for headline noise alone. If 30 minutes after a headline-driven vol spike the surface has already flattened, the headline was noise.
+
+## Indian macro overlay
+
+For NIFTY/BANKNIFTY positioning, three macro inputs dominate: the RBI rate cycle, FII (foreign institutional investor) flows, and SIP (systematic investment plan) inflows. Plus oil (India is a structural importer) and USDINR.
+
+### RBI cycle
+
+The Reserve Bank of India's Monetary Policy Committee (MPC) meets bi-monthly (6 meetings per year). The current rate state:
+
+- **2024 peak**: repo rate at 6.50%, held since February 2023.
+- **February 2025**: first cut in two years to 6.25%.
+- **Through 2025**: cumulative 125 bp of cuts.
+- **December 5, 2025**: cut to 5.25%.
+- **April 6-8, 2026 (60th MPC meeting)**: held at 5.25%, neutral stance.
+- **May 2026**: rate remains 5.25%; next decision is the June 4-6, 2026 MPC meeting.
+
+The neutral stance signals "wait and watch" — the MPC is not pre-committed to either direction. Inflation at the headline level has moderated within the RBI's 4% +/- 2% band, but core inflation remains sticky.
+
+### SIP flows as structural buying
+
+The Indian retail SIP flow is a structural feature of the equity market that has no comparable institutional analog in the US. Monthly SIP collections:
+
+- **Early 2024**: ~₹19,000-20,000 crore/month.
+- **Late 2024**: ~₹25,000 crore/month.
+- **Late 2025/early 2026**: ~₹29,000-32,000 crore/month.
+- **March 2026**: ₹32,087 crore — a record. February 2026 was ₹29,845 crore (+15% YoY).
+
+SIP assets stood at ~₹15.10 trillion in March 2026, accounting for 20.5% of total mutual fund AUM. The SIP flow is not yet at scale comparable to US 401(k) flows, but it is growing and provides a domestic buying cushion when FIIs sell.
+
+### FII flows and the FII-SIP dynamic
+
+FII (foreign institutional investor) flows in Indian equity have been **net negative through much of 2024-2026** as global rate normalization, India's relatively rich valuations, and rotation to other EM markets have all weighed. SEBI publishes FII net buying/selling monthly.
+
+The dominant flow dynamic for NIFTY: **FII selling vs SIP buying**. In months where SIP buying exceeds FII selling, NIFTY trades flat-to-up; when FII selling overwhelms SIP buying, NIFTY corrects. The March 2026 setup was a record SIP month coinciding with notable FII selling — NIFTY held near highs.
+
+### NIFTY-USDINR linkage
+
+The NIFTY-USDINR linkage is stronger than the SPX-DXY linkage because:
+
+1. **FII flows are USD-denominated**: when FIIs sell, they convert INR to USD, weakening INR.
+2. **Oil import bill**: India imports ~85% of its oil. INR weakness on oil-up creates inflation feedback into RBI policy.
+3. **IT services exposure**: ~50% of NIFTY IT revenue is USD-denominated. INR weakness boosts reported earnings for IT services (TCS, Infosys, Wipro) but compresses for consumer staples and pharma with import inputs.
+
+The transmission: USDINR move > 1% in a week typically produces noticeable sector rotation in NIFTY (IT services up, consumer staples down on weak INR).
+
+<Callout variant="info" title="USDINR watch levels for 2026">
+USDINR has traded in a roughly 83-86 range through early 2026, with RBI active at the upper end. A move above 86 sustained for more than a few sessions would be a meaningful regime shift, likely triggering more aggressive RBI intervention and tighter financial conditions. Watch this with the same attention US traders give to USDJPY at 155.
+</Callout>
+
+### India CPI and inflation framework
+
+India's inflation framework is run by the RBI under a flexible inflation-targeting mandate: target headline CPI inflation of 4% with a +/- 2% tolerance band (so 2-6% is "in band"). The MPC mandate is to bring inflation back to the 4% target over the medium term.
+
+Indian CPI is structurally different from US CPI:
+
+- **Food and beverages weight ~46%** (vs US food ~14%): food inflation dominates headline.
+- **Housing weight ~10%** (vs US shelter ~35%): housing is much smaller share.
+- **Energy is included in headline** but typically watched as core ex-food-and-fuel.
+
+Implication: Indian CPI is more volatile month-to-month than US CPI because food inflation (vegetables, pulses) can swing 5-10% in a month on monsoon and supply factors. The MPC has historically been patient with food-driven CPI spikes, focusing on core inflation for policy decisions.
+
+For 2026, headline CPI has been running 3-4%, within the lower half of the band — supportive of the RBI's neutral stance. Core inflation has been similarly cooperative. The next inflation print is mid-May 2026; consensus is ~3.6%.
+
+### Sectoral rotation within NIFTY by macro regime
+
+NIFTY's sectoral composition is structurally different from SPX, which produces different macro-regime sensitivities:
+
+- **NIFTY Bank (~30% of NIFTY)**: rate-sensitive, NIM-driven. Falling rates compress NIM but boost loan growth; rising rates expand NIM but slow loan growth. The current "RBI cutting" cycle is mixed for banks.
+- **NIFTY IT (~15%)**: USD-revenue exposed. INR weakness boosts reported earnings; INR strength compresses. Also exposed to global tech demand, which mirrors the AI capex cycle (TCS, Infosys are Tier-1 IT services that capture the back-end of AI deployment via systems integration).
+- **NIFTY Energy (~10%)**: dominated by Reliance Industries (refining + retail + telecom). Oil price exposure is positive on the refining side, negative on the consumer side.
+- **NIFTY Auto (~5%)**: domestic consumer demand sensitive; rural recovery important.
+- **NIFTY FMCG (~10%)**: defensive; rural-demand-sensitive; commodity-input cost sensitive.
+- **NIFTY Pharma (~4%)**: USD-revenue exposed (US generic market is a major sales channel); FDA risk specific to individual names.
+
+The rotation: in a "RBI cutting + INR strength" regime (current), banks are mixed, IT is challenged, FMCG defensive bid is moderate, autos benefit from rate-driven affordability, and the index breadth is reasonable. In a "RBI hold + INR weakness" regime, IT outperforms, banks are bid on stable NIM, FMCG is challenged on input costs.
+
+### The NIFTY-NSE-SGX Nifty futures linkage
+
+Indian equity has multiple futures venues:
+
+- **NSE Nifty futures**: domestic, INR-denominated, cash-settled. Most liquid during Indian hours.
+- **GIFT Nifty (formerly SGX Nifty)**: USD-settled futures listed on the NSE IFSC GIFT City exchange (post-2023 migration from SGX in Singapore). Trades extended hours including overnight.
+- **MSCI India**: index futures and ETFs traded internationally.
+
+For a US-based trader, GIFT Nifty is the relevant overnight tape — it gaps to overnight news and macro flows, then NSE Nifty opens to the GIFT-implied level the next morning IST. This is analogous to how /ES gaps to macro news and SPX cash opens to the futures-implied level.
+
+The cross-venue arbitrage is mostly captured by HFT desks; for a swing trader, the GIFT Nifty close at 5:00 AM IST is a useful read on overnight global macro spillover into Indian equity.
+
+### India macro calendar essentials
+
+For NIFTY positioning, the calendar:
+
+- **RBI MPC**: bi-monthly, 6 meetings per year. April, June, August, October, December, February are the typical months. Decision at 10:00 AM IST.
+- **CPI release**: monthly, 12th of each month at 5:30 PM IST.
+- **WPI release**: monthly, mid-month.
+- **GDP release**: quarterly, ~60 days post-quarter-end.
+- **Industrial production (IIP)**: monthly, mid-month.
+- **Union Budget**: annual, February 1.
+- **Quarterly earnings cluster**: weeks after quarter-end (April, July, October, January).
+- **AMFI monthly data release**: ~10th of each month for prior-month MF flows.
+- **SEBI FPI flow data**: daily intraday and monthly aggregates.
+
+For a US-based trader running Indian exposure, the practical calendar discipline: pre-mark Union Budget, RBI MPC, and the megacap earnings cluster; otherwise treat India macro as background that sets the regime but doesn't drive intraday tactics.
+
+## Chinese macro overlay
+
+Chinese macro matters for global equity through three channels: commodity demand (copper, oil), AAPL/TSLA/luxury revenue (China consumer), and Korea/Japan equity correlation (regional growth coupling).
+
+### PBoC rate cycle
+
+The People's Bank of China runs a more administered policy framework than the Fed: 1-year MLF (medium-term lending facility), 7-day reverse repo, and the loan prime rates (LPR-1Y, LPR-5Y). The 5Y LPR is the closest analog to a long-term mortgage benchmark.
+
+Through 2024-2025, PBoC cut LPR-1Y from 3.45% to 3.10% and 5Y LPR from 3.95% to 3.60%, in response to weak property sector and consumer demand. The cuts have been incremental and accompanied by RRR (reserve requirement ratio) cuts to inject liquidity into banks. Stimulus has been ongoing but not large enough to fully offset the property drag.
+
+### Property crisis legacy
+
+The Evergrande default (September 2021) was the inflection point of the China property crisis. Five years later, the crisis is still working through:
+
+- New home sales remain depressed vs 2020-2021 peaks.
+- Property developers continue to default; the sector has shrunk as a share of GDP from ~25% to ~15%.
+- Local government debt (heavily backed by land-sale revenue) is under stress.
+
+The drag on China demand transmits to:
+
+- **Commodities**: copper and iron ore prices have been lower than they would otherwise be on weaker China construction demand.
+- **AAPL/TSLA China revenue**: both companies have seen China revenue compression as consumer confidence has stayed weak.
+- **Korea/Japan**: regional supply-chain exposure to China demand.
+
+### What this means for US equity
+
+US equity exposure to China is mostly through:
+
+1. **AAPL, TSLA, NKE, SBUX, MCD, LVMH** (where high China revenue share creates direct earnings transmission).
+2. **NVDA China sanctions risk**: chip export restrictions periodically tighten and create discrete drawdowns.
+3. **Commodities-exposed sectors**: materials (FCX, MOS), energy (XOM via global oil demand).
+
+For your AI infrastructure portfolio specifically, the China overlay is largely about **sanctions risk on NVDA China revenue** — a binary risk that periodically materializes and produces discrete drawdowns rather than gradual macro transmission.
+
+### China's currency-property-stimulus interlock
+
+The PBoC faces a triple constraint that conditions its policy options:
+
+1. **Currency**: maintain USDCNY stability (avoid both excessive depreciation that triggers capital outflows and excessive appreciation that hurts exporters).
+2. **Property**: support property-developer survival without re-inflating the bubble.
+3. **Stimulus magnitude**: provide enough monetary and fiscal stimulus to stabilize growth without exhausting policy space.
+
+These three goals are partially in conflict. Aggressive rate cuts to support property would weaken the yuan further and worsen capital outflows. Aggressive yuan defense would tighten domestic financial conditions and worsen the property crisis. The PBoC has navigated this through gradual incremental easing combined with selective property-sector support and capital-flow management.
+
+For the rest of the world: the implication is **China stimulus surprises tend to be smaller than headlines suggest**, because the policy constraints limit how aggressively the PBoC can act. This in turn means the China-stimulus channel for global commodities and risk assets is weaker than in 2008-2015 when policy space was abundant.
+
+### NVDA China revenue history and sanctions episodes
+
+A working chronology of US chip-export-control episodes affecting NVDA:
+
+- **October 2022**: first major export-control package. A100 and H100 GPUs banned for export to China. NVDA developed A800 and H800 (modified-bandwidth versions) to comply. Initial NVDA reaction was -8% on the announcement, but recovered within a quarter as the modified versions were approved.
+- **October 2023**: tightened controls. A800 and H800 banned. NVDA developed H20 (further-modified for China). Reaction was -3% on the day; recovered within two weeks.
+- **April 2025**: Bureau of Industry and Security further restricted H20 exports for "national security" reasons. NVDA reported a $5.5B Q1 charge for inventory and purchase commitments. Stock reaction was -7% on the day.
+- **2025-2026 ongoing**: H20 sales largely paused; NVDA China revenue compressed materially. Most recent quarter showed China at ~10-12% of revenue, down from ~20-25% peak.
+
+The pattern: each sanctions episode produces a discrete drawdown of 3-10% on NVDA, partial recovery within weeks-to-quarters as either compliant alternatives are developed or the announcement turns out less restrictive than feared, but a structural compression of the China revenue line over time.
+
+For the China-revenue-exposed names in the AI complex (NVDA, AVGO via networking, MU via memory): treat sanctions risk as a **discrete tail event** rather than a gradual macro overlay. Position sizing should accommodate single-day -5% drawdowns from sanctions headlines; do not run the position so leveraged that such a move forces a panic exit.
+
+### China consumer exposure for AAPL and the AI complex tangentially
+
+AAPL's China revenue (~17% of total) is the largest single-country exposure outside the Americas. China iPhone sales have been weak through 2024-2025 on Huawei competition (post-US-sanction Kirin chips have been competitive for premium phones). AAPL's response has included AI feature roll-outs (Apple Intelligence) and pricing aggressiveness; the trajectory is mixed.
+
+For the AI infrastructure complex: AAPL is a **secondary** consumer of NVDA/AVGO chips (most AAPL silicon is in-house designed). The AAPL-China-weakness story is more relevant for AAPL itself than for the AI complex. But AAPL's market-cap weight in SPX (~7%) means AAPL drawdowns transmit to SPX-level vol and to the AI complex via index correlation.
+
+## Putting macro into the dealer-flow framework
+
+Macro regime conditions everything else in the framework. The way to wire macro back into the dealer-flow lens is to identify which of four basic regimes you are in, then apply the regime-specific dealer-flow expectation.
+
+### The four macro regimes
+
+A simplified 2x2 of "policy direction" by "growth direction":
+
+| | Growth up | Growth down |
+|---|---|---|
+| **Cutting** | Goldilocks: melt-up regime | Recession with cushion: muted moves |
+| **Pausing/Hiking** | Hot regime: inflation tail | Stagflation: bear regime |
+
+This 2x2 is a cartoon, not a model. Real regimes are continuous and multi-dimensional. But the cartoon is a useful starting point because it forces the question "what cell are we in?" — which is the regime-classification work that most analytical errors stem from skipping.
+
+A worked classification of recent years:
+
+- **2017**: Goldilocks. Fed gradually hiking but markets pricing the hikes as confirmation of growth. Cutting (bottom-left) cell, with the policy quadrant "soft-hiking" rather than literal cutting.
+- **2018**: Hot regime. Fed hiking aggressively into slowing growth; Q4 selloff was the consequence.
+- **2020**: Recession with cushion. Fed cutting to zero plus QE; growth crashed but the cushion prevented sustained drawdown.
+- **2021**: Goldilocks. Fed at zero, growth recovering rapidly. Melt-up year for risk assets.
+- **2022**: Stagflation-adjacent. Fed hiking aggressively, growth slowing, inflation high. Bear regime.
+- **2023**: Hot regime. Fed paused at peak, growth reaccelerating, inflation still elevated. Range-bound with episodic volatility.
+- **2024**: Goldilocks-to-cutting. Fed cutting starting September; growth holding. AI capex super-cycle accelerating.
+- **2025**: Mostly Goldilocks. Fed cutting through 2025; growth holding; AI super-cycle continuing.
+- **2026**: Hot regime (current). Fed paused with dissent, growth softening, inflation sticky. Range-bound chop expected.
+
+The dealer-flow signature in each:
+
+**Cutting + Growth up (Goldilocks)**: dealer skew flatter, vol-target leverage rising, OPEX gamma releases mute. Buy-the-dip works mechanically; melt-ups are common. Mid-2024 was the canonical recent example.
+
+**Cutting + Growth down (Recession with cushion)**: skew steeper but realized vol contained. Vol-target funds delever modestly. Dealer-call-short positioning gets less reward because vol crushes are smaller. Less mechanical drift; more event-driven.
+
+**Pausing/Hiking + Growth up (Hot regime, inflation tail)**: this is the May 2026 regime. Skew shape moderate (no recession premium, but no Goldilocks either), vol-target leverage neutral, dealer hedging response to surprises is symmetric. Dispersion is high because individual stocks react to macro prints differently. Calendar effects (OPEX, earnings) matter a lot relative to macro.
+
+**Pausing/Hiking + Growth down (Stagflation/bear)**: skew steepest, vol-target funds underleveraged, dealer-call-short setups produce small positive drift but downside cascades produce outsized losses. Defensive bias; size down on long exposure.
+
+### The "macro regime overrides micro signal" rule
+
+When macro regime flips, ignore the micro signal and re-baseline. Examples:
+
+- A cutting-cycle setup that has been working for months stops working when the Fed flips to pausing-with-dissent (April 2026). The dealer skew shape changes; the vol-target leverage changes; the calendar magnitudes change. Re-do your work from scratch.
+- A geopolitical regime shift (Russia-Ukraine February 2022, Israel-Iran cascade) overrides any US-domestic micro signal. The vol surface re-prices around the new tail, and the dealer-flow signature inverts.
+- A hyperscaler capex revision (e.g., Q3 2024 META capex cut and the AI infrastructure complex's 5-day drawdown) is a sectoral macro regime shift. NVDA's pre-announcement micro signal is invalid for the next 5-10 days.
+
+The discipline: **before applying any micro signal, ask "has the macro regime changed in the last 30 days?" If yes, do not apply the signal.**
+
+### Worked example — the May 2026 regime
+
+A consolidated read of the May 2026 macro regime:
+
+- **Fed**: paused at 3.50-3.75%, with 4 dissents at the April meeting (most since 1992). One dissenter (Miran) prefers a cut; three dissenters (Hammack, Kashkari, Logan) oppose easing-bias language. Energy prices flagged as constraint on cuts. Next meeting: June 16-17, 2026.
+- **Real rates**: 10y TIPS at 1.90% (May 8, 2026 print). Within historical norms.
+- **Inflation expectations**: 5y5y forward breakeven near 2.3%. Within Fed comfort range.
+- **DXY**: at 97.9 (May 8, 2026), down ~10% from late-2025 peaks. Reflects narrower rate differentials and concerns about US growth.
+- **USDJPY**: 156-159 range; intervention zone active. BoJ at 0.75% with June 2026 hike to 1.00% pricing as the base case.
+- **Hyperscaler capex**: 2025 actual ~$443B (+73%); 2026 consensus ~$600-700B (+36%); high-end estimates $725-805B. AI super-cycle continues.
+- **Oil**: firm; Middle East tensions and OPEC discipline keeping prices elevated; flagged in Fed dissents.
+- **Geopolitics**: no acute event; Middle East tensions present but not escalating.
+- **India**: RBI at 5.25%, neutral stance; SIP flows record at ₹32K crore/month; FII selling persistent.
+- **China**: PBoC easing slowly; property drag continuing.
+- **Credit**: HY OAS in low-3s (bottom decile); IG OAS tight; no credit warning signal.
+- **Vol regime**: VIX low-to-mid teens; skew moderate; VVIX/VIX ratio normal.
+- **Yield curve**: 2y/10y +30 to +50 bp; modest positive slope; bull-steepening bias on Fed-cut-eventuality pricing.
+
+Translating to dealer-flow expectation for SPX over the next 1-3 months:
+
+1. **Skew shape**: moderate. Not Goldilocks-flat; not stagflation-steep. Pricing a symmetric two-way distribution.
+2. **Vol regime**: VIX in low-to-mid teens; VVIX/VIX ratio normal. No acute regime. Bucket A-to-B classification.
+3. **Dealer positioning**: structurally short calls on AI complex (NVDA gamma profile dominant); long net puts at index level on protection demand. Net dealer delta neutral-to-positive on dips.
+4. **Calendar effects**: monthly OPEX and quarterly OPEX should produce typical magnitudes. CPI prints should produce $\beta \approx -5$ reactions.
+5. **Risk catalysts**: June 4 ECB GC, June 16-17 FOMC, June 16-17 BoJ MPM all clustered — a high-information week for global central banks. June 12 (CPI for May), June 13 (NFP for May). The first half of June is the densest macro calendar of the quarter.
+6. **Tail risks**: yen-carry-unwind on a surprise BoJ hike and dovish Fed combination; oil spike on Middle East escalation; AI capex disappointment on Q2 hyperscaler prints; sanctions episode on NVDA China.
+
+The forward expectation: **range-bound chop with episodic volatility around the dense-calendar windows**. Best risk/reward setups are likely to come from event-driven dislocations (CPI prints with large surprises, hyperscaler capex revisions, BoJ surprise) rather than from positional macro themes.
+
+### Translating the May 2026 regime to specific position sizing
+
+A practical translation from the regime classification to actual position sizing rules:
+
+- **Gross exposure**: Bucket B classification supports gross exposure at 80-100% of normal. Not full leverage (which would assume Bucket A) but not defensive (which would assume Bucket C).
+- **Single-name concentration**: NVDA at 15-20% of book given customer concentration risk; AVGO/AMD at 10-15% each; MU/MRVL/ASML/TSM at 5-10% each. Total AI infrastructure complex 50-70% of book.
+- **Index hedges**: SPX put spreads at 3-5% out, 30-60 day expiries, sized to cover 25-50% of book in event of a 10% drawdown.
+- **VIX hedges**: VIX call spreads (e.g., 22/30) at 30-day expiry, sized to cover ~10-15% of book in a vol spike.
+- **Yen-carry hedge**: long yen via JPY ETF (FXY) or short USDJPY position sized to ~5% of book; expected to offset a portion of the AI complex drawdown in a yen-carry-unwind scenario.
+- **Earnings position rules**: through hyperscaler earnings cluster (late Apr/Jul/Oct/Jan), reduce single-stock leverage by 20-30%; concentrate any vol trades on individual megacaps rather than the index.
+
+This translation is **regime-specific**, not absolute. In a Bucket A regime the gross would go to 100-120%; in Bucket C it would drop to 40-60%; in Bucket D it would drop to 20-30%.
+
+### What would invalidate the May 2026 regime
+
+The discipline of stating what would change your view:
+
+1. **Two consecutive hot CPI prints** (May and June core both above 0.40%): would shift to "Fed forced into pause-extend-or-hike" regime; defensive on duration, lighten AI complex.
+2. **HY OAS breaking above 4.5%** sustained for two weeks: credit warning; reduce gross by 20-30%.
+3. **USDJPY through 162** (above the July 2024 peak): yen-carry-unwind tail risk acute; defensive across risk assets.
+4. **Hyperscaler capex revision down by >10%** at any single Big-5 print: AI complex re-rating; reduce sector concentration.
+5. **VIX above 25 for 3+ consecutive sessions**: regime shift from Bucket B to Bucket C; reduce gross by 30-40%.
+6. **Geopolitical event triggering Level 2+ premium**: defensive re-baseline.
+7. **NVDA China sanctions tightening**: discrete drawdown risk; size accordingly.
+
+Pre-mortem the regime: write down your invalidation conditions before they happen. When they happen, execute the playbook without deliberation. The discipline of pre-committing is most of the work.
+
+<Callout variant="note" title="The May 2026 regime, in one sentence">
+Symmetric two-way distribution with elevated event-risk in the first half of June, AI capex super-cycle still the dominant fundamental theme, and yen-carry as the most-likely source of acute risk-off if BoJ surprises hawkish into a softening Fed signal.
+</Callout>
+
+### The macro-signal interaction matrix
+
+Macro signals do not work in isolation; they interact in ways that amplify or dampen the implied move. A working interaction matrix:
+
+| Combination | Implication |
+|---|---|
+| Hot CPI + steepening curve + tight credit | Pure inflation tail; defensive on duration only |
+| Hot CPI + flattening curve + widening credit | Stagflation risk; defensive across risk assets |
+| Cool CPI + steepening curve + tight credit | Soft landing; bullish duration and growth |
+| Cool CPI + flattening curve + widening credit | Recession risk; defensive on cyclicals |
+| Strong NFP + hot wages + tight credit | Reflation; bullish cyclicals, energy, materials |
+| Weak NFP + cool wages + widening credit | Recession underway; defensive |
+| Strong NFP + cool wages + flat credit | Soft landing perfection; bullish broad |
+| BoJ hike + Fed cut signal + USDJPY weak | Yen-carry-unwind setup; defensive on AI complex |
+| ECB hawkish + Fed dovish + DXY weak | Multiple compression for non-US assets in USD; bullish US equity in relative terms |
+| OPEC supply cut + EIA inventory draw + cool CPI | Oil-driven inflation with cooperative core; mixed |
+| OPEC supply cut + EIA inventory draw + hot CPI | Oil-driven inflation with sticky core; defensive on duration |
+| Hyperscaler capex raise + tight credit + cool CPI | Goldilocks for AI complex; aggressive long |
+| Hyperscaler capex cut + widening credit + hot CPI | Worst-case for AI complex; defensive |
+
+The combinations most worth memorizing are the "all-aligned" ones — where multiple signals point the same direction, the implied move is amplified beyond what any single signal would suggest. Single-signal moves often disappoint; multi-signal alignments often over-deliver.
+
+### How regime-flip looks in the dealer-flow data
+
+When the macro regime flips, the dealer-flow signature typically changes in a recognizable sequence. Using the pausing-to-cutting transition (which happened September 2024) as the example:
+
+**Phase 1 — Before the flip** (June-August 2024): Fed paused at 5.25-5.50%; market pricing 50/50 on September cut. Dealer skew steep; vol-target funds neutral; OPEX gamma releases produce typical dampening. Hyperscaler capex revisions are the dominant micro driver.
+
+**Phase 2 — The flip event** (September 18, 2024 FOMC): Fed delivers a 50 bp cut, larger than consensus. Skew flattens immediately; vol-target funds re-leverage modestly; SPX short-term IV crushes. Dealer-call-short setups see expanded vanna pull.
+
+**Phase 3 — Re-baselining** (next 5-10 sessions): vol-of-vol compresses; skew finds a new flatter equilibrium; vol-target funds accumulate over weeks; the dealer-flow framework has to be re-calibrated to a "Fed cutting" regime template.
+
+**Phase 4 — New regime steady state** (October 2024 - mid-2025): cutting regime is the operating context. Dealer skew flatter; OPEX magnitudes smaller; vanna dynamics more pronounced; upside drift into FOMC mechanically captured.
+
+The **re-baselining** phase is where most analytical errors happen. Traders who have built habit-of-mind around the prior regime continue to expect the prior dealer-flow signature; the new regime delivers different magnitudes and they get blindsided. The discipline is to **explicitly re-calibrate** after every regime-flip event, even if the surface change appears small.
+
+### Macro filter for micro-signal validity
+
+A practical decision tree before applying any micro signal:
+
+1. **Has any of the following happened in the last 30 days?**
+   - Fed regime change (cutting to pausing, pausing to hiking, etc.)
+   - First cut or first hike after a long pause
+   - SEP revision of >2 dots in either direction
+   - HY OAS regime change (out of bottom decile, into top quartile, etc.)
+   - USDJPY 5%+ move
+   - Hyperscaler capex revision of >10% of consensus
+   - Geopolitical event with vol-surface signature
+
+2. **If yes**: do not apply prior micro signals without re-validation. Re-run your backtest on the new regime data; if regime is too new for backtest, reduce sizing.
+
+3. **If no**: prior micro signals are likely still valid. Apply with normal sizing.
+
+This filter catches most of the "regime override" failures that plague systematic trading. The cost is occasional missed opportunities (a signal that was in fact still valid was filtered out); the benefit is avoiding the catastrophic regime-mismatch losses.
+
+### The four-bucket dealer-flow regime classification
+
+A tighter framework for daily classification:
+
+**Bucket A — Calm growth**: VIX 12-16, skew flat, dealer net long gamma, vol-target funds at high leverage. Low realized vol, mechanical mean-reversion works. Examples: most of 2017, mid-2024 pre-July, much of mid-2025. Trade: short premium, mean-reversion, sell-the-rip on intraday spikes.
+
+**Bucket B — Normal**: VIX 16-22, skew moderate, dealer mixed, vol-target funds at medium leverage. Realized vol normal; one-day moves of 50-100 bp are typical. Examples: most of 2019, much of 2021, mid-2022 between drawdowns. Trade: balanced; macro events drive most of the variance.
+
+**Bucket C — Stressed**: VIX 22-30, skew steep, dealer net short gamma, vol-target funds reducing leverage. Realized vol elevated; cascades are real risks. Examples: October 2018, March 2020 recovery phase, Q4 2022. Trade: defensive; reduce gross; selectively long vol; avoid mean-reversion (it won't work in regime).
+
+**Bucket D — Acute**: VIX 30+, skew very steep, dealer heavily short gamma, vol-target funds at structural minimum leverage. Cascading dynamics dominant. Examples: COVID March 2020, August 2024 yen-carry day. Trade: capital preservation only; size at minimum; do not engage with the tape.
+
+Most trading life is in Bucket A or B. Bucket C is 4-8 weeks per year on average. Bucket D is days-per-year, not weeks.
+
+The discipline: explicitly classify every Sunday before the week. Position sizing follows the bucket. Trade selection (mean-reversion vs trend-following vs defensive) follows the bucket.
+
+## Common analytical errors and how to avoid them
+
+The macro overlay is the single biggest source of analytical error in swing-horizon trading because the macro frameworks are seductive (they feel intellectually rigorous), the time-horizons are confusing (slow macro mixed with fast micro), and the regime-shifts are infrequent enough that habit-of-mind from the prior regime persists too long. A working list of the errors:
+
+### Error 1 — Trading the macro narrative rather than the macro positioning
+
+The most common failure mode. A strategist publishes a piece arguing the Fed will be forced to cut more than priced because of growth weakness. The argument is intellectually compelling. The trader buys 2y Treasuries. Two months later the Fed is unchanged, the trade has lost money, and the trader concludes "the Fed is wrong" rather than "the position was already priced into 2y futures when I entered."
+
+The fix: before entering any macro trade, write down explicitly **what is currently priced** (from Fed funds futures, FedWatch, SOFR forwards, etc.) and what your view differs from the price by. If the difference is small, do not put on the trade — even if your macro view is correct, the price has already absorbed it.
+
+### Error 2 — Persisting with regime-specific habits after regime change
+
+The cutting-cycle template (mechanical drift up into FOMC, vanna grind, bull-steepening) stops working when the Fed flips to pausing-with-dissent. Traders who built habits in the prior regime continue to expect the prior signature; the new regime delivers different magnitudes; they get blindsided.
+
+The fix: explicitly re-baseline after every regime-change event. Re-run backtests on the new regime data; if regime is too new, reduce sizing for 4-6 weeks until you have direct experience.
+
+### Error 3 — Conflating timescales
+
+The "macro is bullish for stocks" view operates on a 6-12 month horizon. Trying to trade it on a 1-3 day horizon means fighting whatever short-term flow is dominant (OPEX gamma, MOC imbalances, single-stock catalyst). The horizons don't match.
+
+The fix: explicitly tag every trade with its intended horizon. A short-term trade should be conditioned on short-term signals (dealer positioning, calendar flow, earnings catalyst). A long-term trade should be conditioned on long-term signals (macro regime, capex trajectory, structural sector trends). Mixing them produces confusion.
+
+### Error 4 — Over-weighting recent events
+
+The August 2024 yen-carry cascade was vivid; for months afterward, traders over-priced the probability of a repeat episode. The actual probability of a Bucket-D event in any given week is low (a few times per year at most); over-weighting recent vivid events leads to over-defensive positioning.
+
+The fix: track Bucket-D events historically (you should have approximately 3-6 such events per decade) and use base rates rather than vividness. Recency bias is real and particularly dangerous in macro because vivid events anchor frameworks for years.
+
+### Error 5 — Under-weighting structural trends
+
+The opposite of Error 4. The AI capex super-cycle has been going since early 2023; by mid-2025 some traders had structurally underweighted the AI complex on the assumption that "this can't last." It did last. The 2025 capex came in at +73% YoY — far above any "this can't last" expectation.
+
+The fix: explicitly identify the structural trends in your trading universe (AI capex, energy transition, healthcare aging, etc.) and ensure your positioning is not implicitly betting against them. You do not need to lean into structural trends, but you should not lean against them.
+
+### Error 6 — Correlating macro to single-name fundamentals incorrectly
+
+A common pattern: a trader has a fundamental view on NVDA, then constructs a macro narrative to support the view ("rates are coming down so growth multiples will expand so NVDA will go up"). The macro narrative is rationalization for a pre-existing view, not an independent input.
+
+The fix: separate fundamental view from macro view. Write each down independently before constructing the trade. If the fundamental view is "NVDA earnings will surprise," the trade should be NVDA-specific (long NVDA, possibly with a short SMH or short SOXX hedge to isolate the fundamental view). If the macro view is "rates are coming down," the trade should be macro-specific (long QQQ, long TLT, etc.).
+
+### Error 7 — Treating consensus as truth
+
+Sell-side consensus has well-documented biases: it lags actual data, it under-weights tail risks, it is anchored to recent trends. Trading at consensus means trading at the average — which is the trade with no edge.
+
+The fix: explicitly identify where consensus is wrong before putting on a trade. If you cannot articulate the consensus error, you do not have edge — you have a coin-flip with the consensus probability of being right.
+
+### Error 8 — Ignoring the dealer-flow overlay on macro
+
+A macro outcome (e.g., a cool CPI print) might justify a +1% SPX move on fundamental grounds. But if dealer positioning is heavily short gamma and vol-target funds are at low leverage, the actual move could be +2% as gamma-hedging amplifies and vol-target funds re-leverage. Conversely, with neutral dealer positioning and high vol-target leverage, the same fundamental might produce only +0.4% as flows damp the move.
+
+The fix: every macro trade must be conditioned on dealer-flow context. The macro thesis tells you the direction; the dealer-flow context tells you the magnitude and the timing. Both are required.
+
+## Macro-event playbook reference
+
+A consolidated quick-reference for the major scheduled macro events and the standard playbook for each:
+
+### FOMC (8 per year, dates published)
+
+- **Pre-event**: avoid initiating short premium with expiry within 2 days of FOMC. Mark the SEP meetings (Mar/Jun/Sep/Dec) as elevated information events.
+- **Day-of, pre-2 PM**: pre-FOMC drift is real but small (~25 bp avg); do not trade directly.
+- **Day-of, 2:00-2:25 PM**: post-FOMC vanna grind is mechanical when statement is "as expected." Cross-reference Module 3.
+- **Day-of, 2:30-3:30 PM**: largest intraday range typically here. Avoid short premium through the presser unless explicitly trading vol crush.
+- **Day-after**: position for the considered-interpretation move. Often opposite to the 2:00 reaction.
+
+### CPI (monthly, 8:30 ET on scheduled day)
+
+- **Pre-event**: avoid short-dated short premium overnight before CPI day. Mark Tuesday (typical CPI day) as a vol event.
+- **Day-of, 8:30:00**: do not trade in the first 30 seconds (algorithmic mechanical move).
+- **Day-of, 8:30:30 to 9:30**: human discretionary trade window. Read internals; identify divergences.
+- **Day-of, 9:30 onward**: cash-open considered interpretation. Sector rotation often clearer here.
+- **Day-after**: the directional follow-through often confirms or reverses based on PPI (if released day-after) and bond market interpretation.
+
+### NFP (first Friday, 8:30 ET)
+
+- **Pre-event**: similar to CPI, avoid short dated short premium overnight.
+- **Day-of**: regime-asymmetry table determines sign. Magnitude scales with surprise size.
+- **Day-after**: revisions to prior months frequently re-color the interpretation. Revisions of -50K or more to prior 2 months are meaningful.
+
+### Treasury auctions (mid-month for 10y/30y; weekly for bills)
+
+- **Pre-event**: not a major equity event; position in long-duration sectors with awareness of auction calendar.
+- **Day-of, 1:00 PM**: tail of >3 bp on 10y or 30y can drive duration-sensitive equity weakness over 1-2 days.
+- **Day-after**: cross-section trade (long short-duration / short long-duration) often works in non-acute regimes following weak auctions.
+
+### Hyperscaler earnings (cluster within 7-10 days, late month)
+
+- **Pre-event**: do not be short single-stock single-name premium going into the earnings call. Vol on the affected stock is typically elevated for a reason.
+- **Day-of**: capex commentary is the move-driver, not the EPS print. Read the call transcript or summary, not the headline reaction.
+- **Day-after through next week**: sector rotation propagates from the megacap print to NVDA/AVGO/AMD over 2-5 sessions.
+
+### BoJ MPM (8 per year, dates published)
+
+- **Pre-event**: tighten USDJPY-correlated position sizing. Mark the meeting as a yen-carry-risk event.
+- **Day-of**: most reaction in Asia session; spillover to US in pre-market.
+- **SOEP meetings** (Apr, Oct): especially important. Outlook revisions move USDJPY 1-3% on the day.
+
+### ECB GC (8 per year, dates published)
+
+- **Pre-event**: less impactful for US equity than FOMC or BoJ; secondary watch.
+- **Day-of, 8:15 ET decision, 8:45 ET press conference**: pre-market US move; affects DXY via EUR weight.
+- **Day-after**: usually fully digested.
+
+### OPEC+ ministerial meetings (quarterly, plus monthly JMMC)
+
+- **Pre-event**: oil futures will price expectations. Surprise probabilities elevate around production-decision meetings.
+- **Day-of**: WTI moves of 3-7% on surprises; transmission to SPX modest unless oil is the binding constraint on Fed policy.
+- **Day-after**: the considered-interpretation tape sets the next-week trajectory.
+
+### Quarterly Refunding Announcement (Wed before NFP, 4 per year)
+
+- **Pre-event**: TGA balance and projected coupon mix expectations. Rarely a near-term equity mover.
+- **Day-of, 8:30 ET**: bond market reaction, transmission to long-duration equity over days.
+- **Multi-week**: the issuance composition shapes the bond-market trajectory for the quarter ahead.
+
+### RBI MPC (6 per year for India)
+
+- **Pre-event**: NIFTY/BANKNIFTY positioning awareness only.
+- **Day-of**: 10:00 IST; affects banks (NIM-driven) and rates-sensitive sectors.
+- **Day-after**: full digestion typically same-day.
+
+### Quarterly earnings season general flow
+
+- **Pre-event**: through the entire 4-week earnings cluster, single-stock IV elevated; index IV held down by dispersion. SPX premium often looks "cheap" relative to single-stock straddles.
+- **Day-of (any single name)**: single-stock IV crush 30-50% on the print; spillover to sector ETF more muted.
+- **Cluster effects**: when megacaps cluster (typically Apr 25 - May 5, July 25 - Aug 5, Oct 25 - Nov 5, Jan 25 - Feb 5), single-stock IV stays elevated through the whole cluster. Position size reductions through the entire window are appropriate.
+
+### NVDA earnings (quarterly, late February / late May / late August / late November)
+
+- **Pre-event**: NVDA single-stock IV is structurally elevated for 3-5 sessions before earnings (typical 30-day IV of 50-70% vs baseline 35-45%). Avoid being short single-stock premium.
+- **Day-of (after-hours print)**: revenue, data center segment growth, Q+1 guidance, capex commentary. The Q+1 guidance is typically the move-driver.
+- **Day-after**: NVDA single-stock move of 5-15% is typical. Cross-sector spillover to AVGO, AMD, MU, MRVL, SMH, SOXX over 1-3 sessions.
+- **Calendar interaction**: NVDA Q1 print (late February) interacts with the late-Jan/Feb hyperscaler cluster — by NVDA's print, the hyperscaler capex setup is fully visible, and NVDA confirms or denies the implied bookings trajectory.
+
+## What macro does NOT cover
+
+A good framework is honest about its limits. The macro overlay in this module does not address:
+
+- **Single-stock fundamental analysis**: company-specific competitive position, management quality, product cycles. Macro tells you the regime; bottom-up analysis tells you which names within the regime are best positioned.
+- **Sector-rotation systematic strategies**: the macro framework supports such strategies but does not implement them; this is its own discipline.
+- **Long-term valuation work**: macro affects discount rates and growth assumptions but does not produce price targets. Pair the macro lens with explicit DCF work for any long-horizon fundamental position.
+- **Tax-aware position management**: real-world position decisions involve tax-lot management, harvesting, and similar. The macro framework is pre-tax; integrate tax considerations separately.
+- **Systematic risk model integration**: institutional desks run multi-factor risk models (Barra, Axioma, etc.) that decompose portfolio risk into systematic factor exposures. The macro framework provides discretionary inputs that complement but do not replace systematic risk modeling.
+
+For a swing-horizon discretionary trader, macro is the largest single addition to the analytical toolkit beyond microstructure. It is not the entire toolkit.
+
+### A note on the limits of historical analogy
+
+Throughout this module we have anchored frameworks to specific historical episodes — August 2024, December 2018, March 2020, the 2022 cycle. This is deliberate: concrete anchors are how human cognition retains and applies frameworks. But anchors have limits.
+
+The 2022 episode was unusual in magnitude (250 bp real-rate move in a year). The August 2024 episode was unusual in cascade severity. The COVID 2020 episode was unusual in pandemic-specific structural disruption. Treating any of these as "the template" for the next regime shift is the recency bias that produces poor returns.
+
+The discipline: **use historical episodes as one input, not as the model**. The next regime shift will share some structural features with prior shifts and differ in others. Identifying the shared features (and the unique features) of each new shift is the analytical work.
+
+## Cross-references to other modules
+
+The macro overlay does not stand alone; it conditions and is conditioned by every other piece of the framework:
+
+- **Module 1 (Options pricing)**: macro regime determines the implied vol surface that prices options. The same Black-Scholes math produces different prices in different regimes because the input vols are different.
+- **Module 2 (Greeks and the Greek)**: the dealer-flow Greeks depend on the macro vol regime. Net dealer gamma in a Bucket A regime is structurally different from net dealer gamma in Bucket C.
+- **Module 3 (Dealer hedging)**: macro regime conditions the dealer-skew shape that drives hedging flows. The post-FOMC vanna grind that this module references is a Module 3 mechanism conditioned by Module 6 macro inputs.
+- **Module 4 (Volatility-target funds and systematic flows)**: vol-target leverage responds to realized volatility, which is itself conditioned by macro regime. The 2022 hiking cycle drove vol-target funds to multi-year low leverage; the 2024-2025 cutting cycle saw them rebuild.
+- **Module 5 (Calendar flows and OPEX)**: monthly and quarterly OPEX magnitudes vary by macro regime. Hot regimes produce larger OPEX gamma releases; cool regimes produce muted ones.
+- **Module 7 (this module)**: the synthesis. Macro tells you which regime conditions all of the above, and how to translate that to specific position-sizing decisions.
+
+The full framework is layered. Macro is the foundation; the higher-frequency modules add resolution. None of them stands alone.
+
+### A worked sequencing — the next 90 days
+
+To make the framework concrete: a 90-day operating plan starting from the May 2026 baseline.
+
+**Week 1 (early-mid May 2026)**: monitor April CPI release (May 12) and PPI (May 13). Update regime classification if surprises are large. Continue Bucket A-to-B operating posture.
+
+**Weeks 2-3 (mid-late May 2026)**: NVDA earnings late May; reduce single-stock leverage on NVDA pre-print. Hyperscaler Q1 earnings already reported in late April; capex commentary digested. May NFP first Friday in June.
+
+**Week 4 (early June 2026)**: ECB GC June 4. Position-sizing into G3 week. Pre-mark June 12 CPI and June 13 NFP.
+
+**Weeks 5-6 (mid June 2026)**: G3 central bank week — June 12 CPI, June 13 NFP, June 16-17 FOMC (with SEP), June 16-17 BoJ MPM. Reduced gross exposure through the entire week. Hold dry powder for post-event re-entry.
+
+**Weeks 7-12 (late June - early August 2026)**: post-G3-week regime re-classification. Q2 earnings season begins mid-July. NVDA earnings late August. RBI MPC early August. The macro calendar density falls and operating posture can normalize.
+
+This is the rhythm: dense weeks of central-bank and data clustering alternate with quieter weeks where sector and single-stock catalysts dominate. Position sizing follows the calendar.
+
+## A note on macro for short-vs-long horizon traders
+
+The macro framework presented in this module is calibrated for swing-horizon trading (days-to-quarters). For other horizons, the framework's components have different weights:
+
+- **Intraday traders**: macro mostly matters as scheduled-event volatility risk. The pre-event/post-event playbooks are most relevant; the regime-classification work is over-investment for an intraday horizon.
+- **Position traders (months-to-years)**: macro regime is the dominant lens. The micro signals (dealer flows, OPEX, single-stock catalysts) become noise within a long-horizon position. The Fed cycle phase, AI capex super-cycle, and structural FX trends are what drive multi-year returns.
+- **Trend followers**: macro provides the backdrop but the systematic signal is price-derived. Macro can validate or invalidate the systematic signal but does not generate it.
+- **Event-driven traders**: macro is one of multiple inputs alongside catalyst-specific analysis (M&A, earnings, regulatory). Macro regime conditions the magnitude of event reactions.
+
+For a swing trader specifically: macro is **necessary but not sufficient**. You cannot trade swing-horizon profitably by ignoring macro (the regime-mismatch losses will dominate); you cannot trade swing-horizon profitably by only using macro (the micro signals are what generate week-by-week edge). The two have to work together.
 
 ## Verdict — macro overlay
 
 <VerdictTable
-  caption="Macro inputs evaluated for AI infrastructure swing positions."
+  caption="Macro inputs evaluated for swing-horizon equity positioning, with primary focus on AI infrastructure complex and SPX index."
   rows={[
-    { signal: "10y real yield direction (50bp+ moves)", horizon: "1-3 months", edge: "real", notes: "Real but second-order. Larger and faster moves create tactical opportunities; small moves are noise." },
-    { signal: "5y5y forward inflation breakeven", horizon: "1-3 months", edge: "thin", notes: "Useful as regime classifier; weak as direct trade signal." },
-    { signal: "HY OAS at top-decile percentile", horizon: "5-30 days", edge: "real", notes: "One of the cleanest leading indicators for equity drawdowns. Use to de-gross." },
-    { signal: "IG OAS as confirmation", horizon: "5-30 days", edge: "thin", notes: "Less informative than HY; useful as confirmation rather than primary signal." },
-    { signal: "DXY 3%+ moves", horizon: "1-2 months", edge: "thin", notes: "Real but slow; noise below 3% magnitude. NVDA/AVGO/ASML have foreign-revenue exposure." },
-    { signal: "USDJPY major-level breaks (150, 155, 160)", horizon: "1-10 days", edge: "real", notes: "Carry-unwind risk concentrated at these levels. Monitor BoJ policy windows." },
-    { signal: "Hyperscaler capex revisions", horizon: "1 day to 2 quarters", edge: "real", notes: "Largest single fundamental driver. Day-of move on revisions is mechanical and substantial." },
-    { signal: "Aggregate Big 5 capex growth rate", horizon: "1-3 months", edge: "real", notes: "Sustaining vs slowing growth is the dominant fundamental question for the AI complex." },
-    { signal: "Crude oil for Indian equities", horizon: "1-2 months", edge: "thin", notes: "\\$90+ sustained crude is meaningful drag; below that, mostly noise." },
-    { signal: "Indian SIP inflow monthly run-rate", horizon: "1-3 months", edge: "real", notes: "Structural domestic flow driving NIFTY. Watch trend, not absolute level." },
-    { signal: "FPI flows for India", horizon: "1-4 weeks", edge: "real", notes: "Sustained FPI selling is a known headwind. Combines with SIP for net flow regime." },
+    { signal: "10y TIPS yield direction (50 bp+ moves)", horizon: "1-3 months", edge: "real", notes: "Real but second-order outside acute regimes. Larger and faster moves create tactical opportunities; small moves are noise. May 2026 regime: 1.90% baseline." },
+    { signal: "5y5y forward inflation breakeven", horizon: "1-3 months", edge: "thin", notes: "Useful as regime classifier; weak as direct trade signal. Above 2.5% = unanchored; below 2.0% = deflation tail; 2.0-2.5% = Fed comfort zone." },
+    { signal: "Fed cycle phase classification", horizon: "1-6 months", edge: "real", notes: "Knowing 'Fed paused with dissent' vs 'Fed cutting' is the highest-information macro classification. Different dealer-skew shape, different vol regime, different calendar magnitudes." },
+    { signal: "Pre-FOMC drift positioning", horizon: "intraday", edge: "thin", notes: "Real but small (~25 bp avg in modern sample); use as positioning awareness, not direct trade." },
+    { signal: "Post-FOMC vanna grind (2:05-2:25 ET)", horizon: "intraday", edge: "real", notes: "Mechanical when statement is 'as expected'; inverts on surprise. Cross-reference Module 3." },
+    { signal: "Powell presser interpretation (2:30-3:15 ET)", horizon: "intraday/2-day", edge: "real", notes: "Largest intraday range usually here. Avoid short premium through this window." },
+    { signal: "CPI surprise (regime-dependent beta)", horizon: "intraday/2-day", edge: "real", notes: "Beta of ~-5 in inflation-concerned regimes (current); beta of ~-2 in cooperative regimes. Magnitude depends on regime, sign depends on direction." },
+    { signal: "NFP regime asymmetry", horizon: "intraday/2-day", edge: "real", notes: "Memorize the regime-asymmetry table; mechanical signal when applied correctly." },
+    { signal: "10y Treasury auction tail >3 bp", horizon: "1-2 days", edge: "real", notes: "Direct duration drag on long-duration sectors. Cross-section trade (long short-duration / short long-duration) works in non-acute regimes." },
+    { signal: "Quarterly Refunding Announcement", horizon: "1-2 weeks", edge: "thin", notes: "TGA trajectory and coupon-vs-bill mix matter for liquidity but on a slow timescale." },
+    { signal: "DXY direction (3%+ moves)", horizon: "1-2 months", edge: "thin", notes: "Real but slow; magnitude depends on driver. Strong dollar from US growth out-performance is positive for US equity; from Fed hawkishness is negative." },
+    { signal: "USDJPY major-level breaks (155, 158, 160)", horizon: "1-10 days", edge: "real", notes: "Carry-unwind risk concentrated at these levels. May 2026 active zone: 155-160. Watch BoJ June 2026 meeting." },
+    { signal: "BoJ MPM surprises", horizon: "1-2 weeks", edge: "real", notes: "Largest scheduled risk to USDJPY; spillover to US equity via yen-carry. June and October MPMs (with SOEP) most informative." },
+    { signal: "ECB GC surprises", horizon: "1-2 weeks", edge: "thin", notes: "Moves EURUSD/DXY; transmission to US equity via duration. Smaller magnitude than BoJ events." },
+    { signal: "Hyperscaler capex revisions", horizon: "1 day to 2 quarters", edge: "real", notes: "Largest single fundamental driver for AI infrastructure. Day-of move on revisions is mechanical and substantial (5-15% on affected names)." },
+    { signal: "Aggregate Big-5 capex growth rate", horizon: "1-3 months", edge: "real", notes: "Sustaining vs slowing growth is the dominant fundamental question for AI complex. 2025 actual ~$443B (+73%); 2026 consensus ~$600-700B (+36%)." },
+    { signal: "Oil >$90 sustained", horizon: "1-3 months", edge: "real", notes: "Inflation feedback to Fed policy. Currently flagged in April 2026 dissents. Demand-driven oil = positive equity; supply-driven = negative in inflation-concerned regimes." },
+    { signal: "Gold direction as macro confirmation", horizon: "ongoing", edge: "thin", notes: "Useful as confirmation of macro regime; not a primary signal for equity trades." },
+    { signal: "Geopolitical premium build/decay", horizon: "1-30 days", edge: "real", notes: "Asymmetric: builds slowly, decays fast. Trade the vol-surface response (skew, VVIX/VIX), not the event itself." },
+    { signal: "VVIX/VIX ratio rising", horizon: "1-7 days", edge: "thin", notes: "Early-warning signal for vol regime shift; use to reduce gross exposure." },
+    { signal: "RBI cycle for India equity", horizon: "1-3 months", edge: "thin", notes: "RBI at 5.25%, neutral. Domestic-driven; less impactful for global equity than Fed/BoJ/ECB." },
+    { signal: "Indian SIP run-rate", horizon: "1-3 months", edge: "real", notes: "Structural domestic buying flow; cushions FII selling. ₹32K crore/month March 2026 record." },
+    { signal: "FII flows for India", horizon: "1-4 weeks", edge: "real", notes: "Sustained FII selling is known headwind. Combines with SIP for net flow regime." },
+    { signal: "China stimulus signaling", horizon: "1-3 months", edge: "thin", notes: "Slow-moving; transmits through commodities and AAPL/TSLA China revenue. Property crisis remains structural drag." },
   ]}
 />
 
 ## Exercises
 
-<Callout variant="exercise" title="Hands-on">
-1. **Build a macro dashboard for your portfolio.** Pull daily series: 10y TIPS, 2y nominal, IG OAS, HY OAS, DXY, USDJPY, copper. Compute trailing 252-day percentiles. Color-code: top decile = red (risk warning), bottom decile = green (risk-on confirmation), middle = neutral. The exercise of building it teaches you the data structure; running it weekly teaches you regime sensitivity.
-2. **Regress NVDA daily returns on macro inputs over 2022-2024.** Use 10y TIPS d/d change, IG OAS d/d change, DXY d/d change, USDJPY d/d change as regressors. Compute betas. Compare to AVGO, AMD, MU, ASML. Note which names load most heavily on which factors. This calibrates your sensitivity instincts.
-3. **For the next two hyperscaler earnings windows (typically late Apr / late July / late Oct / late Jan), track the capex revisions in real-time** and the next-day move in your basket. Build a journal entry per event. After 3-4 events you'll have empirical sense of how much capex revisions move your names.
-4. **Pull aggregate Big 5 capex (AMZN, MSFT, GOOGL, META, AAPL) for the past 12 quarters from their 10-Qs.** Compute year-over-year growth rate. Plot against NVDA's quarterly revenue. The relationship is striking; watching the growth rate of this aggregate is as important as watching NVDA's own bookings.
-5. **For NIFTY: track monthly SIP inflows and FPI net buying.** SEBI publishes both monthly. Compute NIFTY's monthly performance regressed on (SIP - FPI). The flow-sensitivity is real and quantifiable.
-6. **For yen carry: build a USDJPY level-watch rule.** When USDJPY trades within 1% of 155 or 160 (or whichever round levels matter at the time), flag elevated correlation risk for global equity. Don't trade it; size accordingly.
+<Callout variant="exercise" title="Hands-on macro regime drills">
+
+1. **Build a macro dashboard you actually look at every Sunday.** Pull these series from FRED: 10y TIPS yield (DFII10), 2y nominal yield (DGS2), 5y5y forward inflation breakeven (T5YIFR), DXY (DTWEXBGS as broader proxy), USDJPY (DEXJPUS), HY OAS (BAMLH0A0HYM2), IG OAS (BAMLC0A0CM), WTI front-month (DCOILWTICO). Compute trailing 252-day percentile for each, plus week-over-week change. Color-code: top decile = red, bottom decile = green, middle = neutral. Update every Sunday before your week. The exercise of building it teaches you the data structure; running it weekly teaches you regime sensitivity.
+
+2. **Pull the next 12 months of FOMC, BoJ MPM, ECB GC, RBI MPC, OPEC+ meeting dates onto one calendar.** Plus US CPI release dates, NFP dates, Treasury Refunding Announcement dates. The result is your "macro skeleton" — it tells you which weeks are dense (multiple central banks + CPI clustered) and which are quiet. Position size differently in dense vs quiet weeks.
+
+3. **Build a pre-FOMC-drift expectation for the next FOMC** (June 16-17, 2026). Look at the 24 hours before the announcement on the prior 8 FOMC meetings. Note the cumulative SPX return. The empirical drift is small but informative; use it as a tie-breaker for short-term tactical positioning, not as a primary signal.
+
+4. **Track the BoJ MPM dates for the next 12 months and pre-mark them as "elevated USDJPY risk" days.** Specifically the June 16-17, October 29-30, December 17-18 meetings (with SOEP at October). Reduce sizing on USDJPY-correlated positions on the day of each.
+
+5. **Estimate the AI infrastructure basket's sensitivity to 2026 capex revisions.** Take the consensus 2026 capex of ~$600B; assume each $50B of revision (up or down) produces a 5-10% basket move on the relevant names. So a $700B vs $600B outcome (likely on the high-end estimates being correct) implies a 10-20% basket re-rating. Watch the Q2 2026 hyperscaler prints in late July / early August for the next major revision opportunity.
+
+6. **Run the regime-asymmetry pre-mortem before the next CPI print.** On paper before 8:30 ET on May 12, 2026 (April CPI release): write (a) the current regime, (b) consensus, (c) sign of reaction for upside surprise, (d) sign of reaction for downside surprise, (e) magnitude expectation per +/-0.1 surprise. After the print, compare to actual. Five iterations calibrate your regime-detection.
+
+7. **For NIFTY/BANKNIFTY: build a SIP-vs-FII flow tracker.** Pull SEBI monthly FII data and AMFI monthly SIP data. Compute monthly net flow (SIP buying - FII selling, in absolute INR terms). Regress NIFTY monthly return on this net flow. The flow-sensitivity is real and quantifiable.
+
+8. **Yen-carry watch level discipline.** Set alerts for USDJPY at 152, 155, 158, 160. When triggered, write down the regime context (Fed regime, BoJ regime, US-Japan rate differential) and the implied carry-unwind risk. Don't trade the alerts mechanically; use them to force a regime-check before sizing risk.
+
+9. **Build a quarterly capex tracker for the Big-5 hyperscalers.** Create a spreadsheet with capex actual vs guidance for the past 8 quarters. Compute revision velocity (how much guidance moved between Q-1 guide and Q actual). Use this to handicap the next quarter's revision direction.
+
+10. **Practice the "macro regime overrides micro signal" discipline.** Once a month, before applying any micro setup, write down "current macro regime" in one sentence and "has the regime changed in the last 30 days?" If yes, audit which micro signals are likely re-baselined and act accordingly.
+
+11. **Vol-surface regime classification drill.** Once a week, snapshot SPX 30-day ATM IV, 10-delta put vol, 25-delta put vol, 25-delta call vol, term structure (30-day vs 60-day vs 90-day). Classify the surface as Goldilocks-flat, normal, steepening, or inverted. Use the classification as your primary regime indicator independent of any economic data.
+
+12. **Maintain a macro-event journal.** Every FOMC, every CPI, every NFP, every hyperscaler capex revision — write a one-paragraph journal entry: what was expected, what happened, what was the reaction, what surprised you. After a year you have 50+ entries that calibrate your instincts more than any backtest.
+
 </Callout>
 
 ## Primary sources
 
 <Sources items={[
-  { authors: "Aswath Damodaran", title: "Equity Risk Premium and discount-rate writings (NYU/Stern)", url: "https://pages.stern.nyu.edu/~adamodar/", note: "Damodaran's free educational material is the gold standard on equity duration and discount-rate sensitivity. The annual ERP update is essential reading." },
-  { authors: "Federal Reserve Economic Data (FRED)", title: "DFII10, BAMLH0A0HYM2, BAMLC0A0CM, DTWEXBGS, DEXJPUS series", url: "https://fred.stlouisfed.org/", note: "Free macro data. The single most useful resource for tracking your macro inputs." },
-  { authors: "Hyman Minsky", title: "Stabilizing an Unstable Economy", note: "Background on credit-cycle dynamics and how spreads lead asset markets. Old but the framework is intact." },
-  { authors: "Maurice Obstfeld", year: "1995", title: "International Currency Experience", venue: "NBER", note: "Theoretical underpinnings for FX-equity link via global liquidity. Useful for understanding why DXY matters." },
-  { authors: "BIS — Bank for International Settlements", title: "Triennial Central Bank Survey of Foreign Exchange and Derivatives", url: "https://www.bis.org/statistics/", note: "Most comprehensive FX positioning data available; survey-based, slow but authoritative." },
-  { authors: "Big 5 hyperscaler 10-Q filings (SEC EDGAR)", url: "https://www.sec.gov/edgar/searchedgar/companysearch", note: "AMZN, MSFT, GOOGL, META, AAPL quarterly filings. Capex disclosure is in the cash flow statement; commentary in MD&A." },
-  { authors: "SemiAnalysis (Dylan Patel)", title: "ongoing newsletter and research", note: "The best-informed independent analyst on AI infrastructure capex flows. Subscription is justified; covers TSM/ASML/NVDA supply chain and hyperscaler order books." },
-  { authors: "Nick Mazing / Sentieo", title: "AI infrastructure positioning notes", note: "Practitioner-side analysis of hyperscaler capex and its supply-chain echo." },
-  { authors: "Reserve Bank of India", title: "Monthly Bulletins and Foreign Portfolio Investment data", url: "https://www.rbi.org.in/Scripts/Statistics.aspx", note: "Free official data on FPI flows. The RBI bulletin is dense but informative." },
-  { authors: "AMFI India", title: "Monthly Mutual Fund Industry data including SIP inflows", url: "https://www.amfiindia.com/research-information/aum-data", note: "Free monthly data on Indian mutual fund flows. SIP run-rate trend is in here." },
+  { authors: "David O. Lucca and Emanuel Moench", year: "2015", title: "The Pre-FOMC Announcement Drift", venue: "Journal of Finance, 70(1), 329-371", url: "https://onlinelibrary.wiley.com/doi/10.1111/jofi.12196", note: "The canonical paper documenting the pre-FOMC equity drift. Required reading if you trade around Fed days. Effect has compressed since publication but framework remains valid." },
+  { authors: "Aswath Damodaran", title: "Equity Risk Premium and discount-rate writings (NYU/Stern)", url: "https://pages.stern.nyu.edu/~adamodar/", note: "Damodaran's free educational material is the gold standard on equity duration and discount-rate sensitivity. Annual ERP update is essential reading; the 2026 update places implied ERP near the post-1960 average." },
+  { authors: "Federal Reserve", title: "FOMC Calendar and Press Conference Materials", url: "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm", note: "Official FOMC meeting dates and times. The March 17-18 and April 28-29, 2026 meetings are referenced in this module." },
+  { authors: "Federal Reserve", title: "FOMC Statement, April 28-29, 2026", url: "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260429a.htm", note: "The four-dissent decision; primary source for the current regime characterization." },
+  { authors: "Federal Reserve Economic Data (FRED)", title: "DFII10, DGS2, T5YIFR, DTWEXBGS, DEXJPUS, BAMLH0A0HYM2, BAMLC0A0CM, DCOILWTICO, DFEDTARU series", url: "https://fred.stlouisfed.org/", note: "Free macro data. The single most useful resource for tracking your macro inputs." },
+  { authors: "US Bureau of Labor Statistics", title: "Consumer Price Index Schedule of Releases", url: "https://www.bls.gov/schedule/news_release/cpi.htm", note: "Official CPI release calendar. April 2026 CPI scheduled May 12, 2026 at 8:30 ET." },
+  { authors: "Bank of Japan", title: "Monetary Policy Meeting schedule and Outlook Reports (SOEP)", url: "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm", note: "Official BoJ MPM dates. December 19, 2025 hike to 0.75% documented in the official statement." },
+  { authors: "Bank of Japan", title: "December 19, 2025 Statement on Monetary Policy", url: "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2025/k251219a.pdf", note: "Primary source for the BoJ hike to 0.75%, the highest since 1995." },
+  { authors: "European Central Bank", title: "Governing Council meeting calendar and monetary policy decisions", url: "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html", note: "Official ECB GC dates and press conference times (14:15/14:45 CET)." },
+  { authors: "Reserve Bank of India", title: "Monetary Policy Committee meeting schedule and statements", url: "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx", note: "April 2026 MPC held repo rate at 5.25%. Primary source for India macro overlay." },
+  { authors: "AMFI India", title: "Monthly Mutual Fund Industry data including SIP inflows", url: "https://www.amfiindia.com/research-information/amfi-monthly", note: "Free monthly data on Indian mutual fund flows. March 2026 SIP record at ₹32,087 crore." },
+  { authors: "SemiAnalysis (Dylan Patel)", title: "Hyperscaler capex and AI infrastructure research", url: "https://semianalysis.com/", note: "Best-informed independent analyst on AI infrastructure capex flows. Subscription justified for AI infrastructure traders; covers TSM/ASML/NVDA supply chain and hyperscaler order books." },
+  { authors: "CreditSights", title: "Hyperscaler Capex 2026 Estimates", url: "https://know.creditsights.com/insights/technology-hyperscaler-capex-2026-estimates/", note: "Sell-side hyperscaler capex tracking; key reference for the 2026 consensus range of $600-700B." },
+  { authors: "Futurum Group", title: "AI Capex 2026: The $690B Infrastructure Sprint", url: "https://futurumgroup.com/insights/ai-capex-2026-the-690b-infrastructure-sprint/", note: "One of multiple 2026 capex projection sources; the $690B figure is in the middle of the consensus range." },
+  { authors: "Big-5 hyperscaler 10-Q filings (SEC EDGAR)", url: "https://www.sec.gov/edgar/searchedgar/companysearch", note: "AMZN, MSFT, GOOGL, META, ORCL quarterly filings. Capex disclosure is in the cash flow statement; commentary in MD&A." },
+  { authors: "NVIDIA", title: "Form 10-K Annual Report", url: "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001045810&type=10-K", note: "Geographic revenue mix disclosure; basis for the ~55-65% non-US end-customer estimate." },
+  { authors: "Broadcom", title: "Form 10-K Annual Report", url: "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001730168&type=10-K", note: "Geographic revenue mix; ~75% non-US." },
+  { authors: "BIS — Bank for International Settlements", title: "Quarterly Review and Bulletin (yen carry trade analyses)", url: "https://www.bis.org/publ/qtrpdf/index.htm", note: "BIS Bulletins on the August 2024 yen-carry unwind (Bulletins #90 and #95) provide the canonical institutional analysis." },
+  { authors: "US Treasury", title: "TreasuryDirect auction calendar and refunding announcements", url: "https://www.treasurydirect.gov/", note: "Official auction schedule and refunding announcements. Quarterly Refunding Announcement is the most-watched scheduled Treasury event." },
+  { authors: "EIA", title: "Weekly Petroleum Status Report", url: "https://www.eia.gov/petroleum/supply/weekly/", note: "Wednesday 10:30 ET inventories release; primary mover of WTI intraday." },
+  { authors: "CME Group", title: "FedWatch Tool", url: "https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html", note: "Real-time market-implied probabilities of FOMC outcomes derived from Fed funds futures. The cleanest source for 'what is priced.'" },
 ]} />

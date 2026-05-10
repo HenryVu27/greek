@@ -28,7 +28,7 @@ export default function RootLayout({
       className={`${GeistSans.variable} ${GeistMono.variable}`}
     >
       <head>
-        <style>{`
+        <style suppressHydrationWarning>{`
           :root { --font-sans: ${GeistSans.style.fontFamily}; --font-mono: ${GeistMono.style.fontFamily}; --font-display: ${GeistSans.style.fontFamily}; }
         `}</style>
       </head>

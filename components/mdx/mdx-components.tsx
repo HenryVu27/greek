@@ -6,6 +6,7 @@ import { Pre } from './code-block';
 import { Figure } from './figure';
 import { VerdictTable } from './verdict-table';
 import { Sources } from './sources';
+import { Math } from './math';
 import { GexProfileChart } from '@/components/charts/gex-profile';
 import { VolTermStructureChart } from '@/components/charts/vol-term-structure';
 import { SkewChart } from '@/components/charts/skew-chart';
@@ -57,6 +58,7 @@ export const mdxComponents: MDXComponents = {
   Figure,
   VerdictTable,
   Sources,
+  Math,
   GexProfileChart,
   VolTermStructureChart,
   SkewChart,
