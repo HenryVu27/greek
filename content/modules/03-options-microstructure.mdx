@@ -62,8 +62,8 @@ What you need to know about each: $\Delta$ measures spot sensitivity (the hedge 
 Before any second-order greeks, an explicit convention statement so the signs in worked examples are unambiguous:
 
 - **Time variable**: we use $\tau$ = time *to* expiry, in years. Calendar time elapsed is $t$, so $d\tau = -dt$. Charm presented as $\partial \Delta / \partial t$ (per calendar day) carries the *opposite* sign of charm presented as $\partial \Delta / \partial \tau$. We use **per calendar day** (the practitioner-natural direction) and footnote conversions where helpful.
-- **Vega** quoted per **1 vol point** (i.e., $\Delta\sigma = 0.01$, multiply the closed form by \/tmp/esc.pl.01$).
-- **Vanna** quoted as $\partial \Delta / \partial \sigma$ — change in delta per unit change in vol (so multiply by \/tmp/esc.pl.01$ for "per vol point").
+- **Vega** quoted per **1 vol point** (i.e., $\Delta\sigma = 0.01$, multiply the closed form by $0.01$).
+- **Vanna** quoted as $\partial \Delta / \partial \sigma$ — change in delta per unit change in vol (so multiply by $0.01$ for "per vol point").
 - **Greek of the position**: a *short* call position has position delta $-\Delta_C$ and position gamma $-\Gamma$; a *long* put position has position delta $\Delta_P < 0$ and position gamma $+\Gamma$. We are explicit at every worked example whether we are quoting the *option* greek or the *position* greek.
 
 ### Charm — $\partial \Delta / \partial t$
@@ -92,7 +92,7 @@ The sharp blow-up regions:
 - $\partial \Delta_C / \partial \tau \approx +1.92$ per year
 - Charm per calendar day $\approx -0.00525$
 
-Interpretation: this slightly-OTM call's delta drops by about \/tmp/esc.pl.0053$ per day with everything else held constant — over the 7 days to expiry, delta drifts from 0.44 down toward roughly 0.40 (assuming the option stays slightly OTM; reality of course also involves spot moves, but this *isolates* the time component).
+Interpretation: this slightly-OTM call's delta drops by about $0.0053$ per day with everything else held constant — over the 7 days to expiry, delta drifts from 0.44 down toward roughly 0.40 (assuming the option stays slightly OTM; reality of course also involves spot moves, but this *isolates* the time component).
 
 **Charm across the moneyness spectrum at fixed $\tau = 7/365$, $\sigma = 0.16$:**
 
@@ -135,7 +135,7 @@ So vanna of the *call price expression* is **positive for OTM calls** and **nega
 - $d_1 \approx -0.135$, $d_2 \approx -0.173$, $\phi(d_1) \approx 0.395$
 - $\text{Vanna}_C \approx -e^{-q\tau}(0.395)(-0.173)/0.16 \approx +0.426$ (per unit $\sigma$, so per vol point: $\times 0.01 \approx 0.00426$)
 
-Interpretation: a 1 vol point drop in IV (e.g., from 16% to 15%) reduces this OTM call's delta by about \/tmp/esc.pl.0043$. That is small per option, but multiplied across the OI of an entire SPX put-skew on a vol-crush event, it is the dominant intraday flow. We compute the aggregate explicitly in [Vanna flow](#vanna-flow---full-mechanics).
+Interpretation: a 1 vol point drop in IV (e.g., from 16% to 15%) reduces this OTM call's delta by about $0.0043$. That is small per option, but multiplied across the OI of an entire SPX put-skew on a vol-crush event, it is the dominant intraday flow. We compute the aggregate explicitly in [Vanna flow](#vanna-flow---full-mechanics).
 
 **Vanna across moneyness at $\tau=21/365$, $\sigma=0.16$, $S=5{,}000$:**
 
@@ -247,7 +247,9 @@ where $\sigma_R$ is realized vol over the small interval and $\sigma_I$ is impli
 
 Discretely, hedging at intervals $\Delta t$ produces a hedging error whose variance is approximately (Boyle-Emanuel 1980):
 
-$$\text{Var}(\text{hedging error}) \;\approx\; \frac{1}{2} \int_0^T \Gamma_t^2 \, S_t^4 \, \sigma_t^4 \, \Delta t \, dt$$
+$$\text{Var}(\text{hedging error}) \;\approx\; \frac{\pi}{2} \int_0^T \frac{1}{2} \Gamma_t^2 \, S_t^4 \, \sigma_t^4 \, \Delta t \, dt$$
+
+The $(\pi/2)$ prefactor comes from the second moment of the absolute value of a standard normal in the discretization-error decomposition (some textbook treatments omit the constant for an order-of-magnitude statement; we include it for a quantitatively correct expression).
 
 Two takeaways:
 
@@ -258,15 +260,11 @@ In practice, a dealer hedges *more often* when gamma is high (e.g., OPEX week, 0
 
 ### Hedging-frequency optimization
 
-A dealer faces a two-sided cost: hedging too frequently incurs transaction costs (bid-ask, market impact); hedging too rarely accumulates large hedging error variance. The optimal hedging interval $\Delta t^*$ minimizes:
+A dealer faces a two-sided cost: hedging too frequently incurs transaction costs (bid-ask, market impact, in dollars); hedging too rarely accumulates a large hedging-error standard deviation (also in dollars after risk-aversion-scaling). Note: the cost terms must have the same units to be added — the variance form of the hedging error from Boyle-Emanuel is in dollars², so it must be square-rooted (and weighted by a risk-aversion coefficient) before being added to dollar transaction cost. Following Leland (1985), the canonical balance leads to:
 
-$$\text{Cost}(\Delta t) \;=\; c_{\text{tx}} \cdot \frac{T}{\Delta t} + \frac{1}{2} \Gamma_t^2 S_t^4 \sigma_t^4 \cdot T \cdot \Delta t$$
+$$\Delta t^* \;\propto\; \left(\frac{c_{\text{tx}}}{\Gamma^2 S^4 \sigma^4}\right)^{1/2}$$
 
-where $c_{\text{tx}}$ is per-trade transaction cost. Solving $d/d\Delta t = 0$:
-
-$$\Delta t^* \;=\; \sqrt{\frac{2 c_{\text{tx}}}{\Gamma_t^2 S_t^4 \sigma_t^4}}$$
-
-So optimal hedging frequency rises with $\Gamma$, $S$, and $\sigma$. For a typical 30-day SPX option, optimal $\Delta t^* \sim 5-15$ minutes; for a 0DTE option, $\Delta t^* \sim 30-90$ seconds. Real dealer desks use threshold-based adaptive hedging that approximates this rule.
+up to a constant determined by the trader's risk aversion and the path-time horizon $T$. The proportionality is the load-bearing part: optimal hedging frequency rises with $\Gamma$, $S$, and $\sigma$. For a typical 30-day SPX option, optimal $\Delta t^* \sim 5-15$ minutes; for a 0DTE option, $\Delta t^* \sim 30-90$ seconds. Real dealer desks use threshold-based adaptive hedging (rebalance when accumulated delta drift exceeds a threshold) that approximates this rule. See Leland (1985) for the full derivation.
 
 ### Discrete-time hedging error and gamma scalping cost
 
@@ -293,20 +291,20 @@ This is the entire game from the dealer's seat: collect theta, pay gamma. Do eno
 - $\Delta_C = e^{-q\tau}\,N(d_1) \approx 0.515$
 - $\Gamma = e^{-q\tau}\phi(d_1)/(S\sigma\sqrt{\tau}) \approx 0.00384$ per share
 
-**Step 2 — initial dealer hedge.** Position delta = $-1000 \times 100 \times 0.515 = -51{,}500$ delta-shares (i.e., short 51,500 SPX-equivalent units). To hedge, dealer is **long \1{,}500 \times \$5{,}000 = \$257.5\text{M}$** of cash equity (or 1,030 ES futures contracts, since 1 ES $\approx 50 \times \$5{,}000 = \$250{,}000$).
+**Step 2 — initial dealer hedge.** Position delta = $-1000 \times 100 \times 0.515 = -51{,}500$ delta-shares (i.e., short 51,500 SPX-equivalent units). To hedge, dealer is **long $51{,}500 \times \$5{,}000 = \$257.5\text{M}$** of cash equity (or 1,030 ES futures contracts, since 1 ES $\approx 50 \times \$5{,}000 = \$250{,}000$).
 
 **Step 3 — spot rallies 1% to $S_1 = 5{,}050$.** Recompute:
 
-- $d_1$ at $S = 5050$: roughly \/tmp/esc.pl.515$, so $\Delta_C \approx 0.697$
+- $d_1$ at $S = 5050$: increases substantially due to $\ln(S/K) > 0$, so $\Delta_C \approx 0.697$
 - Position delta = $-1000 \times 100 \times 0.697 = -69{,}700$
-- Required hedge: long \9{,}700 \times \$5{,}050 \approx \$352\text{M}$
+- Required hedge: long $69{,}700 \times \$5{,}050 \approx \$352\text{M}$
 - **Dealer must BUY $\approx \$94.5\text{M}$ more spot** to remain delta-flat
 
 **Step 4 — gamma scalp P&L.** The option leg's quadratic loss:
 
-$$\Delta P_{\text{short call}} = -\tfrac{1}{2} \cdot 0.00384 \cdot (50)^2 \cdot 100 \cdot 1{,}000 \approx -\$480{,}000$$
+$$\Delta P_{\text{short call, gamma}} = -\tfrac{1}{2} \cdot 0.00384 \cdot (50)^2 \cdot 100 \cdot 1{,}000 \approx -\$480{,}000$$
 
-The hedge profit on the long stock between $S_0$ and $S_1$ is approximately \1{,}500 \times \$50 = \$2.575\text{M}$ (this offsets the linear delta term in the option P&L, which lost the same amount). Net of theta over 1 day (call it $\Theta \approx -\$3{,}500$ per option per day, so $\$3.5\text{M}$ collected on 1,000 short calls) and the gamma scalp loss ($\$480\text{K}$), the dealer **nets roughly $+\$3\text{M}$ across the day** if realized vol matches the implied 15%. If realized vol exceeded 15% (i.e., the 1% move was larger than the daily expected std), the dealer loses on net.
+The full P&L decomposition for the dealer's combined option-and-hedge position over this move: the dealer's *short-call linear-delta loss* of $-\Delta \cdot \Delta S \cdot 100 \cdot 1000 = -0.515 \cdot 50 \cdot 100{,}000 = -\$2.575\text{M}$ is exactly offset by the *long-stock hedge gain* of $51{,}500 \cdot \$50 = +\$2.575\text{M}$. What remains is the $-\$480\text{K}$ convexity (gamma scalp) loss, partially offset by collected theta over the day ($\Theta \approx -\$3{,}500$ per option per day, so $+\$3.5\text{M}$ collected on 1,000 short calls). Net: dealer **nets roughly $+\$3\text{M}$ across the day** if realized vol matches the implied 15%. If realized vol exceeded 15% (i.e., the 1% move was larger than the daily expected std), the dealer loses on net.
 
 **Express in basis points of the underlying notional**: the additional buy of $\$94.5\text{M}$ on a $\$5\text{B}$-equivalent SPX move is roughly 1.9 bps of the spot move's notional. Across the full SPX dealer book (thousands of dealers × millions of contracts), this scales to billions of dollars of mechanical buying per 1% rally — the negative-GEX-amplification regime.
 
@@ -513,7 +511,7 @@ Net dealer delta from option positions:
 
 $$\text{DEX}_\text{total} \;=\; \sum_{i} m \cdot S \cdot \Delta_i \cdot \text{OI}_i \cdot \text{sign}_i$$
 
-Note the single $S$ (vs $S^2$ in GEX) and no \/tmp/esc.pl.01$ factor — DEX is in *dollars of delta*, not dollars-per-1%-move.
+Note the single $S$ (vs $S^2$ in GEX) and no $0.01$ factor — DEX is in *dollars of delta*, not dollars-per-1%-move.
 
 The relationship to put-call parity: in equilibrium, put-call parity forces $\Delta_C - \Delta_P = e^{-q\tau}$, so for a balanced book at the strike level the delta exposures tend to offset between matched calls and puts. DEX is a useful diagnostic for *imbalances* — when DEX skews materially in one direction, it signals that the *gross* dealer position is taking a directional tilt that even put-call parity at the strike doesn't neutralize.
 
@@ -525,26 +523,19 @@ Aggregate dealer vanna (sensitivity of dealer book delta to vol):
 
 $$\text{VEX}_\text{total} \;=\; \sum_{i} m \cdot S \cdot \text{Vanna}_i \cdot \text{OI}_i \cdot \text{sign}_i \cdot 0.01$$
 
-The \/tmp/esc.pl.01$ converts to *dollars of delta change per 1 vol point change in IV*. For the canonical SPX book (dealers long puts, short calls; both with positive vanna for OTM puts negative, OTM calls positive):
+The $0.01$ converts to *dollars of delta change per 1 vol point change in IV*.
 
-- Long puts (OTM, vanna $< 0$, sign $+1$): contributes negative VEX
-- Short calls (OTM, vanna $> 0$, sign $-1$): contributes negative VEX
+**Sign derivation under the hedger convention for SPX** (dealers SHORT index puts because end-users — asset managers, real-money hedgers, insurance — buy downside protection from dealers; LONG index calls because end-users overwrite or buy systematic protection structures that leave dealers long calls). This is the convention this module uses for SPX/SPY/index products throughout, and it matches the empirical vanna-rally signature documented in [Module 6 §Pre/post-FOMC](/docs/macro-overlay).
 
-So **the canonical SPX dealer book has negative VEX**: aggregate dealer delta moves in the *opposite direction* of vol changes. When vol drops, dealer aggregate delta rises (they become more long); to remain hedged, they sell the resulting long delta — which, when aggregated in dollars, **means the dealer book has to BUY spot when vol drops**. Wait — that requires more care. Let's redo it explicitly.
+Recall the vanna formula: $\text{Vanna}_C = \text{Vanna}_P = -e^{-q\tau}\,\phi(d_1)\,d_2/\sigma$. For an OTM put ($S > K$, so $d_2 > 0$), this vanna is **negative**.
 
-The dealer's *position* delta from a short call is $-\Delta_C$. When vol drops, $\Delta_C$ drops (vanna positive for OTM call), so $-\Delta_C$ rises (becomes less negative). Position delta of the dealer book rises. Dealer was hedged with a long-stock hedge equal to $+\Delta_C$ shares per option. New $\Delta_C$ smaller → dealer needs *fewer* long shares → **dealer SELLS**. So short-call leg contributes selling on vol-down.
+*Short put leg* (sign $-1$ in VEX summation, since dealer is short): dealer position delta from a short put is $+|\Delta_P|$ (short a put is bullish — long-stock-equivalent). Hedge: $-|\Delta_P|$ shares (short stock). When vol drops by $\Delta\sigma = -0.01$, $\Delta_P$ moves by $\text{Vanna}\cdot\Delta\sigma$ (negative × negative = positive), so $\Delta_P$ rises (becomes less negative), and $|\Delta_P|$ *shrinks*. Dealer needs fewer short shares → **buys back to cover**.
 
-Long put leg: position delta = $+\Delta_P$ (negative). Hedge = $-\Delta_P$ shares (positive, long stock). Vol drops → $\Delta_P$ rises (vanna identical to call vanna; for OTM put, $S>K$, $d_2>0$, vanna negative; so $\partial \Delta_C/\partial \sigma < 0$, and same for put). When vol drops by 1pt, $\Delta_P$ rises by $-\text{Vanna} \cdot 0.01 > 0$. So $\Delta_P$ rises (less negative), $|\Delta_P|$ shrinks. Dealer hedge requires fewer long shares → **dealer SELLS**.
+*Long call leg* (sign $+1$): for an OTM call ($S < K$, so $d_2 < 0$), vanna is **positive**. Dealer long call has position delta $+\Delta_C$, hedged with $-\Delta_C$ shares (short stock). When vol drops, $\Delta_C$ falls (positive vanna × negative $\Delta\sigma$ = negative move), so dealer needs less short stock → **buys to cover**. Magnitude is typically smaller than the put-leg flow because OTM call OI and vanna are smaller than the put side on SPX.
 
-Both legs contribute *selling* on vol-down under the SqueezeMetrics convention (dealers long puts + short calls). So the canonical-convention vanna flow on a vol-down event is *selling* — which contradicts the popular "vol-down = vanna rally" narrative.
+Summing into the VEX formula: OTM put strikes (negative vanna × $-1$ sign) yield positive per-strike products; OTM call strikes (positive vanna × $+1$ sign) yield positive per-strike products as well. So **the canonical SPX dealer book has positive VEX** under the hedger convention: aggregate dealer delta moves in the *same direction* as vol. When vol drops, aggregate dealer delta drops, and the dealer must **buy spot** to keep delta-flat. This is exactly the canonical "vol-down → vanna rally" mechanism — derived cleanly from the OI distribution and the hedger convention.
 
-**The popular narrative requires a different convention.** The Karsan-style "vanna rally" mechanism assumes dealers are **net SHORT puts** (the inverse of SqueezeMetrics): end users (asset managers, real-money hedgers) *buy* downside protection from dealers, leaving dealers short puts. Under that convention:
-
-- Short put position delta = $+|\Delta_P|$ (positive, since being short a put is bullish)
-- Hedge = $-|\Delta_P|$ shares (short stock)
-- Vol drops → $|\Delta_P|$ shrinks → dealer needs less short → **BUYS to cover**
-
-This matches the empirical observation. The convention question is not academic: it determines the sign of every flow.
+Note that under the alternative **SqueezeMetrics convention** (dealers long puts and short calls, appropriate for retail-dominated single names like NVDA/TSLA/meme), the per-strike sign products flip and both legs contribute *selling* on vol-down. The two conventions can produce opposite-signed VEX from the same OI data — which is why public vendor feeds disagree. Get the convention right for the underlying you're trading: hedger for index products, SqueezeMetrics for retail-dominated single names.
 
 <Callout variant="warning" title="The convention war (and why we use both)">
 The reason public GEX/VEX feeds disagree is that they assume different sides of the OI:
@@ -711,9 +702,9 @@ Same SPX OI distribution from above ($S = 5{,}000$, dealer short put OI heavy on
 
 **Aggregate vanna under hedger convention** (dealers short puts, so flow on vol-down is positive):
 
-- $K = 4{,}700$: per option flow per pt vol drop = \/tmp/esc.pl.0184$ shares → for 80k OI = \1{,}472$ shares
-- $K = 4{,}800$: per option = \/tmp/esc.pl.025$ → for 120k OI = \{,}000$ shares
-- $K = 4{,}900$: per option = \/tmp/esc.pl.018$ → for 150k OI = \{,}700$ shares
+- $K = 4{,}700$: per option flow per pt vol drop = $0.0184$ shares → for 80k OI = $1{,}472$ shares
+- $K = 4{,}800$: per option = $0.025$ → for 120k OI = $3{,}000$ shares
+- $K = 4{,}900$: per option = $0.018$ → for 150k OI = $2{,}700$ shares
 
 Total per 1 vol point: $\sim 7{,}172$ shares to buy. **Per 3 vol points: $\sim 21{,}516$ shares**.
 
@@ -747,7 +738,7 @@ Under the hedger convention for SPX (dealers short OTM index puts), as time pass
 - Dealer was short $|\Delta_P|$ shares per contract; needs to be short *fewer* shares
 - Dealer **buys spot** as time passes
 
-This is the OPEX-week melt-up mechanism. The flow accumulates daily and accelerates into the final week as $\partial \Delta / \partial \tau$ grows like \1/\tau$.
+This is the OPEX-week melt-up mechanism. The flow accumulates daily and accelerates into the final week as $\partial \Delta / \partial \tau$ grows like $1/\sqrt\tau$ for OTM options.
 
 For a call-heavy chain (single names with retail call buying), the dealer (long calls under SqueezeMetrics convention for those names) sees their long-call delta drift toward zero, reduces their short-stock hedge, and **buys spot** — same direction as the put side. So charm flow generally points the same direction (buying for OTM strikes drifting OOM) regardless of which side of the chain dominates, as long as the dealer's net position is the canonical one for that product.
 
@@ -784,7 +775,7 @@ For typical SPX OI under hedger convention with most OI in OTM puts, **CEX is ne
 
 **Flow calculation**:
 
-- Short calls: $\Delta_C$ drops from $\sim 0.30$ to $\sim 0.0$ over 6 hours → dealer hedge drops by \/tmp/esc.pl.30 \times 100 = 30$ shares per option. For 200k OI = 6M shares to *sell*. At $\$5{,}050$ = $\$30\text{B}$ flow over 6 hours.
+- Short calls: $\Delta_C$ drops from $\sim 0.30$ to $\sim 0.0$ over 6 hours → dealer hedge drops by $0.30 \times 100 = 30$ shares per option. For 200k OI = 6M shares to *sell*. At $\$5{,}050$ = $\$30\text{B}$ flow over 6 hours.
 - Long puts: $|\Delta_P|$ drops from $\sim 0.30$ to $\sim 0.0$ over 6 hours → dealer was long $|\Delta_P| = 0.30$ shares per option as hedge → needs to be long less → *sell* 30 shares per option. For 200k OI = 6M shares to sell. At $\$5{,}050$ = $\$30\text{B}$.
 
 Wait — both sides selling? Let's recheck. For long puts: dealer long put has position delta $\Delta_P < 0$. Hedge is +$|\Delta_P|$ shares (long stock to offset the negative delta of the long put). When $|\Delta_P|$ drops to 0, hedge required drops to 0 — dealer **sells** long stock. Confirmed: selling.
@@ -793,7 +784,9 @@ For short calls: dealer short call has position delta $-\Delta_C < 0$. Hedge is 
 
 So under the SqueezeMetrics convention for a 0DTE OPEX afternoon with both put and call OI symmetric and dealers holding the canonical position, **charm flow on Friday afternoon is selling**. This is the math behind the empirical "Friday afternoon drift down on OPEX" pattern in some weeks — though it's not consistent because the OI imbalance, the spot's position relative to the strikes, and the regime of vol all interact. In reality the $\$60\text{B}$ figure overstates because much of the OI cancels out at the position level (some longs and shorts net out across the dealer community, and end-of-day OI rolls into the next expiry rather than being closed at intrinsic).
 
-The takeaway: **charm flow direction is OI-distribution-dependent and convention-dependent**. The magnitude near 0DTE OPEX is huge (\1/\tau$ scaling); the *sign* requires careful per-strike accounting.
+**Reconciling with the OPEX-week melt-up.** This Friday-afternoon example concludes with selling, but earlier in this section we said charm flow during OPEX *week* tends to be bullish ("OPEX-week melt-up mechanism"). Both can be true under different OI distributions and convention defaults. The week's net flow is dominated by the *aggregate* dealer book under the **hedger convention** with put-OI typically heavier than call-OI on the way into OPEX (institutional protection demand has been accumulating for a month) — and the put-leg charm flow under the hedger convention buys spot. The Friday-afternoon example here uses the **SqueezeMetrics convention** with symmetric call/put OI because by Friday afternoon the residual position is dominated by retail/prop 0DTE flow that has different dealer-side construction. Week-long direction and final-afternoon direction are governed by different OI mixes and different convention defaults; do not extrapolate one to the other.
+
+The takeaway: **charm flow direction is OI-distribution-dependent and convention-dependent**. The magnitude near 0DTE OPEX is huge ($1/\sqrt\tau$ scaling — see derivation above); the *sign* requires careful per-strike accounting and explicit convention choice.
 
 ### The PM-decay signature on Friday afternoons
 
@@ -864,11 +857,13 @@ So the *left wing slope* (in total variance vs log moneyness) is $b(1-\rho)$ and
 
 | Parameter | Typical SPX value | Interpretation |
 |---|---|---|
-| $a$ | \/tmp/esc.pl.001$ | Minimum total variance level |
-| $b$ | \/tmp/esc.pl.10$–\/tmp/esc.pl.20$ | Overall skew slope |
-| $\rho$ | $-0.40$ to $-0.65$ | Equity downside skew |
-| $m$ | $-0.02$ to $+0.02$ | Slight off-ATM centering |
-| $s$ | \/tmp/esc.pl.04$ to \/tmp/esc.pl.10$ | Smile smoothness |
+| $a$ | $0.001$ | Minimum total variance level (dimensionless, in $w$-units) |
+| $b$ | $0.10$–$0.20$ | Overall skew slope (dimensionless) |
+| $\rho$ | $-0.40$ to $-0.65$ | Equity downside skew (dimensionless, in $[-1,1]$) |
+| $m$ | $-0.02$ to $+0.02$ | Slight off-ATM centering (in log-moneyness units) |
+| $s$ | $0.04$ to $0.10$ | Smile smoothness (dimensionless) |
+
+All SVI parameters are dimensionless or in log-moneyness units; $w(k) = \sigma^2 \tau$ is total variance. No dollar units appear.
 
 In stress regimes ($\rho \to -0.8$, $b$ rises sharply), the put wing steepens dramatically. In post-stress recovery, $\rho$ moves back toward $-0.4$ as crash-protection demand fades.
 
@@ -950,7 +945,9 @@ $$\text{VIX}^2 \;\approx\; \frac{2}{T} \sum_i \frac{\Delta K_i}{K_i^2} e^{rT} Q(
 
 where $Q(K_i)$ is the OTM option price at strike $K_i$, $F$ is the forward, and $K_0$ is the strike just below the forward. This formula sums over the full strip of OTM SPX options and produces a model-free estimate of 30-day implied variance.
 
-**Why this matters for the surface**: VIX is *not* the ATM 30-day vol; it is an integral of the wings, weighted by \1/K^2$. So VIX rises when *wing* IVs rise even if ATM is unchanged. Conversely, you can have a flat VIX with rising ATM if the wings are compressing (which happens in late-stage rallies when crash-protection demand fades).
+**Why this matters for the surface**: VIX is *not* the ATM 30-day vol; it is an integral of the wings, weighted by $1/K^2$. So VIX rises when *wing* IVs rise even if ATM is unchanged. Conversely, you can have a flat VIX with rising ATM if the wings are compressing (which happens in late-stage rallies when crash-protection demand fades).
+
+The single-expiry formula above is the *building block*: the full Cboe VIX methodology blends two expiries (near-term and next-term, both ≥ 7 days from settlement) and time-weights them to a 30-day target. The wing-weighting and the $1/K^2$ kernel come from the static replication of a variance swap (Carr-Madan 1998) — a 30-second derivation worth knowing if you intend to trade VIX seriously.
 
 The trader implication: **VIX is a wing-weighted measure**. Watching VIX without watching the ATM IV separately misses the structure of vol moves. Pre-2018 these moved together; post-2018 (and especially post-2022 with 0DTE), they decouple regularly.
 
@@ -1171,10 +1168,10 @@ We covered equity PFOF in [Module 01](/docs/market-structure-fundamentals). Opti
 Three reasons:
 
 1. **Wider spreads**: options bid-ask spreads (in absolute cents) are typically 5–20× larger than equity spreads on the same underlying notional. The wholesaler's edge per fill is correspondingly larger.
-2. **Higher per-contract economics**: a 100-share equivalent options trade at \/tmp/esc.pl.05 spread = \ per contract, vs \/tmp/esc.pl.005 spread on 100 shares = \/tmp/esc.pl.50. The wholesaler can pay 30–65 cents per options contract for flow vs sub-cent per equity share.
+2. **Higher per-contract economics**: a 100-share equivalent options trade at \$0.05 spread = \$5 per contract, vs \$0.005 spread on 100 shares = \$0.50. The wholesaler can pay 30–65 cents per options contract for flow vs sub-cent per equity share.
 3. **Less competitive routing landscape**: a smaller set of options wholesalers (Citadel Securities, SIG/Susquehanna, Wolverine, Morgan Stanley) than equity wholesalers, allowing higher per-contract rebates.
 
-Result: Robinhood's options revenue per contract is ~\/tmp/esc.pl.55, vs equity revenue per share ~\/tmp/esc.pl.0025. Options are the larger PFOF revenue stream for retail brokers despite lower contract counts.
+Result: Robinhood's options revenue per contract is ~\$0.55, vs equity revenue per share ~\$0.0025. Options are the larger PFOF revenue stream for retail brokers despite lower contract counts.
 
 ### Wholesalers in options
 
@@ -1195,7 +1192,7 @@ Most options PFOF flow does *not* go directly to the wholesaler's book. It is ro
 
 How it works: broker sends marketable order with a "PIM start" price (typically NBBO mid or better). The order is then exposed for ~1 second in an auction where other market makers can step up with improved prices. Wholesaler initiating the auction has a contractual obligation to match the best price; in exchange, they earn the right to take the trade if no better quote arrives.
 
-When used: most retail-broker options orders < 50 contracts. Fee structure: small per-contract auction fee plus marker rebate. Fill quality: typically NBBO + \/tmp/esc.pl.005-\/tmp/esc.pl.02 improvement.
+When used: most retail-broker options orders < 50 contracts. Fee structure: small per-contract auction fee plus marker rebate. Fill quality: typically NBBO + \$0.005-\$0.02 improvement.
 
 **AIM (Auto-Match)** — Cboe.
 
@@ -1221,13 +1218,13 @@ Why wholesalers compete fiercely for retail PFOF flow despite the rebates they p
 
 | Component | $ per contract |
 |---|---|
-| Bid-ask spread (full) | \/tmp/esc.pl.25–\/tmp/esc.pl.50 |
-| Bid-ask spread (after price improvement to NBBO mid) | \/tmp/esc.pl.10–\/tmp/esc.pl.20 |
-| PFOF rebate to broker | \/tmp/esc.pl.40–\/tmp/esc.pl.60 |
-| Exchange auction fee | \/tmp/esc.pl.05–\/tmp/esc.pl.15 |
-| Wholesaler's net edge | \/tmp/esc.pl.05–\/tmp/esc.pl.25 |
-| Hedging cost (estimated) | \/tmp/esc.pl.02–\/tmp/esc.pl.08 |
-| **Wholesaler's net P&L per contract** | \/tmp/esc.pl.03–\/tmp/esc.pl.20 |
+| Bid-ask spread (full) | \$0.25–\$0.50 |
+| Bid-ask spread (after price improvement to NBBO mid) | \$0.10–\$0.20 |
+| PFOF rebate to broker | \$0.40–\$0.60 |
+| Exchange auction fee | \$0.05–\$0.15 |
+| Wholesaler's net edge | \$0.05–\$0.25 |
+| Hedging cost (estimated) | \$0.02–\$0.08 |
+| **Wholesaler's net P&L per contract** | \$0.03–\$0.20 |
 
 On 1M contracts/day average for a major wholesaler, the per-contract margin compounds to \0K–\00K/day for that single product line. Annualized across the full options PFOF business, the major wholesalers each earn \00M–\00M/year from options PFOF specifically. This is why PFOF is structurally durable — it's profitable even with the broker rebates priced in.
 
@@ -1302,11 +1299,9 @@ Substitute observed implied vols (index from VIX, single-name from listed option
 | AMZN | 4% | 28% |
 | META | 3% | 30% |
 
-Index implied vol (VIX3M) = 18%. Compute $A = 0.07^2 \cdot 0.22^2 + ... \approx 0.00076$ (just the top 5). Compute $B \approx 0.0123$. Index $\sigma^2 = 0.0324$. Implied correlation $\bar\rho \approx (0.0324 - 0.00076)/0.0123 \approx 2.57$.
+Index implied vol (VIX3M) = 18%. The top-5 weights sum to only $0.27$, not $1.0$, so the formula identity $\bar\rho = (\sigma_I^2 - A)/B$ — which requires $\sum w_i = 1$ — does not apply directly to a top-5 truncation. Naively plugging the top-5 numbers into the formula yields $\bar\rho \approx 2.57$, which is impossible — that's a feature of the broken truncation, not a property of the underlying market. The full Cboe COR3M methodology applies the formula on the top-50 names with their actual weights, treating the residual ~45% basket weight via an index-residual term that closes $\sum w_i = 1$. Without that closure, the formula breaks.
 
-That's > 1, which is *impossible* for a correlation. The issue is the omitted bottom 495 names — at the full SPX universe, the cross-term $B$ is much larger and $\bar\rho$ resolves to a sensible value (typically 0.3–0.6). The top-50 approximation Cboe uses sits in the realistic range.
-
-**Cleaner conceptual version.** If we assume all 500 names have the same vol $\bar\sigma$ and equal weights (a stylization), then:
+**Cleaner conceptual version (homogeneous-basket approximation).** If we assume all $N$ names have the same vol $\bar\sigma$ and equal weights $1/N$, then:
 
 $$\sigma_\text{index}^2 \;=\; \frac{\bar\sigma^2}{N} + \bar\rho \cdot \bar\sigma^2 \cdot \left(1 - \frac{1}{N}\right)$$
 
@@ -1428,14 +1423,14 @@ For SPX 1990–2024, decomposition results are roughly:
 
 | Horizon | Typical VRP (vol points) | Notes |
 |---|---|---|
-| 9-day | \1$–\$ | Highly variable; can flip sign on event days |
-| 30-day | \$–\$ | The classic VRP magnitude |
-| 90-day | \$–\$ | Larger because longer horizons compound risk |
-| 12-month | \$–\10$ | The most stable; basis for long-vol bleed |
+| 9-day | $1$–$2$ vol points | Highly variable; can flip sign on event days |
+| 30-day | $3$–$5$ vol points | The classic VRP magnitude |
+| 90-day | $5$–$8$ vol points | Larger because longer horizons compound risk |
+| 12-month | $5$–$10$ vol points | The most stable; basis for long-vol bleed |
 
 The persistence of VRP over decades tells you it is not an arbitrage; it is a *risk premium for an unhedgeable risk* (variance risk itself). The risk that wipes out VRP-harvesting strategies: variance shocks (Feb 2018 XIV episode; March 2020 COVID; some 2022 episodes). The premium pays you for taking on that tail risk.
 
-**The XIV blow-up (Feb 5, 2018) as a concrete VRP risk lesson.** XIV was an inverse-VIX-futures ETN that compounded the daily return of -1× front-month VIX futures. Through 2017 it returned >180% as VIX stayed low. On Feb 5, 2018, VIX rose from ~17 to ~37 intraday; front-month VIX futures rose ~96%. The -1× exposure meant XIV's NAV collapsed to ~\ from \115 — Credit Suisse exercised the early redemption clause. **The vehicle's lifetime returns were wiped out in a single afternoon.** The mechanism: short-VIX exposure has *unbounded* loss profile because VIX has no theoretical ceiling. VRP was negative $\approx 50$ vol points that day. The lesson: VRP harvesting in a leveraged or unbounded form has tail risk that destroys the strategy.
+**The XIV blow-up (Feb 5, 2018) as a concrete VRP risk lesson.** XIV was an inverse-VIX-futures ETN that compounded the daily return of -1× front-month VIX futures. Through 2017 it returned >180% as VIX stayed low. On Feb 5, 2018, VIX rose from ~17 to ~37 intraday; front-month VIX futures rose ~96%. The -1× exposure meant XIV's NAV collapsed to ~\$5 from \$115 — Credit Suisse exercised the early-acceleration clause. **The vehicle's lifetime returns were wiped out in a single afternoon.** The mechanism: short-VIX exposure has *unbounded* loss profile because VIX has no theoretical ceiling. VRP was negative $\approx 50$ vol points that day. The lesson: VRP harvesting in a leveraged or unbounded form has tail risk that destroys the strategy.
 
 ### When VRP compresses or inverts
 
@@ -1650,7 +1645,7 @@ Per-strike GEX contributions under hedger convention (dealers short index puts, 
 - 6100 calls (350k, dealers long): $+\$0.7\text{B}$
 - 6200 calls (220k, dealers long): $+\$0.2\text{B}$
 
-**Aggregate GEX: ~ +\/tmp/esc.pl.2B**. Just barely positive. Gamma flip strike is approximately at current spot.
+**Aggregate GEX: ~ +\$0.2B**. Just barely positive. Gamma flip strike is approximately at current spot.
 
 Wait — this looks unusual. The hedger convention gives a *positive* GEX with a call-heavy chain, which is the opposite of what SqueezeMetrics would report (under SqueezeMetrics convention, dealers short calls, so heavy call OI = very negative GEX).
 

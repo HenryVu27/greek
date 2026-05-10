@@ -532,17 +532,15 @@ These filings are public. For any specific venue, you can pull the latest Form A
 
 For most retail traders, Form ATS-N is academic. For an interpretive read of unusual TRF prints on your watchlist, it can be useful to know which ATS is active in a given name.
 
-### 5.6 ATS print delay rules
+### 5.6 ATS print reporting
 
-ATSs are required to report executions to the consolidated tape (TRF) "as soon as practicable," which in practice means within 10 seconds for most lit-eligible securities. Block trades may be reported with longer delay under specific exemptions:
+Under FINRA Rule 6380A, ATSs and other off-exchange venues are required to report executions to the FINRA Trade Reporting Facility (TRF) **within 10 seconds** during regular trading hours. There is no general "block-trade delay" extending this window — the 10-second rule applies regardless of size. Two related but distinct mechanisms are commonly conflated with a "delay":
 
-- **Block trades over 10,000 shares or \$200,000**: may delay reporting by up to 30 seconds in some venues, depending on size and venue rules.
-- **Very large blocks (over 100,000 shares or \$1 million notional)**: may report after the trading session ends, in some cases the next morning.
-- **Cross-asset block trades** (where the equity execution is part of a larger structured trade): may delay further under specific exemptions.
+- **Block trade flagging**: trades above the 10,000-share / \$200,000 threshold may be reported with a `B` modifier identifying them as blocks. The flag changes how the print is *labeled*, not when it is reported.
+- **"As/of" reports and corrections**: trades originally reported in error, or trades negotiated outside regular hours, may carry an `as/of` modifier and a different effective time. These are corrections, not delays of normal flow.
+- **Cross-asset / structured trades**: the equity leg of a structured cross-asset package may be reported separately under specific FINRA guidance, but each leg still meets the 10-second window once executed.
 
-These rules exist to give the executing broker time to complete the offsetting hedges before the public sees the print. Otherwise, the publication of a 500,000-share AVGO block in real time would let HFT firms front-run the broker's hedge.
-
-For tape interpretation: when you see a large TRF print "delayed" by some seconds (visible in some platforms via the trade-report timestamp lagging the trade-execution timestamp), the print is likely a block. The information is mostly stale by the time you see it.
+For tape interpretation: when you see a large TRF print, the print is by definition no more than ~10 seconds stale. The block flag tells you something about the *character* of the trade (likely an institutional cross), not about when it was filled. The intuition that "the broker had time to hedge before the public saw the print" is wrong under current rules — the broker's hedging window is the 10 seconds (or less) between execution and report, plus whatever queue advantage a co-located HFT can extract from the report itself.
 
 ### 5.7 The dark fragmentation map — a current snapshot
 
@@ -615,7 +613,7 @@ A wholesaler internalizing retail flow earns from three sources:
 
 1. **Bid-ask spread capture**: when a retail buy is matched against the wholesaler's inventory at NBBO offer (or slightly better), and the wholesaler later closes the position at a higher price, the wholesaler earns the spread.
 2. **Adverse-selection avoidance**: by processing retail flow (which is statistically uninformed), the wholesaler avoids the toxic flow that would erode spread capture against informed traders. Retail flow is, in aggregate, the most profitable flow to be a counterparty to.
-3. **Information from flow**: wholesalers can observe in aggregate which tickers are seeing retail surges and use this for short-term proprietary positioning. The exact mechanics are competitive secrets, but the existence of the information advantage is widely acknowledged.
+3. **Information from flow** *(disputed)*: in principle a wholesaler observing aggregate retail flow has a short-horizon information edge that could feed proprietary positioning. The SEC flagged this concern in the 2022 Rule 605/606 NPRM. Wholesalers (Citadel Securities and Virtu most prominently) have publicly stated that Chinese-wall separation between market-making and proprietary desks prevents this. The empirical question — whether the separation holds in practice — is contested and not externally verifiable. Treat this as a *structural concern flagged by regulators*, not a proven mechanism.
 
 The wholesaler's risk: **flow toxicity**. If a wholesaler's flow becomes contaminated with informed trades (e.g., a hedge fund disguised as retail accounts), the spread capture turns into a loss. Wholesalers screen heavily for this — they monitor flow concentration, win/loss ratios per sub-account, and other markers. This is why some retail accounts get worse fills than others on the same broker: the wholesaler has flagged the account as potentially informed.
 
@@ -860,7 +858,7 @@ Discussed in Section 3.5. The minimum-tick rule.
 
 **Post-2024 implementation status (as of May 2026)**:
 
-- Variable tick sizes (\$0.005 for tick-constrained stocks): effective November 3, 2025. The first list of tick-constrained stocks was published in October 2025, with quarterly updates planned. As of May 2026, roughly 100–150 NMS stocks are designated tick-constrained. Mega-cap names with naturally narrow spreads (e.g., AAPL, MSFT, TSLA) are typically *not* tick-constrained because their spreads are routinely sub-penny via off-exchange execution; the tick-constrained list is heavier in mid-cap and small-cap names with sticky one-cent spreads.
+- Variable tick sizes (\$0.005 for tick-constrained stocks): effective November 3, 2025. The qualifying criterion under the SEC's adopting release (34-101070) is a time-weighted average quoted spread ≤ \$0.015 over the prior measurement period. The first list of tick-constrained stocks was published in October 2025, with quarterly updates. As of May 2026, approximately 75–100 NMS stocks are designated tick-constrained (the SEC's initial estimates were in this range; the actual list has grown modestly with quarterly recalibration). Mega-cap names with naturally narrow spreads (e.g., AAPL, MSFT, TSLA) are typically *not* tick-constrained because their spreads are routinely sub-penny via off-exchange execution; the tick-constrained list is heavier in mid-cap and small-cap names with sticky one-cent spreads.
 - Reduced access fee cap (10 mils): effective November 3, 2025. Rebate compression has been visible in maker-taker rebate schedules across NYSE, Nasdaq, Cboe, MEMX.
 - Tiered round lots (1, 10, 40, 100 shares depending on price band): effective November 3, 2025. The NBBO on a \$1,000+ stock can now be set by a 1-share order; on a \$200 stock, by a 10-share order. This has meaningful effects on tape interpretation: best-bid/best-offer sizes look very different from pre-2025.
 - Odd-lot information dissemination changes: effective May 3, 2026 (one-time the day prior, with full enforcement May 4, 2026). The SIP now disseminates the best-priced odd-lot orders, not just round-lot quotes. This means the consolidated tape carries more granular best-priced information than ever before.

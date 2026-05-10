@@ -140,17 +140,17 @@ For a swing trader the pin effect is mostly a non-tradeable curiosity (you can't
 
 ### Quarterly triple-witch (March, June, September, December)
 
-The 3rd Friday of March, June, September, and December is the **quarterly triple-witch** ("quad witch" if you count single-stock futures separately). On these days the following expire simultaneously:
+The 3rd Friday of March, June, September, and December is the **quarterly triple-witch**. (The "quadruple witch" framing is historical — it counted single-stock futures, which are effectively defunct in the US after OneChicago shut down in November 2020. Outside the US, single-stock futures remain meaningful in Europe and India.) On these days the following expire simultaneously:
 
 - Single-stock options (the regular monthly cycle).
 - Equity index options (SPX, NDX, RUT, etc.).
 - Equity index futures (ES, NQ, RTY, YM, etc. — quarterly cycle).
-- Single-stock futures where they exist (very limited US market, larger in EU/India).
+- Single-stock futures (where they exist — meaningful in EU/India; no longer in the US after OneChicago's 2020 closure).
 
 The aggregate notional expiring on a quarterly OPEX is typically 2-3x a regular monthly OPEX. The flow effects compound:
 
 - **Larger charm/vanna flow** in the OPEX week, both on the way in (drift) and on the way out (post-OPEX vol expansion).
-- **Index reconstitution often coincides.** S&P quarterly share/IWF rebalances land *exactly* on the 3rd Friday of the quarterly months. Russell June reconstitution lands the *fourth* Friday but the front-running heat builds through the third Friday. Nasdaq-100 December reconstitution effective the Monday after the 3rd Friday.
+- **Index reconstitution often coincides.** S&P quarterly share/IWF rebalances land *exactly* on the 3rd Friday of the quarterly months. Russell June reconstitution lands the **last Friday of June** per FTSE Russell methodology (which in 2026 happens to be both the 4th and the last Friday — June 26); front-running heat builds through the third Friday. Nasdaq-100 December reconstitution effective the Monday after the 3rd Friday.
 - **End-of-quarter pension rebalancing** lands the same week (March/June/September/December quarterly OPEX is also the EOQ rebalance week). See dedicated section.
 - **Quarterly Treasury refunding announcements** land the first Wednesday of February/May/August/November — adjacent to but not in the same week.
 
@@ -257,7 +257,7 @@ VIX options and futures **do not** expire with the 3rd-Friday OPEX cycle. They h
 
 ### The mechanic
 
-VIX options expire on the **Wednesday that is exactly 30 days before the 3rd Friday of the *following* calendar month**. Specifically: identify next month's SPX 3rd-Friday expiry; subtract 30 days; the resulting Wednesday is VIX expiry. (If the resulting Wednesday is a holiday, expiry shifts to the previous business day.)
+VIX options expire on the **Wednesday that is exactly 30 days before the next standard SPX 3rd-Friday expiration**. Specifically: identify the next SPX standard expiry that falls on a 3rd Friday; subtract 30 days; the resulting Wednesday is VIX expiry. (If the resulting Wednesday is a holiday, expiry shifts to the previous business day. In rare months where the SPX 3rd-Friday expiry shifts — e.g., when Good Friday falls on a 3rd Friday and the SPX expiry moves — the VIX expiry shifts correspondingly to keep the 30-day relationship.)
 
 Worked dates for 2026:
 
@@ -340,9 +340,11 @@ The major equity indices reconstitute on published, mechanical schedules. Becaus
 
 This is the largest single index-flow event on the US calendar in any given year, and it has just been restructured. Through 2025, the Russell US Indexes (Russell 3000, 1000, 2000, etc.) reconstituted **once per year** — the famous "Russell Rebalance" on the last Friday of June. Starting in 2026, FTSE Russell announced the move to a **semi-annual** schedule.
 
+FTSE Russell's published methodology specifies reconstitution on the **last Friday of June**, with one explicit exception: if the last Friday is June 29 or June 30, the rebalance shifts to the previous Friday. In 2026, the last Friday is June 26 (June has Fridays on the 5th, 12th, 19th, and 26th), which is also the 4th Friday — both framings coincide this year. In future years where the calendar shifts, **always use the "last Friday of June" framing with the 29/30 exception** rather than "4th Friday," because the latter mis-fires in some years (e.g., 2027, when June ends on a Wednesday and the 4th Friday and last Friday are the same, but in years like 2029 where June ends on a Saturday, the 4th and 5th Friday differ).
+
 Key dates for 2026:
 
-- **June reconstitution.** Rank day: Thursday, **April 30, 2026** (last business day of April, the historical "rank day"). Preliminary lists communicated starting May 22. Lock-down period begins Monday June 8. **Effective after the close of Friday June 26, 2026** (4th Friday of June). Equity markets open on Monday June 29 with the new constituents.
+- **June reconstitution.** Rank day: Thursday, **April 30, 2026** (last business day of April, the historical "rank day"). Preliminary lists communicated starting May 22. Lock-down period begins Monday June 8 (note: FTSE Russell's published lock-down typically starts ~2 weeks before effective; verify against the official 2026 calendar before trading). **Effective after the close of Friday June 26, 2026** (last Friday of June). Equity markets open on Monday June 29 with the new constituents.
 - **December reconstitution (NEW for 2026).** Rank day: Friday, **October 30, 2026** (last business day of October). **Effective after the close of Friday December 11, 2026** (2nd Friday of December). Equity markets open on Monday December 14 with the updated constituents.
 
 FTSE Russell announced the move in mid-2025 after a successful internal parallel run in November 2025. The rationale per FTSE Russell's published rationale: in periods of greater volatility or dispersion, semi-annual reconstitution improves the index's representativeness by rebalancing twice a year rather than once.
@@ -383,7 +385,7 @@ The pattern is the rule, not the exception, for S&P 500 additions in 2020-2025. 
 
 The Nasdaq-100 historically reconstituted **annually**, effective the Monday following the 3rd Friday of December, based on November rank data. As of **May 1, 2026**, Nasdaq Global Indexes implemented major methodology updates following a public consultation:
 
-- The **annual December reconstitution remains** (effective Monday after 3rd Friday December, e.g., Monday December 21, 2026).
+- The **annual December reconstitution remains**. Mechanically: the rebalance executes via the **MOC (closing auction) of the Friday before the effective Monday** — i.e., NDX-tracker selling/buying lands at the Friday close, and the new constituents trade with the new weights from the Monday open. For 2026: MOC of Friday Dec 18 → effective Monday Dec 21.
 - A **new rank-based quarterly review** in March, June, and September. Constituents whose market capitalization falls **outside the top 125** (by ranking-market-cap, computed using total listed and unlisted shares as of the June review onward) can be removed and replaced.
 - The previous "10 basis point rule" — the deletion threshold based on weight rather than rank — is replaced by the rank-based quarterly review process described above.
 - A **Fast Entry pathway** allows very large new listings (typically very large IPOs) to be added between regular review windows.
@@ -436,10 +438,10 @@ These events are announced 12-18 months in advance with phased implementations. 
 
 | Index | Frequency | Effective timing | Rebalance day | Notes for 2026 |
 |---|---|---|---|---|
-| Russell 1000/2000/3000 | Semi-annual (NEW from 2026) | June + December | After close, 4th Fri Jun + 2nd Fri Dec | Jun 26 + Dec 11, 2026 |
+| Russell 1000/2000/3000 | Semi-annual (NEW from 2026) | June + December | After close, last Fri Jun (with 29/30 exception) + 2nd Fri Dec | Jun 26 + Dec 11, 2026 |
 | S&P 500/400/600 share/IWF | Quarterly | Mar/Jun/Sep/Dec | After close, 3rd Fri | Standard cadence |
 | S&P 500/400/600 add/delete | As-needed by Committee | Variable | ~5 days post-announcement | Often clusters near quarterly rebalance |
-| Nasdaq-100 annual | Annual | December | Monday after 3rd Fri Dec | Dec 21, 2026 |
+| Nasdaq-100 annual | Annual | December | MOC Fri before, effective Mon after 3rd Fri Dec | MOC Dec 18, effective Dec 21, 2026 |
 | Nasdaq-100 quarterly review | Quarterly (NEW from 2026) | Mar/Jun/Sep | Per Nasdaq schedule | First was Jun 22, 2026 |
 | MSCI SAIR | Semi-annual | May, November | Close, last biz day of month | Standard cadence |
 | MSCI QIR | Quarterly | Feb, May, Aug, Nov | Close, last biz day of month | Comprehensive review since 2023 |
@@ -547,6 +549,8 @@ For a \$100B 60/40 fund with 8% equity rally and flat bonds:
 $$\text{sell} \approx 100B \cdot 0.6 \cdot \frac{1.08 - 1.048}{1.048} \approx 100B \cdot 0.6 \cdot 0.0305 \approx \$1.83B$$
 
 Aggregated across the US pension, insurance, mutual fund, and target-date complex (with total addressable AUM in the multi-trillions), industry total selling can be **\$30-50B on a strong-equity quarter** — sometimes more in extreme cases. Goldman Sachs equity derivatives, Morgan Stanley QDS, and JP Morgan Tactical Strategies all publish quarter-end rebalancing flow estimates ahead of EOQ; the methodologies differ but the order of magnitude is consistent across the major sell-side desks.
+
+**Important caveat — the 60/40 framework is the naive estimate**. The actual pension universe is heterogeneous in ways that systematically over-estimate equity-side rebalance flow on strong-equity quarters: defined-benefit funds rebalance toward an LDI (liability-driven-investing) hedge ratio that typically caps equity targets well below 60%, defined-contribution participant flow is gradual and behavioral rather than calendar-snapped, and target-date funds rebalance along a glide path (the *target* itself moves with participant age) rather than to a constant. Industry analysis suggests the naive 60/40 model can over-state mechanical equity selling by **30-50%** in strong-equity quarters relative to what actually executes. Use the formula above as an upper-bound heuristic; treat sell-side estimates as the better operational number, and cross-check across at least two desks before sizing a trade against this flow.
 
 ### The empirical pattern
 
@@ -914,7 +918,7 @@ Treasury issuance has a published, mechanical calendar. Auctions create predicta
 - **10-year note**: typically the **second Wednesday** of each month, 1:00 ET. Reopened the following month.
 - **30-year bond**: typically the **second Thursday** of each month, 1:00 ET.
 - **TIPS auctions**: specific schedule per maturity, usually monthly.
-- **Quarterly Refunding Announcements**: **first Wednesday of February, May, August, November** at 8:30 ET. Treasury announces issuance sizes and mix for the upcoming quarter. This is a **direct supply signal** and the most-watched single rates calendar event.
+- **Quarterly Refunding Announcements**: **first Wednesday of February, May, August, November** at 8:30 ET. Treasury announces issuance sizes and mix for the upcoming quarter, including the Refunding Document and the Sources-and-Uses table. The **Treasury Borrowing Advisory Committee (TBAC) minutes** are released the **Tuesday before** the Wednesday Refunding announcement and are tradeable in their own right (the TBAC discussion frequently telegraphs the Wednesday surprise on issuance mix). This is a **direct supply signal** and the most-watched single rates calendar event.
 
 ### Why auction outcomes matter for equity
 
@@ -1032,14 +1036,19 @@ Practical signature:
 - **Recall risk** on borrowed names increases. If you're short a name into an event and it pops on a positive catalyst, the recall flow can force a buy-in at the worst possible moment.
 - **Operational rule**: lock in borrow several days before any event for which you are short, not the day before.
 
-### FX execution concentration in 4-5 PM ET window
+### FX execution concentration in late-NY-afternoon window
 
-Foreign investors holding US equities now must settle USD trades within one day. For non-US-resident funds, this means the **USD funding leg** must be executed in the same 24-hour cycle as the US equity trade, compressing FX execution into the late-NY-afternoon window (typically 4:00-5:00 PM ET, around the WMR fix).
+Foreign investors holding US equities now must settle USD trades within one day. For non-US-resident funds, this means the **USD funding leg** must be executed in the same 24-hour cycle as the US equity trade, creating a new concentration in the **late NY afternoon, typically 16:00–17:00 ET**.
+
+Distinguish two FX windows that are commonly conflated:
+
+- The **WMR / WM Reuters 4 PM London fix** (= **11:00 AM ET**) is the global benchmark fix used for index reconstitution-style cross-asset valuations. It pre-existed T+1 and remains the largest concentrated FX fix globally.
+- The **post-T+1 US-late-afternoon window (16:00–17:00 ET)** is the *new* concentration created by US equity settlement compression — distinct in time from the WMR fix and driven by US-equity-trade-day FX hedging needs.
 
 Practical signature:
-- **Increased EUR/USD and GBP/USD volume** in the 4-5 PM ET window post-T+1.
+- **Increased EUR/USD, GBP/USD, JPY/USD volume** in the 16:00–17:00 ET window post-T+1 — separate from the long-standing 11:00 ET WMR concentration.
 - **Larger USD demand spikes** on days when European/Asian funds are net buyers of US equities (typically post-positive-news session).
-- For equity traders, this is mostly invisible. For FX traders, the 4-5 PM ET window has more flow than under T+2.
+- For equity traders, this is mostly invisible. For FX traders, the 16:00–17:00 ET window has new flow that did not exist under T+2.
 
 ### Options-equity settlement alignment
 

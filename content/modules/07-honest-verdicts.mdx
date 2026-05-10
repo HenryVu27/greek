@@ -199,11 +199,11 @@ This is the meat of the verdicts module. Source module: [Module 3](/docs/options
 
 ### Vanna rally after FOMC vol crush
 
-**Verdict**: **Real** (1–3 day) — the cleanest signal in the guide.
+**Verdict**: **Real** (1–3 day), with caveats — among the more reliable verdicts in the guide.
 
 **Reasoning**: The mechanism is unusually clean for a flow-driven trade. Pre-FOMC IV is elevated as the market pays for protection through the event; FOMC resolves benignly (most do); IV crushes overnight; vanna mechanically forces dealer hedge buying because dealer-short-call-delta shrinks as IV falls. The setup is *pre-identifiable* — IV curve in days 1–5 elevated by 15%+ vs the 30-day vol — and the trigger event is calendar-fixed.
 
-**Evidence**: [Module 3 §Vanna](/docs/options-microstructure); Garleanu-Pedersen-Poteshman 2009 for the dealer-flow framework; replicated in multiple practitioner backtests of the post-FOMC drift. The Lucca-Moench (2015) pre-FOMC drift literature is a related but distinct effect.
+**Evidence**: [Module 3 §Vanna](/docs/options-microstructure); Garleanu-Pedersen-Poteshman 2009 for the dealer-flow framework. Empirical support is dominated by practitioner backtests; published academic evidence for the *post-FOMC* drift specifically is thinner than for the related Lucca-Moench (2015) *pre*-FOMC drift. Module 3 also flags the convention dependence of the vanna sign derivation — the bullish post-FOMC conclusion holds under the hedger convention but breaks under the SqueezeMetrics convention with put-OI-dominant books.
 
 **Change conditions**:
 1. Would degrade if 0DTE displacement of weekly OPEX changes the vanna profile — but this seems structurally unlikely because vanna mechanics depend on dealers being net-short upside calls, which is structural (retail buys calls; dealers sell them).
@@ -327,13 +327,13 @@ Source module: [Module 4](/docs/sentiment-positioning). This is the section wher
 
 ### Index PC ratio as contrarian indicator
 
-**Verdict**: **Gone**.
+**Verdict**: **Gone as a contrarian signal**; retains use as a risk-off confirmation tool.
 
-**Reasoning**: The index PC ratio is dominated by institutional hedging, not retail sentiment. A high index PC ratio means institutions are buying puts — which is *not* contrarian-bullish; it is often confirmation that risk-off is happening or being expected. Treating it as a contrarian signal conflates two mechanically distinct flows.
+**Reasoning**: The index PC ratio is dominated by institutional hedging, not retail sentiment. A high index PC ratio means institutions are buying puts — which is *not* contrarian-bullish; it is often confirmation that risk-off is happening or being expected. Treating it as a contrarian signal conflates two mechanically distinct flows. Read alongside other regime indicators (VIX backwardation, MOVE, credit spreads), a rising index PC ratio is a *confirmation* that institutional hedging demand is intensifying — useful as one input to a regime classifier, useless as a contrarian fade.
 
 **Evidence**: [Module 4 §Index PC ratio](/docs/sentiment-positioning); covered exhaustively in Bollen-Whaley and the dealer-flow literature.
 
-**Change conditions**: None. The signal is conceptually mis-applied; the correct read is *risk-off confirmation*, not contrarian.
+**Change conditions**: None. The signal is conceptually mis-applied as a contrarian indicator; the correct read is *risk-off confirmation*.
 
 ### NAAIM percentile extreme
 
@@ -347,13 +347,13 @@ Source module: [Module 4](/docs/sentiment-positioning). This is the section wher
 
 ### AAII bullish % extreme
 
-**Verdict**: **Gone** — over-cited.
+**Verdict**: **Gone as a tradeable mean-reversion signal at moderate readings**. Some residual value at >2σ extremes as a regime-stress flag.
 
-**Reasoning**: AAII is a self-selecting weekly survey of ~150–400 retail respondents on what they *say* they think. The sample bias is dominant: people who answer the AAII survey weekly are not representative of marginal retail flow. The signal has been over-cited and over-arbed; even if the underlying flow it proxies is real, the signal has been published into oblivion.
+**Reasoning**: AAII is a self-selecting weekly survey of ~150–400 retail respondents on what they *say* they think. The sample bias is dominant: people who answer the AAII survey weekly are not representative of marginal retail flow. The signal has been over-cited and over-arbed; the moderate-reading mean-reversion trade is dead. Recent work (e.g., 2023 Yale/SOM research on retail sentiment surveys) finds some residual co-movement between AAII *extreme* readings (>2σ from trailing mean) and subsequent realized volatility — useful as a regime-stress flag, not as a contrarian buy/sell trigger.
 
-**Evidence**: [Module 4 §Survey-based sentiment](/docs/sentiment-positioning); structurally noisier than positioning data; ratio of citations to predictive power is poor.
+**Evidence**: [Module 4 §Survey-based sentiment](/docs/sentiment-positioning); structurally noisier than positioning data; ratio of citations to predictive power is poor at moderate readings.
 
-**Change conditions**: None. The signal is fundamentally a vibe-survey; refinements of the methodology (oversampling, weighting) have not produced material improvements.
+**Change conditions**: None for the moderate-reading mean-reversion trade. The signal is fundamentally a vibe-survey; refinements of the methodology (oversampling, weighting) have not produced material improvements.
 
 ### 13F-derived hedge fund positioning (e.g., GS VIP basket)
 
@@ -421,13 +421,13 @@ Source module: [Module 5](/docs/calendar-mechanical-flows).
 
 ### Pre-FOMC drift (Lucca-Moench)
 
-**Verdict**: **Real** (intraday — still extant per recent academic updates).
+**Verdict**: **Real** (intraday), with materially compressed magnitude post-2011 — treat as a directional tilt at low conviction, not a standalone trade.
 
-**Reasoning**: Lucca-Moench (2015) documented a robust pre-FOMC drift — equity excess returns concentrating in the 24-hour window before scheduled FOMC announcements. The mechanism is structural: information asymmetry between policymakers and markets in the days before announcements, combined with reduced uncertainty as the announcement window approaches. The signal has been re-tested multiple times since publication; updates through 2023 confirm it persists, though with reduced magnitude as the trade became known.
+**Reasoning**: Lucca-Moench (2015) documented a robust pre-FOMC drift — equity excess returns concentrating in the 24-hour window before scheduled FOMC announcements. The mechanism is structural: information asymmetry between policymakers and markets in the days before announcements, combined with reduced uncertainty as the announcement window approaches. The signal has been re-tested multiple times since publication; updates show it persists but with **roughly half** the original-sample magnitude post-2011 (the original published sample). In *tightening* cycles specifically, the drift can flip sign — Module 6 documents this. Treat the pre-FOMC drift as a small directional tilt to add to a discretionary view, not as a standalone trade.
 
-**Evidence**: Lucca-Moench 2015; multiple replication studies including Cieslak-Morse-Vissing-Jorgensen 2019 and updates through the 2023 high-rate cycle.
+**Evidence**: Lucca-Moench 2015; Cieslak-Morse-Vissing-Jorgensen 2019; [Module 6 §Pre-FOMC drift](/docs/macro-overlay) for the regime-conditional sign analysis.
 
-**Change conditions**: Would degrade if the Fed materially changes its disclosure regime (e.g., faster information release before formal announcements). Would also degrade if the macro regime makes FOMC outcomes systematically more surprising in either direction.
+**Change conditions**: Would degrade if the Fed materially changes its disclosure regime (e.g., faster information release before formal announcements). Magnitude already attenuated; further regime-shift risk is asymmetric to the downside.
 
 ### Earnings vol crush — short ATM straddle
 

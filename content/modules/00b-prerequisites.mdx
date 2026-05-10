@@ -473,10 +473,12 @@ Rearranging gives the **Black-Scholes PDE**:
 
 $$\boxed{\frac{\partial V}{\partial t} + r S \frac{\partial V}{\partial S} + \frac{1}{2} \sigma^2 S^2 \frac{\partial^2 V}{\partial S^2} = r V}$$
 
+This boxed form is the **no-dividend** ($q = 0$) case. The dividend-paying generalization is straightforward: the underlying drifts at $r - q$ under the risk-neutral measure when there is a continuous dividend yield $q$, so the drift term becomes $(r - q) S V_S$. The §6 closed-form solutions and the §8 greeks both use this generalization. In the rest of this section we keep $q = 0$ for notational simplicity; the substitution $r \to r - q$ in the drift term carries through cleanly.
+
 ### Reading the PDE
 
 - $V_t$ — time decay (negative for long options).
-- $r S V_S$ — drift of stock at risk-free rate (the *risk-neutral* drift; $\mu$ has vanished).
+- $r S V_S$ — drift of stock at risk-free rate (the *risk-neutral* drift; $\mu$ has vanished). With dividends, this is $(r - q) S V_S$.
 - $\frac{1}{2} \sigma^2 S^2 V_{SS}$ — convexity-from-vol; positive for long-gamma positions.
 - $r V$ — funding cost of holding the option's value.
 
@@ -587,7 +589,7 @@ When practitioners say "the SPX skew is steepening", they mean the *slope* of th
 A common dashboard summary:
 
 - **VIX**: weighted measure of 30-day SPX vol (roughly ATM smile, slightly wing-weighted).
-- **VIX9D / VIX9D**: 9-day version. VIX9D > VIX = backwardation; VIX9D < VIX = contango.
+- **VIX9D**: 9-day version. VIX9D > VIX = backwardation (front-end stress); VIX9D < VIX = contango (calm).
 - **VIX3M**: 3-month version. VIX/VIX3M = front-to-mid term structure.
 - **CBOE SKEW**: a single-number proxy for the 25Δ-vs-ATM SPX skew slope.
 
@@ -784,13 +786,15 @@ As **vol increases**: gamma falls (denominator has $\sigma\sqrt{\tau}$). Higher 
 
 ### Theta — Θ = ∂V/∂t
 
-**Definition**: change in option price per unit decrease in time to expiry. By convention, theta is reported as the *negative* number representing daily P&L from time decay (long options have negative theta).
+**Definition**: change in option price per unit decrease in time to expiry. By convention, theta is reported as a *per-calendar-day* P&L number (long options have negative theta). The closed-form BS formulas below give theta in **per-year** units; divide by 365 to get the per-calendar-day value that vendors report.
 
-**BS formulas**:
+**BS formulas (per-year)**:
 
 $$\Theta_C = -\frac{S e^{-q\tau} \phi(d_1) \sigma}{2 \sqrt{\tau}} - r K e^{-r\tau} N(d_2) + q S e^{-q\tau} N(d_1)$$
 
 $$\Theta_P = -\frac{S e^{-q\tau} \phi(d_1) \sigma}{2 \sqrt{\tau}} + r K e^{-r\tau} N(-d_2) - q S e^{-q\tau} N(-d_1)$$
+
+To convert to the per-day reporting convention: $\Theta_{\text{per day}} = \Theta_{\text{per year}} / 365$. (Some platforms use 252 trading days; the difference matters for short-dated options. Verify your platform's convention before reading the number.)
 
 **Intuition**: every passing day, the time-value piece of the option erodes. Theta is largest in absolute terms for short-dated ATM options, where gamma is also largest — there's no free lunch: high gamma is paid for in high theta.
 
@@ -875,7 +879,7 @@ Now the greeks:
 | Delta $\Delta$ | $e^{-q\tau} N(d_1)$ | $0.998 \cdot 0.4443 \approx 0.443$ |
 | Gamma $\Gamma$ | $e^{-q\tau}\phi(d_1) / (S\sigma\sqrt{\tau})$ | $0.998 \cdot 0.3951 / (5000 \cdot 0.0459) \approx 0.00172$ |
 | Vega $\nu$ | $S e^{-q\tau}\phi(d_1)\sqrt{\tau}$ | $5000 \cdot 0.998 \cdot 0.3951 \cdot 0.287 \approx 565.5$ |
-| Theta $\Theta$ | (formula) | $\approx -1.61$ per day |
+| Theta $\Theta$ | (per-year formula, then $\div 365$) | $\approx -612$ per year $\approx -1.68$ per day |
 | Rho $\rho$ | $K\tau e^{-r\tau} N(d_2)$ | $5050 \cdot 0.0822 \cdot 0.996 \cdot 0.4262 \approx 176.4$ |
 
 Interpretation:
@@ -884,7 +888,7 @@ Interpretation:
 - **Delta 0.44**: a 1-point SPX move adds $0.44 to the option (\$44 per contract per 1-point SPX move).
 - **Gamma 0.00172**: for each 1-point SPX move, delta changes by 0.00172. Over a 50-point SPX move, delta changes by ~0.086 (from 0.44 to ~0.53).
 - **Vega 565.5 per unit**: per 1 vol point (0.01), the option moves ~\$5.66 (\$566 per contract).
-- **Theta −1.61/day**: about \$161 per contract per day in time decay if all else holds.
+- **Theta ≈ −1.68/day** (per-year value −612, divided by 365): about \$168 per contract per day in time decay if all else holds.
 - **Rho 176.4 per unit**: per 1 percentage point (0.01) of rate change, ~\$1.76 (\$176 per contract). Mostly negligible at 30 days.
 
 These five numbers (plus a few of the second-order greeks in §9) are the dealer's risk vector for this single position. Multiply by the contract count and aggregate across the desk and you have the desk's exposure.
@@ -925,30 +929,29 @@ These are partial derivatives of the first-order greeks. They explain *how the f
 
 $$\text{Vanna} = \frac{\partial \Delta}{\partial \sigma} = -e^{-q\tau} \phi(d_1) \cdot \frac{d_2}{\sigma}$$
 
-**Sign**: positive for OTM calls and OTM puts have vanna of opposite signs depending on convention; for $\partial \Delta_{\text{call}} / \partial \sigma$, vanna is positive when $d_2 < 0$ (i.e., OTM calls and ITM puts) and negative when $d_2 > 0$.
+**Sign of $\partial \Delta_C / \partial \sigma$**: from the formula, vanna is **positive** when $d_2 < 0$ (i.e., the high-strike side: OTM calls and ITM puts, where $K > S$ implies $\ln(S/K) < 0$ and $d_2 < 0$) and **negative** when $d_2 > 0$ (the low-strike side: ITM calls and OTM puts, where $K < S$). Because the vanna formula is the same for calls and puts (Vanna_C = Vanna_P), this single sign rule covers both wings.
 
-**Practical meaning**: when implied vol falls, OTM call delta falls (call is less likely to finish ITM). OTM put $|\Delta|$ falls toward zero (put is less likely to finish ITM, so it looks more like a worthless option).
+**Practical meaning**: when implied vol falls, OTM call delta falls (the call is less likely to finish ITM). OTM put delta becomes less negative (i.e., $|\Delta_P|$ falls toward zero — the put looks more worthless).
 
 **Worked numerical example — vanna for a 25Δ put**:
 
-Take SPX at 5000, $\tau = 30/365$, $\sigma = 0.16$, $r = 0.05$, $q = 0.02$. A 25Δ put has $K \approx 4860$ (about 2.8% OTM). Then $d_1 \approx -0.67$, $d_2 \approx -0.72$, $\phi(d_1) \approx 0.318$.
+Take SPX at 5000, $\tau = 30/365$, $\sigma = 0.16$, $r = 0.05$, $q = 0.02$. A 25Δ put has $K \approx 4860$ (about 2.8% OTM, so $K < S$). Compute the auxiliary quantities (note: $\ln(5000/4860) = +0.0284$, **positive** because the strike is *below* spot):
 
-$$\text{vanna} = -0.998 \cdot 0.318 \cdot \frac{-0.72}{0.16} \approx 1.43$$
+- $d_1 = [+0.0284 + 0.00352] / 0.0459 \approx +0.696 \approx +0.70$
+- $d_2 = d_1 - \sigma\sqrt{\tau} \approx +0.65$
+- $\phi(d_1) = \phi(0.70) \approx 0.312$
 
-This is per unit change in $\sigma$. Per 1 vol point (Δσ = 0.01): change in delta is ~0.0143. So a 5-vol-point IV crush moves the put's delta by ~0.072 — meaningful.
+Verify it's actually a 25Δ put: $\Delta_P = -e^{-q\tau} N(-d_1) = -0.998 \cdot N(-0.70) = -0.998 \cdot 0.242 \approx -0.241$. ✓
 
-For a dealer **long** this put, their position's delta becomes 0.072 *more positive* on the vol crush. To re-hedge to delta-neutral, dealer **sells $0.072 \times 100 = 7.2$ shares** per long-put contract. If the dealer is long 10,000 such puts, that's ~72,000 shares of selling pressure on the vol crush.
+$$\text{vanna} = -e^{-q\tau} \phi(d_1) \frac{d_2}{\sigma} = -0.998 \cdot 0.312 \cdot \frac{+0.65}{0.16} \approx -1.27$$
 
-But — and this is the punchline of the vanna-rally narrative — dealer is also typically *short* upside calls. The same vol crush *reduces* call deltas. Dealer's short-call delta becomes less negative → they need to *sell* their long-stock hedge against the calls. In aggregate, the call-side selling pressure from vanna often outweighs the put-side selling pressure, **but** the picture flips when you account for the put's delta being closer to ATM in magnitude.
+The vanna is **negative**: when IV rises, $\Delta_P$ moves by $\text{vanna} \cdot \Delta\sigma$, which for $\Delta\sigma > 0$ is negative — so $\Delta_P$ falls (becomes more negative), $|\Delta_P|$ rises toward 0.5 from 0.24. Conversely, on a vol *crush* ($\Delta\sigma = -0.05$, a 5-vol-point IV drop), $\Delta_P$ changes by $-1.27 \cdot (-0.05) = +0.0635$: $\Delta_P$ moves from $-0.241$ to $\approx -0.178$. The put has become "more worthless," exactly as the practical-meaning paragraph above describes.
 
-The actual sign of the net flow depends on the strike weighting of dealer book. The classic SPX vanna-rally framing is empirical: in vol-crush events, post-FOMC-style, the net effect tends to be supportive of spot. We'll dissect this carefully in [Module 3, §Vanna](/docs/options-microstructure).
+**Translating to dealer flow** (canonical SPX setup: dealer is *short* the put because end-users buy protective puts from dealers). The dealer's position delta is $+|\Delta_P| \approx +0.241$ (short a put has *positive* delta — you profit when spot rises). Hedge: short $0.241 \times 100 = 24.1$ shares of stock per contract.
 
-**When it matters in practice**: **after vol crush events** (FOMC, CPI, earnings). Implied vol drops sharply once the event passes. Dealer positioning is typically long OTM puts (sold to protective-put buyers) and short OTM calls (sold to overwriters). When IV falls:
+After a 5-vol-point crush, $|\Delta_P|$ shrinks to $\approx 0.178$. Dealer's hedge requirement falls to 17.8 shares short. Net action: the dealer **buys back** $24.1 - 17.8 = 6.3$ shares per contract to reduce their short. Per 10,000 contracts, that's about **63,000 shares of buying** from the put leg alone.
 
-- Long-OTM-put delta moves toward zero (less negative). Dealer's delta from the put position becomes less negative → dealer sells stock to maintain the hedge? No wait — the dealer was *long* puts → has *negative* delta from the puts → as that delta moves toward zero, dealer's overall delta becomes *more positive* → dealer sells stock to neutralize. **But their put hedge against the put position was a long-stock hedge** which they now need less of → so they sell stock less aggressively. Net mechanical effect from the put leg: small spot upward pressure.
-- Short-OTM-call delta: dealer is short the call → has negative delta from the call. As IV falls, call delta drops → dealer's negative delta from the short call shrinks in magnitude → dealer needs less of the long-stock hedge against it → dealer sells stock.
-
-The full effect depends on the put–call balance of the dealer book. The classical "vanna rally" framing is: with dealers long puts and short calls (typical SPX), a vol-down event creates net buying pressure as dealers re-balance their delta hedges. We will work through this carefully in [Module 3, §Vanna](/docs/options-microstructure).
+**When it matters in practice**: after vol-crush events (FOMC, CPI, earnings). The popular **vanna-rally** narrative — vol-down ⇒ dealer net buying ⇒ supportive spot — is exactly this mechanism on the put leg. The story is more complete with the call leg added: the call-side flow can be additive or offsetting depending on the OI mix, and the *net* sign depends on the put/call OI distribution and which dealer-position convention you assume. Both first-principles derivations (the put-leg buying above) and the convention-and-aggregation question (what the *book* does, not just one strike) are developed in detail in [Module 3, §Vanna](/docs/options-microstructure). The key takeaway from the math here: get the d₁/d₂ signs right (high-strike side is $d_2 < 0$, low-strike side is $d_2 > 0$); then walk through the dealer's delta and hedging change deliberately. Skipping either step is how the wrong sign gets baked into a "vanna rally" forecast.
 
 ### Charm — ∂²V/∂S∂t = ∂Δ/∂t
 
@@ -982,13 +985,19 @@ Now consider an OTM call further out, $K = 5200$ (4% OTM): the delta-decay is mu
 
 **Worked example — volga of an OTM strangle**:
 
-SPX 5000, 30-day, 16% IV. 25Δ put at $K = 4860$ ($d_1 \approx -0.67, d_2 \approx -0.72$). 25Δ call at $K \approx 5150$ (by symmetry roughly, $d_1 \approx 0.55, d_2 \approx 0.50$).
+SPX 5000, 30-day, 16% IV.
 
-For the put: $\nu \approx 5000 \cdot 0.998 \cdot 0.318 \cdot 0.287 \approx 455$. Volga = $455 \cdot (-0.67)(-0.72)/0.16 \approx 455 \cdot 3.015 \approx 1372$.
+**25Δ put at $K = 4860$** (low-strike side, $K < S$, so $\ln(S/K) > 0$): $d_1 \approx +0.70$, $d_2 \approx +0.65$, $\phi(d_1) \approx 0.312$.
 
-For the call: $\nu \approx 5000 \cdot 0.998 \cdot 0.343 \cdot 0.287 \approx 491$. Volga = $491 \cdot (0.55)(0.50)/0.16 \approx 491 \cdot 1.72 \approx 844$.
+For the put: $\nu \approx 5000 \cdot 0.998 \cdot 0.312 \cdot 0.287 \approx 447$. Volga = $447 \cdot (+0.70)(+0.65)/0.16 \approx 447 \cdot 2.844 \approx 1271$.
 
-Total long-strangle volga $\approx 1372 + 844 \approx 2216$. Per unit $\sigma$ change, vega changes by 2216 — meaningful even on small IV moves. If IV jumps from 0.16 to 0.20 (4 vol points), vega gain alone is roughly $2216 \cdot 0.04 \approx 89$ per strangle, on top of the direct vega P&L from the IV move.
+**25Δ call at $K \approx 5150$** (high-strike side, $K > S$, so $\ln(S/K) < 0$): $d_1 \approx -0.57$, $d_2 \approx -0.61$, $\phi(d_1) \approx 0.339$.
+
+For the call: $\nu \approx 5000 \cdot 0.998 \cdot 0.339 \cdot 0.287 \approx 485$. Volga = $485 \cdot (-0.57)(-0.61)/0.16 \approx 485 \cdot 2.173 \approx 1054$.
+
+Note that volga depends on $d_1 \cdot d_2$, which is positive on both wings (each factor flips sign together as you cross strikes). So volga is positive on both sides of the smile — long-strangle holders are long volga and benefit from vol-of-vol.
+
+Total long-strangle volga $\approx 1271 + 1054 \approx 2325$. Per unit $\sigma$ change, vega changes by ~2325 — meaningful even on small IV moves. If IV jumps from 0.16 to 0.20 (4 vol points), vega *gain* alone is roughly $2325 \cdot 0.04 \approx 93$ per strangle, on top of the direct vega P&L from the IV move.
 
 **BS formula**:
 
@@ -1457,9 +1466,9 @@ If returns are truly Gaussian and independent, the close-to-close estimator is u
 
 Better estimators use intraday data:
 
-- **Parkinson (1980)**: uses high-low ranges. About 4× more efficient than close-to-close. Formula: $\sigma_{\text{Parkinson}}^2 = \frac{1}{4 \ln 2} \langle (\ln H/L)^2 \rangle$.
-- **Garman-Klass (1980)**: uses OHLC. About 7× more efficient than close-to-close.
-- **Yang-Zhang (2000)**: handles overnight gaps and drift. About 14× more efficient than close-to-close. The current best-practice estimator.
+- **Parkinson (1980)**: uses high-low ranges. About **5×** more efficient than close-to-close. Formula: $\sigma_{\text{Parkinson}}^2 = \frac{1}{4 \ln 2} \langle (\ln H/L)^2 \rangle$.
+- **Garman-Klass (1980)**: uses OHLC. About **7.4×** more efficient than close-to-close.
+- **Yang-Zhang (2000)**: handles overnight gaps and drift. Peak efficiency around **7–8×** close-to-close (the exact ratio depends on the variance of overnight jumps relative to intraday variance — Yang-Zhang dominates Garman-Klass when overnight jumps are non-trivial). The current best-practice estimator for daily-OHLC inputs.
 
 Practitioners often use Yang-Zhang for short-window RV estimates (20-day or less) where close-to-close is too noisy. For long windows (60+ days) the estimators converge.
 

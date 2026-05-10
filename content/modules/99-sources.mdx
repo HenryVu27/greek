@@ -31,6 +31,10 @@ A note on level: each entry is tagged **beginner**, **intermediate**, or **advan
 
 If you only buy five books in the next year, the first five entries below are the right five. Together they cover microstructure (Harris, Hasbrouck), options pricing (Hull, Natenberg), and volatility trading (Sinclair) — which is the spine of everything else.
 
+<Callout variant="warning" title="A note on regime shifts in older sources">
+Many of the foundational papers cited throughout this bibliography predate the structural shifts of 2018–2024: commission-free retail trading (2019), the maturation of 0DTE (2022), passive crossing 50% of US-domiciled equity assets, and T+1 settlement (May 2024). The **frameworks** in pre-2018 papers (Kyle, Glosten-Milgrom, Almgren-Chriss, Bollen-Whaley, Ni-Pearson-Poteshman, Easley-O'Hara) remain durable — their derivations are not regime-dependent. The **calibrated magnitudes** in those papers (effect sizes, percentile thresholds, decay constants) are not. Re-test before trading on any specific number from a paper written before 2018.
+</Callout>
+
 <Sources items={[
   {
     authors: "Larry Harris",
@@ -383,6 +387,11 @@ These are the practitioner voices most worth following. Treat their framing as t
     authors: "Cem Karsan / Kai Volatility Advisors",
     title: "Public writings, podcast appearances, and periodic written research",
     note: "The most prominent voice on the vanna/charm narrative and the dealer-gamma framing of index moves. Insightful framing; audit specific quantitative claims against academic data before acting. Intermediate. Karsan's January-effect / December-charm framework is the single most-cited piece of practitioner dealer-flow analysis from the post-2018 era."
+  },
+  {
+    authors: "MenthorQ",
+    title: "Daily SPX/SPY/QQQ gamma walls, dealer-positioning levels, and dark-pool indicators",
+    note: "Paid daily research and dashboards. Comparable in product surface to SpotGamma, with a distinct methodology for inferring dealer positioning from OPRA flow, and a more aggressive treatment of 0DTE contributions. Same caveat as SpotGamma: treat their numbers as one estimate among many; vendors differ on counterparty-mix assumptions and OPRA-versus-exchange-data treatment. Beginner-to-intermediate."
   },
   {
     authors: "Kris Sidial / The Ambrus Group",

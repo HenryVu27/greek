@@ -124,7 +124,7 @@ TFF applies to financial futures: equity index (ES, NQ, RTY, YM), VIX (VX), curr
 
 ### Schedule and lag
 
-The CFTC takes a snapshot of open positions as of **Tuesday close** each week, and releases the report **Friday at 3:30pm ET**. This means:
+The CFTC takes a snapshot of open positions as of **Tuesday close** each week, and releases the report **Friday at 3:30pm ET** (release shifts to the following Monday at 3:30pm ET when Tuesday is a US federal holiday — common around Memorial Day, Independence Day week, and Christmas/New Year). This means:
 
 - Positioning is **3 trading days stale** by the time you see it.
 - Friday-afternoon traders sometimes react to the release; intraday vol around 3:30pm Friday can be elevated when the read is surprising.
@@ -139,7 +139,7 @@ A note on the look-ahead-bias trap: when constructing backtests, the snapshot da
 For practitioners who want to build their own COT-based dashboards rather than rely on third-party charts, the process:
 
 1. **Pull from CFTC.** The CFTC publishes free CSV downloads at [https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm](https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm). The "Long Format" files are most parseable, with each row being one contract / one date / all bucket positions.
-2. **Filter by contract.** Each contract has a unique identifier ("CFTC_Contract_Market_Code"). For ES the code is "13874A"; for VX it's "1170E1"; for NQ it's "209742". Verify against the CFTC's contract code list.
+2. **Filter by contract.** Each contract has a unique identifier ("CFTC_Contract_Market_Code"). The codes are version-controlled and revised periodically — pull the current ES, NQ, RTY, YM, and VX codes from the CFTC's published [contract code reference](https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalCompressed/index.htm) before relying on a hard-coded value. A stale code silently filters to zero rows.
 3. **Compute net positions.** For TFF: Leveraged Funds net = LF long − LF short. Asset Manager net = AM long − AM short. Dealer net = Dealer long − Dealer short. Other Reportables net analogously.
 4. **Compute trailing percentile.** For each net position series, compute the rank within trailing 156 weeks (3 years) of weekly observations. This is the comparable-across-regimes statistic.
 5. **Plot and combine.** Plot the percentile time series; combine with concurrent indicators (NAAIM, equity PC, GEX) for regime classification.
@@ -422,7 +422,7 @@ Surveys are the oldest sentiment data and the noisiest. The signal value comes f
 
 ### AAII — American Association of Individual Investors
 
-The AAII Investor Sentiment Survey has been published weekly since July 1987. It polls members of the AAII (an investor education organization with ~140,000 members in 2026, of whom typically 4–5,000 respond in any given week) on their 6-month outlook for the stock market: bullish, bearish, or neutral.
+The AAII Investor Sentiment Survey has been published weekly since July 1987. It polls members of the AAII (an investor education organization) on their 6-month outlook for the stock market: bullish, bearish, or neutral. Weekly response counts are not consistently disclosed by AAII; published methodology indicates a self-selecting subset of the membership responds each Thursday-to-Wednesday cycle. The small-and-uncertain sample size contributes meaningfully to weekly noise — treat single-week readings with skepticism and weight the 4-week or 8-week moving averages instead.
 
 Released **Thursday morning** on data collected through Wednesday.
 
@@ -531,7 +531,7 @@ The reading: ISEE > 100 means more opening call buys than puts; below 100 means 
 
 The Cboe (formerly CBOE) publishes daily put-call ratios in two key flavors that *must* be analyzed separately:
 
-- **Equity-only PC** — sum of put volume / sum of call volume across single-stock options on the Cboe exchange.
+- **Equity-only PC** — sum of put volume / sum of call volume across single-stock options on Cboe-owned exchanges (BZX, EDGX, C2, Cboe Options). Critically: this is *all* equity option volume — calls + puts, opening + closing transactions, customer + market-maker — not the customer-opening flow that the "retail panic" framing assumes. A meaningful share of the volume is market-maker hedging of dealer flow on the opposite side. The ISE Sentiment Index (described above) was the historical attempt to filter to customer-open-buy-only volume; the Cboe equity PC is the unfiltered ratio.
 - **Index PC** — sum of put / call across index options (SPX, RUT, NDX, VIX, sector indices).
 
 Why they differ: equity options flow is dominated by retail directional bets and single-stock hedging; index options flow is dominated by institutional hedging (large pension/insurance hedges, asset manager protection programs). The two indicators measure entirely different populations.
@@ -752,9 +752,11 @@ The actionable horizon for GEX as a positioning indicator is the same as for GEX
 
 ### DIX — the Dark Index
 
-The DIX (Dark Index), published by SqueezeMetrics, is roughly: the dollar-weighted share of S&P 500 component volume that prints on dark venues with sign attribution that estimates whether the dark print was buying or selling.
+The DIX (Dark Index), published by SqueezeMetrics, is more precisely: the **dollar-weighted short-volume ratio** of S&P 500 component volume printing on FINRA-reported dark venues — i.e., what fraction of dark-venue prints are short-marked. It is *not* a direct buy/sell attribution.
 
-The mechanism: institutional traders prefer dark venues for large block trades, both to avoid signaling and to access midpoint pricing. SqueezeMetrics' methodology estimates that when the dark-venue share of total volume is unusually high *and* attribution suggests net buying, that is a signal of institutional accumulation.
+The interpretive layer SqueezeMetrics applies — "low short-volume share on dark prints implies institutional buying" — is an inferential model, not a direct measurement. It rests on the assumption that dark-venue short flagging tracks directional intent. This assumption is contested: bona-fide market-maker hedging is short-flagged on the report but is not "selling" in any directional sense, and the share of dark-venue volume that is wholesaler internalization (which mechanically generates short-flagged offsetting prints) has grown substantially since DIX was first defined.
+
+The original mechanism story: institutional traders prefer dark venues for large block trades, both to avoid signaling and to access midpoint pricing. SqueezeMetrics' methodology estimated that when the dark-venue short-volume share is unusually low — implying more buy-marked institutional flow — that is a signal of institutional accumulation. The interpretation worked better when dark-venue flow was dominated by buy-side blocks; it works less well when dark-venue flow is dominated by wholesaler internalization.
 
 DIX has been published since the mid-2010s with backfilled data extending to 2011. The series ranges roughly 35% to 55% in normal conditions, with extreme reads above 50% (institutional-buying extreme) and below 38% (institutional-selling extreme).
 
@@ -1139,7 +1141,7 @@ The Cboe VVIX index is the implied vol of VIX options — *the volatility of vol
 VVIX has shown surprising resilience as a sentiment indicator in the 2020–2026 period, partly because the post-0DTE-regime has changed VIX dynamics. Specifically:
 
 - When 0DTE flows compress realized SPX vol, VIX itself stays low, but the *implied volatility of VIX* (i.e., VVIX) reflects expectations of regime change. So VVIX can rise even when VIX is suppressed — a divergence that has historically been a leading indicator of vol expansion.
-- VVIX above ~120 has historically been a "fear of fear" signal; readings approaching 150 are extreme.
+- VVIX averages roughly 95–100 in the 2020–2026 window. Readings above ~120 (roughly +1σ above the mean) are elevated and worth attention; readings approaching 150+ are genuinely extreme and have historically marked vol-spike inflection points (e.g., March 2020, August 2024). The popular "VVIX 120 = fear of fear" framing is closer to a +1σ heads-up than a tail-risk alarm.
 
 Current verdict: VVIX is one of the better surviving sentiment indicators. The combination of VVIX rising while VIX stays low is particularly informative as a vol-expansion precursor. Several practitioner studies have documented this.
 
@@ -1157,7 +1159,7 @@ For positioning purposes: VIX/VIX3M term structure encodes the market's *current
 
 ### VRP — Variance Risk Premium as positioning indicator
 
-The Variance Risk Premium (VRP) is the difference between implied vol and subsequent realized vol — measured as $VRP = IV^2 - RV^2$ over a forward window, or equivalently the spread between option-implied and realized variance.
+The Variance Risk Premium (VRP) has two common definitions used interchangeably in practitioner discussion (which causes confusion): the academic **variance-units VRP**, $\text{VRP}_{\text{var}} = E[\text{IV}^2] - E[\text{RV}^2]$, expressed in vol-squared units (so a 20% IV vs 15% RV is a 0.04 − 0.0225 = 0.0175 variance gap), and the practitioner **vol-points VRP**, $\text{VRP}_{\text{vol}} = \text{IV} - \text{RV}$, expressed in vol points (5 vol points in the same example). Both are positive on average and both encode the same economic phenomenon — option sellers earn a premium for bearing variance risk — but they have different units and shouldn't be mixed. In what follows, "VRP" refers to the **vol-points spread** unless otherwise noted.
 
 Historically, VRP is positive on average — option sellers earn a premium for taking realized-vol risk. The size of the VRP is itself a positioning indicator:
 
@@ -1172,7 +1174,7 @@ VRP is not directly published as a single index but is straightforwardly computa
 
 A specific structural feature of VIX futures positioning that mattered enormously in February 2018: ETPs designed to track inverse VIX (XIV, SVXY) had to rebalance daily to maintain their inverse exposure. This created a mechanical *short VX rebalancing flow* that grew with VX market AUM.
 
-When vol spiked dramatically on February 5, 2018, the inverse-VIX ETPs needed to *cover* their short VX positions (the daily rebalancing forced them to reduce short exposure as VX prices moved against them). The covering flow drove additional VX buying, which drove further vol increases, which forced more covering. XIV's terminal event (the famous "termination event" provision in its prospectus) liquidated the product entirely.
+When vol spiked dramatically on February 5, 2018, the mechanics worked the opposite of a "covering" story: XIV and SVXY held *short* VX futures positions to deliver inverse VIX exposure, and the daily rebalance had to **increase** that short exposure proportionally to the day's underlying move (a 100% inverse fund must rebalance to 100% short of *new* NAV after a move, which on a vol-up day means selling more VX into the close to reset the leverage). The required late-day VX selling collided with already-thin VX bidside liquidity at the moment when VX was spiking, creating a feedback loop: VX up → forced rebalance sells more VX → VX up further → forced rebalance grows. XIV's intraday NAV breached the 80%-down "acceleration event" threshold defined in its prospectus and Credit Suisse called the product, liquidating it the next day.
 
 The post-2018 VIX ETP landscape is structurally smaller — many of the leveraged inverse vol products have been wound down or restructured. But analogous rebalancing flows still exist in vol-target funds and risk-parity strategies, just less concentrated in single products.
 
@@ -1289,7 +1291,7 @@ For the AI / semis trader: implied correlation has been at structurally low leve
 
 ## NOPE — Net Options Pricing Effect
 
-NOPE was popularized via Reddit (with origins commonly attributed to a contributor often referred to as ParadoxFiniteMechanic) circa 2020–2021. Conceptually:
+NOPE was popularized via Reddit (with origins commonly attributed to a contributor often referred to as Lily Francus (`nope_its_lily` on Twitter; coverage in Bloomberg and FT, 2020–2021)) circa 2020–2021. Conceptually:
 
 $$ \text{NOPE} = \frac{\sum (\text{net option delta volume across strikes})}{\text{equity volume}} $$
 

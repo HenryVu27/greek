@@ -138,9 +138,9 @@ In the current regime — Fed at 3.50-3.75%, 10y TIPS at 1.90% (May 8, 2026 prin
 
 ### Real rates as the cleaner signal
 
-The 10y TIPS yield (DFII10 in FRED) is the closest single number to "the discount rate equity should price off." It strips out inflation expectations, leaving the real cost of capital. The 5y5y forward inflation breakeven (DFII10 minus DGS10 stylized math, more precisely from Fed sources) is the regime classifier for what inflation expectations are doing — when 5y5y is above 2.5%, inflation expectations are unanchored; below 2.0%, deflation tail; the 2.0-2.5% range is the Fed's preferred zone.
+The 10y TIPS yield (DFII10 in FRED) is the closest single number to "the discount rate equity should price off." It strips out inflation expectations, leaving the real cost of capital. Two distinct inflation-expectation series matter and are routinely confused: the **10y breakeven** (`DGS10 − DFII10` = nominal 10y Treasury minus 10y TIPS) is a direct read on average inflation expectations over the next ten years; the **5y5y forward inflation expectation** (FRED: `T5YIFR`) is derived from the term structure of breakevens and isolates the inflation expectation for years 5–10 forward. The 5y5y is the cleaner regime classifier because it strips out near-term noise: when 5y5y is above 2.5%, longer-run inflation expectations are unanchored; below 2.0%, deflation tail; the 2.0-2.5% range is the Fed's preferred zone.
 
-As of May 8, 2026: 10y TIPS at 1.90%, 5y5y forward inflation breakeven near 2.3%. Both are within historical norms; neither is signaling an acute regime shift.
+As of May 8, 2026: 10y TIPS at 1.90%, 10y breakeven near 2.4%, 5y5y forward inflation expectation near 2.3%. All within historical norms; nothing signaling an acute regime shift.
 
 <Callout variant="verdict" title="What to actually track each week">
 The discipline: pull 10y TIPS yield, 2y nominal yield, 5y5y forward inflation breakeven, and the SOFR forward curve every Sunday. Compute the change vs prior week, vs one month ago, vs three months ago. Look for acceleration in any direction. **The change of the change matters more than the level.** A 10y TIPS that goes from 1.90% to 2.00% in a week is a regime-shift candidate; a 10y TIPS at 2.00% that has been there for two months is the prevailing regime.

@@ -93,7 +93,7 @@ Take expectations term by term. Under independence, $E[q_t q_{t-1}] = E[q_t q_{t
 
 $$\text{Var}(\Delta p_t) = \text{Var}(u_t) + \frac{s^2}{4}\text{Var}(q_t - q_{t-1}) = \sigma_u^2 + \frac{s^2}{2}.$$
 
-The bid-ask bounce contributes $s^2/2$ of spurious variance. At seconds-to-minutes scales on a tick-constrained name, this is *not* a small correction. Sample at 1-second intervals on AAPL with $s = \$0.01$ and the bounce contributes $\sqrt{(0.01)^2/2} \approx 0.7$ cents of phantom return per interval. Over 23,400 seconds in a trading day this aggregates to a 5-10% upward bias in realized volatility computed at 1-second sampling versus 5-minute sampling.
+The bid-ask bounce contributes $s^2/2$ of spurious variance per interval. At seconds-to-minutes scales on a tick-constrained name, this is *not* a small correction. Sample at 1-second intervals on AAPL with $s = \$0.01$: the per-interval bounce variance is fixed at $(0.01)^2/2 = 5 \times 10^{-5}$ dollars², so the *cumulative* bounce variance scales with the number of sampling intervals per day. Over 23,400 seconds in a trading day, the cumulative bounce variance is $\approx 1.17$ dollars²; the genuine realized variance from price drift on AAPL on a typical day is $\approx 10$–$20$ dollars². The ratio gives a 5–15% upward bias in realized volatility computed at 1-second sampling versus 5-minute sampling — the bias scales as $1/\Delta t$, which is why finer sampling is *worse*, not better.
 
 This is the **realized-variance puzzle** that drove the development of subsampled and noise-robust volatility estimators (Zhang-Mykland-Aït-Sahalia 2005; Barndorff-Nielsen et al. 2008). The headline result: *higher-frequency data is not obviously better*. Above some threshold (5 minutes is the canonical compromise for liquid US equities), additional sampling frequency adds more noise than information.
 
@@ -103,29 +103,29 @@ If you compute realized vol from 1-minute or finer bars on liquid names, you are
 
 **Worked example: Roll's spread on intraday SPY.** Take 1-second bid-ask midpoint changes from a typical SPY trading day (call it 2024-09-12; numbers below are illustrative but in-line with empirical estimates).
 
-| Quantity | Value |
+| Quantity | Value (units: dollars or dollars², as marked) |
 |---|---|
 | Number of 1-second intervals | $N = 23{,}400$ |
-| Sample variance of $\Delta p_t$ | $\sigma^2_{\Delta p} = 5.6 \times 10^{-5}$ \$$^2$ |
-| Sample first-order autocovariance | $-3.0 \times 10^{-6}$ \$$^2$ |
-| Roll's spread estimate | $\hat{s} = 2\sqrt{3.0 \times 10^{-6}} \approx \$0.0035$ |
-| Quoted spread (median over day) | $\approx \$0.01$ |
+| Sample variance of $\Delta p_t$ (dollars²) | $5.6 \times 10^{-5}$ |
+| Sample first-order autocovariance (dollars²) | $-3.0 \times 10^{-6}$ |
+| Roll's spread estimate (dollars) | $\hat{s} = 2\sqrt{3.0 \times 10^{-6}} \approx 0.0035$ |
+| Quoted spread, median over day (dollars) | $\approx 0.01$ |
 
 The Roll estimate (~0.35 cents) is below the quoted spread (~1 cent). This is the empirically standard pattern: **the effective spread is smaller than the quoted spread** because most marketable orders execute inside the spread (price improvement from internalizers, midpoint pegs in dark pools, and sub-penny crosses). Roll's estimator is measuring effective execution cost, not posted spread, which is exactly what you care about.
 
 ### A second worked example: small-cap Roll spread
 
-Take a small-cap name like RBLX (~ \0/share, $V \approx 8M$ shares ADV, $\sigma \approx 4\%$ daily, quoted spread $\sim \$0.05$). Sample at 1-second intervals over a trading day:
+Take a small-cap name like RBLX (~\$50/share, $V \approx 8M$ shares ADV, $\sigma \approx 4\%$ daily, quoted spread $\sim \$0.05$). Sample at 1-second intervals over a trading day:
 
-| Quantity | Value |
+| Quantity | Value (units: dollars or dollars², as marked) |
 |---|---|
 | Number of 1-second intervals | $N = 23{,}400$ |
-| Sample variance of $\Delta p_t$ | $\sigma^2_{\Delta p} \approx 8.0 \times 10^{-4}$ \$$^2$ |
-| Sample first-order autocovariance | $-2.5 \times 10^{-4}$ \$$^2$ |
-| Roll's spread estimate | $\hat s = 2\sqrt{2.5 \times 10^{-4}} \approx \$0.032$ |
-| Quoted spread (median over day) | $\approx \$0.05$ |
+| Sample variance of $\Delta p_t$ (dollars²) | $\approx 8.0 \times 10^{-4}$ |
+| Sample first-order autocovariance (dollars²) | $-2.5 \times 10^{-4}$ |
+| Roll's spread estimate (dollars) | $\hat s = 2\sqrt{2.5 \times 10^{-4}} \approx 0.032$ |
+| Quoted spread, median over day (dollars) | $\approx 0.05$ |
 
-The Roll estimate ($\sim$ 3.2 cents) is closer to the quoted spread ($\sim$ 5 cents) than on SPY — the *relative gap* between effective and quoted spread is smaller, reflecting less internalization on smaller names. On a typical mid-cap, the Roll-to-quoted ratio is in the range \$0.5$-\$0.8$; on a mega-cap ETF it can be as low as \$0.2$-\$0.4$.
+The Roll estimate ($\sim$ 3.2 cents) is closer to the quoted spread ($\sim$ 5 cents) than on SPY — the Roll-to-quoted ratio is roughly $0.64$ here versus $\sim 0.35$ on SPY, reflecting **less price improvement from internalization on smaller, less-traded names**. On a typical mid-cap, the Roll-to-quoted ratio is in the range $0.5$–$0.8$; on a mega-cap ETF it can be as low as $0.2$–$0.4$.
 
 This is one of the cleanest empirical demonstrations that retail wholesaler internalization (PFOF) actually *does* deliver real price improvement on liquid names — the typical retail trade on SPY executes inside the displayed spread by half or more. Whether the wholesaler captures most of the surplus is a separate question, addressed in [Module 1](/docs/market-structure-fundamentals).
 
@@ -455,11 +455,11 @@ To make OFI concrete, walk through 5 consecutive seconds on a hypothetical AAPL 
 | 2 | 195.00 | 1700 | 195.01 | 800 | -400 ask consumed (sell aggressor; e^A = +400) |
 | 3 | 195.00 | 1700 | 195.01 | 1300 | +500 ask added (e^A = -500) |
 | 4 | 195.00 | 1400 | 195.01 | 1300 | -300 bid canceled (e^B = -300) |
-| 5 | 195.01 | 600 | 195.02 | 800 | bid moved up (new best \195.01); e^B per CKS rule with up-move = +600 (new bid size) |
+| 5 | 195.01 | 600 | 195.02 | 800 | bid moved up (new best \$195.01); e^B per CKS rule with up-move = +600 (new bid size) |
 
-OFI for the 5-second interval: \00 + 400 - 500 - 300 + 600 = +400$. Net positive — bid pressure dominated. The interpretation: over these 5 seconds, $\sim 400$ units of net buy-side displacement occurred, predicting a positive mid-price move in the next several seconds.
+OFI for the 5-second interval: $200 + 400 - 500 - 300 + 600 = +400$. Net positive — bid pressure dominated. The interpretation: over these 5 seconds, $\sim 400$ units of net buy-side displacement occurred, predicting a positive mid-price move in the next several seconds.
 
-If the average mid-price change per unit OFI on AAPL is $\beta \approx 1.5 \times 10^{-5}$ \$/share/unit-OFI (a typical empirical value), the predicted mid-price move is \00 \cdot 1.5 \times 10^{-5} \approx 0.6$ cents — small but real, and matched against $\sim\,000 second-bars per day generates measurable signal for HFT strategies.
+If the average mid-price change per unit OFI on AAPL is $\beta \approx 1.5 \times 10^{-5}$ dollars/share/unit-OFI (a typical empirical value), the predicted mid-price move is $400 \cdot 1.5 \times 10^{-5} \approx 0.6$ cents — small but real, and matched against $\sim 23{,}000$ second-bars per day generates measurable signal for HFT strategies.
 
 For retail with 1-second snapshots and missing per-event detail, you can compute a coarse *delta-OFI* — the change in (bid_size - ask_size) per snapshot — which captures most of the directional information at the cost of missing some event-level detail. The R^2 of delta-OFI against returns is typically 30-50% lower than the full CKS OFI, but the directional sign is reliable.
 
@@ -479,8 +479,8 @@ A complication particularly relevant on tick-constrained names: when the inside 
 
 A useful sanity check on OFI is to compare it head-to-head against signed volume (the simpler, older signal of $V^B - V^S$ where buy/sell are classified by the tick rule). On the same data:
 
-- Signed volume regression on returns: $R^2 \approx 0.20$-\$0.40$ at second-scale.
-- OFI regression on returns: $R^2 \approx 0.60$-\$0.85$ at second-scale.
+- Signed volume regression on returns: $R^2 \approx 0.20$–$0.40$ at second-scale.
+- OFI regression on returns: $R^2 \approx 0.60$–$0.85$ at second-scale.
 
 The 30-50 percentage point difference is the *cancellation signal*. About 50-80% of the events on a liquid US equity book are cancellations, and they are heavily directional — when the bid is being canceled aggressively (sellers pulling), it is not equivalent to no-event from a price-change standpoint, it is bearish. Signed volume ignores these events; OFI captures them. This is the deepest single insight of the Cont-Kukanov-Stoikov paper.
 
@@ -519,7 +519,7 @@ where $g$ is an empirically estimated function — convex in imbalance, scaling 
 **For the swing trader.** Three uses:
 
 1. **Entry timing on liquid names.** When you are about to send a marketable order to buy AAPL or SPY, glance at the imbalance. If $I$ is heavily negative (bid is small), wait — you are about to pay an inflated offer. If $I$ is heavily positive, send now — the next print is likely up.
-2. **Choosing between marketable and passive.** $I$ near \$0.5$ means the book is balanced, and a passive bid has decent fill probability. $I$ near \1$ on a name you want to buy is a signal to cross.
+2. **Choosing between marketable and passive.** $I$ near $0.5$ means the book is balanced, and a passive bid has decent fill probability. $I$ near $1$ on a name you want to buy is a signal to cross.
 3. **Reading scaled-out exits.** As you scale out of a position, watch the imbalance through the day. A persistent $I < 0.3$ on your way out is the market saying *you are not the only seller* — it is time to accelerate the exit, not slow down.
 
 For the same reasons OFI does not survive to swing horizon, microprice does not produce *directional alpha* at swing horizon. It is purely an execution tool. But it is a tool that *every* trader should be using when they cross a spread, because the cost is zero and the expected savings on aggressive entries are 5-10% of the half-spread.
@@ -568,13 +568,13 @@ $$P(\text{fill before adverse}) = \int_0^\infty f_{T_{\text{adverse}}}(\tau) \cd
 
 The two times are not independent in real markets — fast-moving prices coincide with regimes of heavy marketable flow that *also* depletes the queue. A more careful treatment requires joint modeling (Huang-Lehalle-Rosenbaum 2015 derive a queue-reactive model with closed-form solutions in the diffusive limit).
 
-**Why queue position is real money on tick-constrained names.** On AAPL, SPY, BAC trading at one-cent inside spreads with thousands of shares posted, the *expected execution probability* per minute for a top-of-queue order can be 30-50%, with payoff equal to the half-spread saved (0.5 cents per share). For a 1,000-share order this is \/minute of expected value when at the front of the queue versus near zero at the back. Multiplied across an HFT's millions of shares per day, this is the entire economic basis for the queue-position arms race.
+**Why queue position is real money on tick-constrained names.** On AAPL, SPY, BAC trading at one-cent inside spreads with thousands of shares posted, the *expected execution probability* per minute for a top-of-queue order can be 30-50%, with payoff equal to the half-spread saved (0.5 cents per share). For a 1,000-share order this is roughly \$2–\$3 per minute of expected value when at the front of the queue versus near zero at the back. Multiplied across an HFT's millions of shares per day, this is the entire economic basis for the queue-position arms race.
 
 **Why HFTs spend enormous resources on queue position.** Microsecond-scale order placement, co-location, custom FPGA, dedicated cross-connects — all to be the first message into the matching engine when a new best price ticks. The economic value justifies infrastructure budgets in the tens of millions of dollars per year for top firms.
 
 **Why this is irrelevant at swing horizon.** Three reasons:
 1. As a retail or even mid-frequency participant you never reach the front of the queue on tick-constrained names. Professional liquidity providers cancel-replace in microseconds; your order sits at position $\sim Q_0$ and stays there until the price moves through your level.
-2. Saving half a cent on a 1,000-share entry is \. On a \150,000 NVDA position with a 200-bp thesis, that is 0.0017% of expected return. Below the noise.
+2. Saving half a cent on a 1,000-share entry is \$5. On a \$150,000 NVDA position with a 200-bp thesis, that is 0.0017% of expected return. Below the noise.
 3. The opportunity cost of *not filling* (because you sat passively while the price ran away) is much larger than the half-spread savings. At swing horizon you almost always want to use a marketable limit, accept the spread, and lock the entry.
 
 **Where queue intuition does help even at swing horizon.** Two narrow uses:
@@ -604,7 +604,7 @@ The Cont-de Larrard (2013) and Huang-Lehalle-Rosenbaum (2015) "queue-reactive" f
 The queue-reactive model produces several useful predictions:
 
 1. **The inside-spread distribution has a sharp peak at one tick** on tick-constrained names, with a long tail at wider spreads triggered by depleted-inside events.
-2. **Average queue residence time** for a typical passive limit at the inside is $\sim 30$-\0$ seconds on AAPL/SPY-like names during normal hours, with the distribution heavily right-skewed (most orders fill within a minute or never fill, with rare 5+ minute fills).
+2. **Average queue residence time** for a typical passive limit at the inside is $\sim 30$–$60$ seconds on AAPL/SPY-like names during normal hours, with the distribution heavily right-skewed (most orders fill within a minute or never fill, with rare 5+ minute fills).
 3. **Conditional fill probability** given that the inside has not yet ticked away from your price decays faster than exponential as queue position increases — once you are deep in the queue, the marginal share gets harder to fill not just because there are more shares ahead but because the dynamics of larger queues favor cancellation over consumption.
 
 These are nice quantitative results, but they live entirely in the seconds-to-minutes regime. None of them is directly tradeable at swing horizon; all of them help build correct intuition for what your passive limits are doing.
@@ -629,13 +629,13 @@ The displayed book is censored. Iceberg orders, hidden orders, midpoint pegs, an
 
 **The iceberg mechanism.** A typical institutional iceberg posts a small *displayed* quantity (commonly 100-500 shares on US equities) backed by a much larger *reserve*. When the displayed slice is fully traded, the matching engine automatically posts the next slice. On most US exchanges (Nasdaq, NYSE Pillar, IEX), the *next* slice loses time priority to any orders that arrived after the original — so an iceberg is *not* equivalent to a single large order from a queue-position standpoint. This is a deliberate design choice: it prevents iceberg posters from monopolizing the queue with size they are not committing to display.
 
-**Detection signature 1: trade prints exceeding displayed size.** The cleanest iceberg signature is a *trade* whose printed size exceeds the *displayed* size at the inside quote. If you see "200 shares offered at \150.05" and a print comes through for 1,500 shares at \150.05, the difference (1,300 shares) executed against hidden liquidity at that price — almost certainly an iceberg's reserve. Repeat this pattern at the same price level several times and you have high confidence in a working iceberg.
+**Detection signature 1: trade prints exceeding displayed size.** The cleanest iceberg signature is a *trade* whose printed size exceeds the *displayed* size at the inside quote. If you see "200 shares offered at \$150.05" and a print comes through for 1,500 shares at \$150.05, the difference (1,300 shares) executed against hidden liquidity at that price — almost certainly an iceberg's reserve. Repeat this pattern at the same price level several times and you have high confidence in a working iceberg.
 
-**Detection signature 2: persistent refresh at the same price.** If the displayed size at \150.05 is consumed and immediately refreshed to a similar size, multiple times in quick succession, the inference is the same. The reserve is replenishing the display.
+**Detection signature 2: persistent refresh at the same price.** If the displayed size at \$150.05 is consumed and immediately refreshed to a similar size, multiple times in quick succession, the inference is the same. The reserve is replenishing the display.
 
 **Detection signature 3: round-number displayed sizes.** Icebergs tend to display "round" slices — 100, 200, 500, 1,000 shares — because the algorithm parameters are typically set to integer slice sizes. Non-round display sizes (e.g., 137 shares) are more often genuine pieces of natural retail or proprietary flow.
 
-**Information leakage from being detected.** Iceberg detection is a two-edged sword for the institution running the algo: the *cost* of being detected is that aggressors can lean into the iceberg with confidence. If you know there is a large hidden buyer at \150.05, you can offer at \150.06 without fear that your offer will be hit by random flow, because the buyer's reserve is providing a price floor. This is why sophisticated institutional algos *randomize* slice sizes, *vary* the display:reserve ratio, and *route across multiple venues* simultaneously to avoid concentration of detectable signature.
+**Information leakage from being detected.** Iceberg detection is a two-edged sword for the institution running the algo: the *cost* of being detected is that aggressors can lean into the iceberg with confidence. If you know there is a large hidden buyer at \$150.05, you can offer at \$150.06 without fear that your offer will be hit by random flow, because the buyer's reserve is providing a price floor. This is why sophisticated institutional algos *randomize* slice sizes, *vary* the display:reserve ratio, and *route across multiple venues* simultaneously to avoid concentration of detectable signature.
 
 **Iceberg replenish-and-lose-priority mechanic.** When an iceberg's displayed slice is fully traded, most exchanges automatically re-post the next slice from reserve. Critically, *the new slice loses time priority to any orders that arrived after the original*. So a 10,000-share iceberg posted with 200-share displayed slices does *not* hold the front of the queue for the entire 10,000 shares — it holds it only for the first 200. The remaining 9,800 shares are queued behind anything posted in the meantime.
 
@@ -648,12 +648,12 @@ This is why sophisticated institutional algos rarely rely on icebergs in their p
 
 **Midpoint-peg vs hidden-discretionary tradeoff.** Two alternative hidden order strategies:
 - **Midpoint peg** (rests at NBBO mid, executes only when a counterparty crosses to the mid) gives the institution a fully invisible passive presence but executes only when *both* sides have midpoint-willing counterparties available — execution rate is low but adverse selection is also low (you are not telegraphing intent).
-- **Hidden discretionary** (NYSE D-Quote and analogous) displays at one price (e.g., \150.05 bid) but is willing to step up within a hidden range (e.g., to \150.07 if a sell aggressor appears). Higher execution rate but more adverse selection: when the order does fill, it tends to be when the counterparty has reason to push the price.
+- **Hidden discretionary** (NYSE D-Quote and analogous) displays at one price (e.g., \$150.05 bid) but is willing to step up within a hidden range (e.g., to \$150.07 if a sell aggressor appears). Higher execution rate but more adverse selection: when the order does fill, it tends to be when the counterparty has reason to push the price.
 
 For a swing trader the practical implication is narrow but important: **on liquid US large-caps, when you observe a stock trading through a "thin" displayed book without moving as much as you expected, the explanation is almost always hidden mid-pegged liquidity.** This is structural, not glitchy. Aggressive entries on liquid names produce surprisingly low impact because the dark side of the market is providing liquidity you cannot see.
 
 <Callout variant="info" title="Working a stop around a detected iceberg">
-If you have evidence of a working iceberg at a level you care about (say a buyer at \150.05 on a name you are short), the iceberg is *information* about likely price action. Two practical rules: (1) do not place a buy-stop just above the iceberg level — you are a guaranteed exit-fill for the iceberg's intended counterparty, with zero edge. (2) If you are flat and looking for a directional entry, the iceberg is a near-term floor, not a signal to short the level.
+If you have evidence of a working iceberg at a level you care about (say a buyer at \$150.05 on a name you are short), the iceberg is *information* about likely price action. Two practical rules: (1) do not place a buy-stop just above the iceberg level — you are a guaranteed exit-fill for the iceberg's intended counterparty, with zero edge. (2) If you are flat and looking for a directional entry, the iceberg is a near-term floor, not a signal to short the level.
 </Callout>
 
 ## 9. Avellaneda-Stoikov — the market maker's inventory problem
@@ -723,7 +723,7 @@ In their setup, the maker's belief about the toxicity of one side of the book is
 
 Two implications for liquidity takers:
 
-1. **One-sided widening is a flow-toxicity signal.** When the bid-ask asymmetry suddenly grows on a name (e.g., the offer at \150.05 stays tight but the bid drops from \150.04 to \150.02), the market makers are pricing in informed sell flow. As a swing trader trying to *enter long*, this is a moment to wait — your aggressive buy is exactly the flow they're not afraid of, but the price is likely to drop further as the informed sell flow continues. As a swing trader trying to *exit long*, this is a moment to *accelerate* — the flow is moving with you in the short term.
+1. **One-sided widening is a flow-toxicity signal.** When the bid-ask asymmetry suddenly grows on a name (e.g., the offer at \$150.05 stays tight but the bid drops from \150.04 to \150.02), the market makers are pricing in informed sell flow. As a swing trader trying to *enter long*, this is a moment to wait — your aggressive buy is exactly the flow they're not afraid of, but the price is likely to drop further as the informed sell flow continues. As a swing trader trying to *exit long*, this is a moment to *accelerate* — the flow is moving with you in the short term.
 2. **The "post-news quote-pull" pattern.** When news hits, makers pull both sides of their quote temporarily, then re-post wider on whichever side they expect the informed flow. The first 30-60 seconds after a major news drop is a *no-mans-land* in which displayed liquidity is artificially thin. Aggressive orders during this window tend to print at the worst possible execution. The Cartea-Jaimungal framework explains this as the maker's optimal response to a sudden spike in adverse selection variance.
 
 ### The Guéant treatment with finite inventory limits
