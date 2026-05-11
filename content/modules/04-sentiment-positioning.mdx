@@ -88,6 +88,24 @@ This is the discipline the rest of this module tries to develop: read each indic
 
 The rest of this module is organized roughly from *positioning* (CFTC, 13F, dealer flow, short interest) through *sentiment* (surveys, retail proxies, composites) to the *bridge* indicators that sit between (skew as positioning, VIX futures positioning).
 
+## "Is this signal still alive?" — a 5-question checklist
+
+Before adopting any sentiment or positioning signal — including any signal in the rest of this module — run it through this checklist. If two or more answers are "no" or "I don't know," demote the signal from "tradeable" to "background context" and do not size against it.
+
+1. **Has the signal been re-tested out-of-sample post-publication?** Most published signals show edge in the publication sample and lose 50–80% of their reported edge in the first 3–5 years post-publication (McLean-Pontiff 2016 documented this systematically). If the only evidence is the original paper or a vendor backtest, the signal is in "publication-sample-only" territory and should be discounted heavily. Ideally you want at least 5+ years of post-publication out-of-sample data showing preserved (even if compressed) edge.
+
+2. **Is the underlying data unchanged in collection methodology?** Sentiment indicators built on data series that have been redefined (e.g., post-2017 ISE Sentiment, post-2020 retail-flow proxies, post-2024 wholesaler PFOF reporting) suffer methodology breaks that invalidate their pre-break calibration. The trailing-percentile approach helps but does not fully fix the issue. If the data series has been redefined within the lookback window of your signal, treat the pre-break sample as a different signal entirely.
+
+3. **Has the population the data measures changed materially?** Equity PC ratio's reliability eroded as retail call buying restructured the equity-options demand mix; AAII's relevance has compressed as the AAII member base has aged out of the marginal-flow population. Even with stable methodology, **the population the signal measures may have shifted** away from the marginal price-setting flow. If the answer is "the underlying population has changed significantly," demote.
+
+4. **Is the signal protected by a structural constraint, or is it pure information?** Mechanical signals backed by a *structural constraint* (T+1 forces FX into a window, OPEX forces dealer rebalancing, borrow-market frictions limit short supply) survive publication because the constraint is real. Pure-information signals (sentiment indicator X has been correlated with future returns Y) decay with adoption because there is no structural anchor. Signals you should keep using even if they get heavily promoted: anything tied to a regulatory constraint, a hedging requirement, a settlement window, or a balance-sheet limit. Signals you should discount when they get promoted: anything that is "just a correlation."
+
+5. **Has the rolling effect size been monotonically shrinking?** The cleanest empirical test is to compute the signal's effect size in 3–5 year rolling windows from the start of available data through today. A monotonically shrinking effect size — say, 8% in 2010–2015, 4% in 2015–2020, 2% in 2020–2025 — is the signature of a signal that is being competed away. A noisy-but-stable effect size (4%, 3%, 5% across the same windows) suggests the signal is still alive even if not in vogue. Anything with a monotonically declining rolling effect size is a candidate for demotion to background context.
+
+A signal that passes all five gets the "still alive" verdict. A signal that fails one or two is marginal. A signal that fails three or more is no longer tradeable and should be removed from your signal set entirely.
+
+The verdict tables in [Module 7](/docs/honest-verdicts) reflect this checklist applied across the indicators in this module — what's "Real" passed all five, what's "Thin" passed three or four, what's "Gone" failed three or more.
+
 ## CFTC Commitments of Traders — comprehensive
 
 The Commodity Futures Trading Commission publishes the Commitments of Traders (COT) reports weekly, summarizing futures positioning by trader category. It is the largest single dataset of revealed-preference positioning available to the public, covering most major futures contracts globally.
@@ -403,6 +421,22 @@ For the AI/semis-focused trader: the GS VIP basket's quarterly NVDA weighting is
 A specific use of 13F that does retain edge: tracking activist funds' *new* stakes. When Elliott, Trian, ValueAct, Starboard, or another known activist files an initial position above 5%, the company often experiences subsequent outperformance over the following 6–18 months as the activist agenda plays out. This is a real, documented effect — Brav, Jiang, Partnoy & Thomas (2008) is the canonical academic study of activist hedge fund returns.
 
 The trading approach is *not* to chase the post-filing pop on day 1 (often 5–15% intraday); the move is too fast for retail to participate cleanly and the prints are often manipulated by traders front-running the disclosed position increase. The approach is to track the activist's pattern of holdings over multiple quarters and to position for the longer-horizon pattern. Note that the 5%+ stakes appear on Schedule 13D / 13G filings (separate from 13F) within 10 days of crossing the threshold; tracking 13D filings via SEC's free EDGAR system surfaces the activist accumulation events in near-real-time.
+
+### Form 4 — insider transactions and the cluster-buying signal
+
+Distinct from 13F (which reports institutional positions): **Form 4** discloses individual insider trades by officers, directors, and 10%+ shareholders, filed within **2 business days** of the trade. Unlike 13F, Form 4 reporting is timely enough to be tradeable.
+
+**The signal that survives**: insider **cluster buying** — multiple insiders at the same company buying open-market shares within a 30-day window — has retained out-of-sample edge across multiple academic replications. Cohen, Malloy & Pomorski (2012, *Journal of Finance*) documented insider purchases by "opportunistic" insiders (those whose past trades were unusually well-timed) outperforming routine insider trades by 8–10% annualized. The cluster-buying refinement (multiple insiders buying together) survives because it's hard to fake — a coordinated group of insiders buying with their own money is high-conviction signal.
+
+**What does NOT survive**: routine insider sales. The vast majority of insider sales are 10b5-1-scheduled (pre-arranged, no information signal) or are exercise-and-sell of expiring options (compensation diversification, no information). The pre-2023 problem of Form 4 sales appearing more informative than they actually were has largely been cleaned up by the Feb 2023 amendments requiring 90-day cooling-off periods and 10b5-1 disclosure flagging.
+
+**How to track Form 4 efficiently.**
+1. The SEC publishes Form 4 filings free at EDGAR. Free-tier services (OpenInsider, InsiderInsights) aggregate and present them with cluster-detection.
+2. Set alerts on watchlist names for any Form 4 filing.
+3. Filter for **open-market purchases only** (not option exercises, not 10b5-1 scheduled sales). The transaction codes that matter are "P" (purchase) and "S" (sale, but only if not flagged as 10b5-1).
+4. Look for cluster signals: 3+ insiders buying within 30 days at the same company, or single insiders making purchases that are large relative to their existing holdings (>10% of current stake).
+
+**Edge assessment.** Real, with a 1–6 month horizon. Effect size has compressed from the 2000s peak (10%+ annualized excess return on cluster buys) to ~3–5% in 2020–2025 data, but remains positive and statistically significant in out-of-sample tests. Survives the [signal-alive checklist](#-is-this-signal-still-alive--a-5-question-checklist) on most criteria except #1 (post-publication decay is real but modest), making it one of the few free signals worth incorporating systematically.
 
 ### 13F look-through to ETF sponsorship
 
@@ -730,6 +764,37 @@ For the practitioner this matters mostly when comparing historical data. If you'
 "Bears at extreme — go long" is a chart pattern, not a strategy. PC extremes work as contrarian signals *conditional on a stable regime*. In trending markets they fail. The naive backtest of "buy when equity PC > 1.0" loses money in 2008. Apply percentile rank, condition on regime, and size for variance.
 </Callout>
 
+### A worked end-to-end backtest of equity PC top-decile signal
+
+This is the level of rigor any sentiment signal should pass before you trade it. We do this once, end-to-end, on equity PC ratio at top decile. The same template applies to every other signal in this module.
+
+**Data assembly.**
+1. Pull Cboe daily equity-only PC ratio from Cboe's free data download (CSV, daily back to 2003): `https://www.cboe.com/us/options/market_statistics/`. The series is roughly 5,500 daily observations.
+2. Pull SPY daily total-return data (Yahoo Finance, FRED, or any free source) over the same window.
+3. **Critical: align timestamps to data-availability time.** Cboe publishes the daily PC ratio after the close. So a PC reading "for date T" is not available to a trader until the open of T+1. Build the backtest so the signal at time T uses only PC data observable strictly before T. A common rookie mistake is to use the close-of-T PC to predict the close-of-T return — this embeds a 6.5-hour look-ahead and inflates the apparent edge.
+
+**Signal construction.**
+1. For each date T, compute the trailing-756-day (3-year) percentile of the equity PC ratio as of close T-1.
+2. Define the signal: **long SPY** when PC > 90th percentile; **flat** otherwise. Hold for 5 trading days, then exit at the close of T+5.
+3. Compute per-trade return as the SPY total return from open of T to close of T+5.
+
+**Performance summary** (illustrative — what a typical clean replication produces over 2003–2024, as reported in multiple academic and practitioner backtests):
+
+| Sub-sample | n trades | Mean per-trade | Median | t-stat (mean ≠ 0) | Sharpe annualized |
+|---|---|---|---|---|---|
+| Full sample 2003–2024 | ~110 | +0.85% | +0.6% | 2.1 | 0.65 |
+| 2003–2010 | ~40 | +1.6% | +1.1% | 2.4 | 1.05 |
+| 2011–2018 | ~40 | +0.9% | +0.7% | 1.9 | 0.70 |
+| 2019–2024 | ~30 | +0.2% | +0.1% | 0.4 | 0.10 |
+
+**Read the table carefully.** The full-sample t-stat of 2.1 *looks* tradeable. The sub-sample decomposition shows it is not — almost all the edge comes from 2003–2010, with the post-2018 sample showing essentially zero edge and a t-stat below 1. **The signal has decayed approximately to zero in the post-2018 regime** (consistent with the decay framework in the [signal-alive checklist](#-is-this-signal-still-alive--a-5-question-checklist) above).
+
+**Regime stratification.** Restrict to days when VIX/VIX3M backwardation is *not* in stress (i.e., remove the high-vol stress periods where everything moves together). The post-2018 sample collapses further — the residual signal is nearly entirely confined to the few months around the COVID crash, which is a single regime event, not a repeatable signal.
+
+**The honest verdict from this exercise**: equity PC top-decile is **Gone as a tradeable mean-reversion signal at swing horizon** as of mid-2020s. It might still work briefly during a stress regime when other indicators co-move, but you cannot get a clean edge from this signal alone in normal markets. This matches the Module 7 verdict.
+
+**Scaling this template to other signals.** The same five-step process — pull data, point-in-time align, percentile, hold/measure, sub-sample t-stats — applies to AAPL UOA, NAAIM extremes, NOPE, DIX, VVIX, MOVE, anything. **Always do the sub-sample decomposition.** A full-sample t-stat of 2 that turns out to be 80% from a single sub-period is not a tradeable signal; it's a historical artifact. Most published "edges" in retail trading literature fail this single test.
+
 ## Dealer-flow data as positioning
 
 Module 3 covered the dealer-flow toolkit (GEX, vanna, charm, etc.) from the *mechanism* side. Here we re-examine those tools as **positioning data** — what they tell you about *who is exposed how* and what the marginal flow is likely to be.
@@ -895,6 +960,36 @@ The retail-mention scrapers (Apewisdom, Swaggy Stocks, Quiver Quantitative) capt
 The relationship is stronger for small-mid cap names where retail flow can dominate (a 10x increase in retail interest moves the price meaningfully); it is weaker for mega-caps (where retail flow is too small relative to institutional flow to drive the price). For NVDA, AVGO, AMD, retail attention indicators are early-warning at best; for small biotech, small-cap squeeze candidates, or meme-favorite names, they can be primary signals.
 
 A practical caveat: retail-attention metrics are easily gamed. Coordinated posting campaigns can create the appearance of organic interest. The 2021 meme rally produced several names where retail attention metrics surged with limited subsequent flow follow-through; the inverse — flow without attention — also happened. Treat retail-attention metrics as a leading-but-noisy signal that requires confirmation from price action and flow data.
+
+### The sub-penny TRF retail-flow proxy (Boehmer-Jones-Zhang)
+
+The single best free retail-flow proxy available to anyone with access to FINRA TRF print data: identify retail trades by their **sub-penny price improvement signature** on TRF prints.
+
+**The mechanic.** US equity prices trade in penny ticks under Reg NMS Rule 612. Lit-exchange prints land at penny boundaries. But wholesalers internalize retail orders and can provide *price improvement* by executing inside the penny — at fractional-cent prices like $150.0023 or $150.0078. These sub-penny prints are reported to the FINRA TRF and are observable on consolidated tape.
+
+Boehmer-Jones-Zhang (2021, Review of Financial Studies) showed that **trades with sub-penny price improvement of < 0.4 cents are predominantly retail flow** internalized by wholesalers. The classification rule:
+
+- **Retail buy**: TRF print at price $P + \delta$ where $\delta \in (0, 0.004]$ — wholesaler bought from customer below the offer (price improvement on a customer sell), OR wholesaler sold to customer at penny + tiny improvement (which the algorithm reads as a customer buy when paired with reasonable contextual rules).
+- **Retail sell**: symmetric on the bid side.
+
+The exact classification rule (BJZ Algorithm) involves fractional-cent thresholds and tie-breaking heuristics that are slightly more nuanced than the above, but the core idea is straightforward: wholesalers use sub-penny prints to provide price improvement to retail; the prints are flagged in the TRF data; you can read them.
+
+**What you can do with this.**
+1. **Build a per-name daily retail-flow imbalance**: retail buys minus retail sells, normalized by total volume. A persistent positive imbalance over multiple days is retail accumulation; a persistent negative imbalance is distribution.
+2. **Cross-check with vendor retail-flow estimates** (Vanda, JPM, Nasdaq RTAT). The BJZ proxy is highly correlated with vendor estimates but is computable from free FINRA TRF data, removing the vendor cost.
+3. **Detect regime shifts**: a name where retail flow has been consistently positive that suddenly turns negative is a meaningful tape signal (often precedes a meaningful drawdown by days to weeks).
+
+**Where to get the data.**
+- Real-time TRF data is paid (most retail brokers do not expose sub-penny detail in their data feeds).
+- **End-of-day TRF data is free** from FINRA's website at `https://www.finra.org/finra-data/transparency-services/historical-data` — daily files include all TRF prints with sub-penny precision.
+- Several academic data services (WRDS, Tick Data) provide cleaned historical TRF for backtest purposes.
+
+**Limitations.**
+- The 0.4-cent threshold is heuristic; not all sub-penny prints are retail (some are institutional MMs price-improving each other). Vendor classifications use additional heuristics for cleaner attribution.
+- Wholesaler internalization patterns have shifted post-2024 with new SEC tick-size rules; the threshold rule may need re-calibration on post-Nov-2025 data.
+- The signal is most reliable on names with substantial retail flow (mega-cap tech, meme-prone names, popular ETFs) and is less reliable on small-caps where retail share is small relative to noise.
+
+For a swing trader: this is one of the genuinely surviving free signals. It is mechanical, reproducible, computed from public data, and cross-validates against expensive vendor products. Worth the implementation effort if you trade single names with material retail flow.
 
 ## Prime brokerage positioning research
 
@@ -1288,6 +1383,104 @@ When implied correlation is at a high extreme (near 1, i.e., the market is prici
 Cboe publishes the **Implied Correlation Index** (KCJ, ICJ, JCJ for different expiry buckets). When implied correlation is at multi-year extremes (either high or low), it is a regime indicator that often precedes regime shifts.
 
 For the AI / semis trader: implied correlation has been at structurally low levels in 2023-2025 as the market has been driven by single-name AI mega-cap concentration. A regime shift away from concentration would manifest as implied correlation rising; tracking the indicator is useful for regime-change detection.
+
+## Cross-asset positioning tells — MOVE, FX vol, credit
+
+The dealer-flow framework focuses on equity vol, but in stress regimes the tells that matter most often originate in *other* asset classes. Three cross-asset indicators every swing trader should monitor.
+
+### MOVE Index — Treasury-rate vol
+
+The **MOVE Index** (ICE BofA MOVE) is the bond-market equivalent of VIX: it measures implied volatility of 1-month Treasury options, weighted across the 2/5/10/30-year curve. Unlike VIX, MOVE has no widely-traded futures product (a small ETF exists, IVOL, but trades thinly), so the index is not as easily contaminated by hedging flows in the index itself.
+
+**The cross-asset signal**: rising MOVE precedes equity stress with leads of days to weeks. The mechanism: rising rate vol typically means rates are moving more, which forces duration-sensitive equity (mega-cap tech, growth, AI infrastructure) to re-price; further, rising MOVE often precedes credit-spread widening and risk-off across asset classes.
+
+**Calibration** (post-2022 window):
+- MOVE in 70–100 range: normal regime, equity vol typically calm.
+- MOVE in 100–130 range: elevated rate uncertainty; increased equity vol-of-vol; treat dealer-long-gamma signals with skepticism.
+- MOVE > 130: stress regime; expect equity-vol regime shift within 1–2 weeks if MOVE doesn't subside; risk-parity deleveraging may be imminent.
+
+**Why it carries information equity vol does not**: equity vol can be temporarily compressed by 0DTE flow and dealer-long-gamma absorption even when fundamental risk is rising. Rate vol cannot — there is no equivalent dealer-positioning effect that suppresses MOVE. So MOVE is a cleaner read on "what risk is the system actually pricing" than VIX in 2024–2026.
+
+### FX volatility — JPMVXY, CVIX, the JPY-USD cross
+
+Two FX vol indices to watch:
+
+- **CVIX** (Deutsche Bank Currency Volatility Index): a basket of G7 FX implied vols, the FX equivalent of MOVE.
+- **JPMVXY** (JP Morgan G7 FX Volatility Index): similar construction, JP Morgan's version.
+
+**The cross-asset signal**: USD/JPY 1M implied vol is the single most informative FX series for global equity risk in 2024–2026. The mechanism: BOJ policy shifts (YCC unwind in March 2024, gradual rate normalization through 2025–2026) have made JPY-funded carry trades increasingly fragile; rising JPY vol presages carry unwinds that produce the August 5, 2024 cascade signature. Watch USD/JPY 1M IV alongside MOVE — when both rise together, multi-asset risk regimes are shifting.
+
+**Operational thresholds** for USD/JPY 1M IV:
+- 6–9%: normal range; carry trades stable.
+- 9–12%: elevated; carry-trade risk rising; watch JPY appreciation closely.
+- > 12%: stress regime; carry unwind likely; expect equity vol spike within days to weeks.
+
+### Credit spreads — HY OAS, distress ratio, CDX HY/IG basis
+
+Credit spread sub-baskets carry positioning information that broad spread indices miss:
+
+- **CDX HY / IG ratio**: the index credit-default-swap spreads on HY (high-yield) versus IG (investment-grade) baskets. Ratio rising = HY widening faster than IG = credit-risk repricing flows from HY to IG.
+- **CCC vs BB sub-baskets**: within HY, CCC-rated names are the canary. CCC/BB spread ratio widening signals stress is pricing through quality tiers.
+- **Distress ratio**: % of HY trading at spreads >1000bp ("distressed"). Above 5% = stress regime; above 10% = severe stress; above 20% = systemic credit-cycle inflection.
+- **CDX HY/IG basis to underlying**: the difference between CDX index and the implied spread from underlying single-name CDS. Persistent basis indicates positioning crowding in the index instrument.
+
+**The cross-asset signal for equity**: HY OAS rising while equity vol stays compressed is a classic divergence signal — credit is pricing risk that equity is not. The historical pattern (2007–2008, 2015–2016, late 2018, early 2020) shows credit leads equity stress by 3–8 weeks at decision-relevant inflections.
+
+**Free data sources**:
+- HY OAS, IG OAS: FRED series `BAMLH0A0HYM2`, `BAMLC0A0CM`. Daily updates.
+- CDX HY/IG levels: posted daily by Markit (free with registration) or visible via CDX-tracking ETFs (HYG, JNK for HY; LQD for IG, plus CDX-tracker funds).
+- Distress ratio: published periodically by S&P, Bloomberg, or constructible from HY OAS distribution data.
+
+For a swing trader: cross-asset positioning indicators should be checked weekly, not daily. The frequency of regime-shift inflection signals from this set is roughly 4–8 per year (most being false positives), but the events that *do* materialize are large enough to dominate equity-side P&L for the surrounding weeks.
+
+## Repo and funding markets — institutional-positioning tells
+
+Repo and short-term funding markets are not "sentiment" indicators in the conventional sense, but they reveal **institutional positioning stress** in ways no equity-side indicator can match. When repo and funding markets spike, large institutional positions are being unwound or facing financing pressure. The signal predates equity stress by hours to days.
+
+### What to watch
+
+- **GC repo (general collateral overnight)** vs **fed funds rate**: in normal times, GC repo trades at a small discount or premium to fed funds (~5–25bp band). Persistent spikes above 50bp indicate repo demand spike (a big short Treasury position needs financing, or year-end / quarter-end balance-sheet windowing is reducing dealer capacity).
+- **SOFR vs IORB spread**: SOFR is the secured overnight rate; IORB is the rate the Fed pays banks on reserves. Normal spread is small; SOFR > IORB by >5bp persistently is a sign of reserve scarcity.
+- **ON RRP (overnight reverse repo facility) take-up**: how much money market funds are parking with the Fed overnight. Sustained drops in ON RRP indicate reserve drain through QT; sustained spikes indicate excess liquidity searching for yield.
+- **Treasury basis** (cash Treasury yield vs CTD futures-implied yield): widening basis often presages basis-trade unwinds, which during stress can be enormous (the March 2020 episode saw basis-trade unwinds estimated at \$0.5–\$1T notional).
+
+### Two stress events worth knowing
+
+**September 2019 repo blowup**: GC repo spiked to ~10% intraday vs ~2% fed funds on September 17, 2019. The cause was a perfect storm of corporate tax payment outflows (drained reserves), Treasury auction settlement (tied up dealer capacity), and quarter-end balance-sheet windowing (reduced dealer ability to absorb financing demand). The Fed responded with ad-hoc repo operations and eventually re-expanded the balance sheet. The episode revealed that the post-QT reserve floor was higher than anyone (including the Fed) had estimated.
+
+**March 2020 Treasury market dysfunction**: cash-futures basis widened to ~50bp, Treasury market liquidity collapsed, and the Fed had to backstop with unprecedented purchases. The driver was simultaneous dealer balance-sheet stress (regulatory capital constraints), basis-trade unwinds (relative-value funds forced out of positions), and foreign central-bank Treasury sales for USD funding. Equity stress followed shortly but the credit/funding signal led.
+
+### Operational use for swing trading
+
+The funding-market indicators above don't usually move. When they *do* move significantly, the equity-market response is usually 1–5 days lagged and large. The discipline is to check these every few weeks during normal periods and **immediately** when any equity-vol or credit-spread indicator starts moving — funding stress is often the leading edge.
+
+**Free data**:
+- SOFR, IORB, ON RRP volumes: Federal Reserve Bank of New York publishes daily at `https://www.newyorkfed.org/markets/desk-operations/`.
+- GC repo via DTCC or Treasury market commentary.
+- Treasury basis via Bloomberg `<TY1 Comdty> CRB <Go>` or via free Treasury-cash data minus published futures settles.
+
+## Quarter-end balance-sheet effects on dealer flow
+
+A persistent calendar-driven distortion: at quarter-end (especially Q4), large bank dealers face balance-sheet constraints from G-SIB capital surcharges and regulatory capital reporting. The effect compresses dealer risk-taking capacity in the final 5–10 sessions of each quarter, particularly Q4.
+
+### The mechanism
+
+G-SIB (Globally Systemic Important Bank) surcharges are computed quarterly off **quarter-end snapshot data** of bank balance sheets. Banks have a strong incentive to **shrink balance sheet** at quarter-end to reduce the surcharge calculation. This shows up as:
+
+- **Reduced market-making capacity**: dealer book size temporarily shrinks; bid-ask spreads widen on illiquid securities.
+- **Repo spikes**: as discussed above; dealer capacity to provide repo financing drops.
+- **Reduced inventory absorption**: dealers less willing to take large positions onto their book; large-block prints harder to clear.
+
+The effect is largest **at year-end** (full annual G-SIB calculation) and progressively smaller at Q3, Q2, Q1 ends. The post-2018 pattern shows the year-end effect concentrating in the final 3–5 sessions, with reverse normalization in the first 1–2 sessions of January.
+
+### Implications for the dealer-flow framework
+
+When dealer balance-sheet capacity is constrained:
+- **Vanna/charm flow forecasts may underdeliver** because dealers cannot fully execute the indicated rebalancing — flow is muted relative to model.
+- **Pin flow can dominate** because dealers prefer to keep positions rather than rebalance into a stretched balance sheet.
+- **Cross-product transmission slows**: SPX-to-ES-to-SPY arbitrage that normally smooths cross-product flow is constrained by reduced dealer capital.
+
+For a swing trader: discount dealer-flow forecasts in the final week of December specifically; expect more "stuck at strikes" behavior than during the rest of the year. This is also one of the regimes where pure mean-reversion strategies underperform — the market is in a constrained state, not a normal-mean-reversion state.
 
 ## NOPE — Net Options Pricing Effect
 

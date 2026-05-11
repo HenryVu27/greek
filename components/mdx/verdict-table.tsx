@@ -4,6 +4,7 @@ export type VerdictRow = {
   signal: string;
   horizon: string;
   edge: 'gone' | 'thin' | 'real' | 'execution';
+  instrument?: string;
   notes: string;
 };
 
@@ -24,6 +25,7 @@ export function VerdictTable({ rows, caption }: { rows: VerdictRow[]; caption?: 
               <th className="text-left font-medium px-4 py-2.5">Signal</th>
               <th className="text-left font-medium px-4 py-2.5">Horizon</th>
               <th className="text-left font-medium px-4 py-2.5">Edge</th>
+              <th className="text-left font-medium px-4 py-2.5">How to express</th>
               <th className="text-left font-medium px-4 py-2.5">Notes</th>
             </tr>
           </thead>
@@ -41,6 +43,9 @@ export function VerdictTable({ rows, caption }: { rows: VerdictRow[]; caption?: 
                     )}>
                       {style.label}
                     </span>
+                  </td>
+                  <td className="px-4 py-3 text-muted-foreground leading-relaxed text-pretty whitespace-nowrap">
+                    {r.instrument ?? '—'}
                   </td>
                   <td className="px-4 py-3 text-muted-foreground leading-relaxed text-pretty">
                     {r.notes}

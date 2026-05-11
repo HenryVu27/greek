@@ -702,10 +702,10 @@ Two terms:
 
 **Worked example: AS spread for a single-name market maker.** Suppose $\gamma = 0.1$, $\sigma = 0.02$ (per $\text{day}^{1/2}$), $T - t = 1$ day, $A = 100$/sec, $k = 1.5$/dollar.
 
-- Inventory term: \$0.1 \cdot (0.02)^2 \cdot 1 = 4 \times 10^{-5}$. (Trivially small in this calibration — risk aversion on per-share inventory is low for a deep maker.)
+- Inventory term: $0.1 \cdot (0.02)^2 \cdot 1 = 4 \times 10^{-5}$. (Trivially small in this calibration — risk aversion on per-share inventory is low for a deep maker.)
 - Spread term: $(2/0.1)\ln(1 + 0.1/1.5) = 20 \cdot \ln(1.067) = 20 \cdot 0.0645 = 1.29$.
 
-Total $\delta^* \approx 1.29$ — meaning a \1.29 spread, evidently too wide, exposing the limits of using these toy numbers. The point is the *structure*, not the calibration: as $\gamma \to 0$ (risk-neutral) the spread term collapses to \/k$ (purely arrival-driven), and as $\gamma \to \infty$ the maker pulls quotes infinitely wide.
+Total $\delta^* \approx 1.29$ — meaning a \$1.29 half-spread, evidently too wide, exposing the limits of using these toy numbers. The point is the *structure*, not the calibration: as $\gamma \to 0$ (risk-neutral) the spread term collapses to $2/k$ (purely arrival-driven), and as $\gamma \to \infty$ the maker pulls quotes infinitely wide.
 
 **Practical implications.** The Avellaneda-Stoikov framework is the basis of essentially every modern market-making algorithm. Several practical inferences for liquidity *takers*:
 
@@ -723,7 +723,7 @@ In their setup, the maker's belief about the toxicity of one side of the book is
 
 Two implications for liquidity takers:
 
-1. **One-sided widening is a flow-toxicity signal.** When the bid-ask asymmetry suddenly grows on a name (e.g., the offer at \$150.05 stays tight but the bid drops from \150.04 to \150.02), the market makers are pricing in informed sell flow. As a swing trader trying to *enter long*, this is a moment to wait — your aggressive buy is exactly the flow they're not afraid of, but the price is likely to drop further as the informed sell flow continues. As a swing trader trying to *exit long*, this is a moment to *accelerate* — the flow is moving with you in the short term.
+1. **One-sided widening is a flow-toxicity signal.** When the bid-ask asymmetry suddenly grows on a name (e.g., the offer at \$150.05 stays tight but the bid drops from \$150.04 to \$150.02), the market makers are pricing in informed sell flow. As a swing trader trying to *enter long*, this is a moment to wait — your aggressive buy is exactly the flow they're not afraid of, but the price is likely to drop further as the informed sell flow continues. As a swing trader trying to *exit long*, this is a moment to *accelerate* — the flow is moving with you in the short term.
 2. **The "post-news quote-pull" pattern.** When news hits, makers pull both sides of their quote temporarily, then re-post wider on whichever side they expect the informed flow. The first 30-60 seconds after a major news drop is a *no-mans-land* in which displayed liquidity is artificially thin. Aggressive orders during this window tend to print at the worst possible execution. The Cartea-Jaimungal framework explains this as the maker's optimal response to a sudden spike in adverse selection variance.
 
 ### The Guéant treatment with finite inventory limits
@@ -746,7 +746,7 @@ For exercise 3 in Section 18 you'll want to simulate AS. The discretized version
    - Ask hit (buy-aggressor arrives) with probability $\lambda^A(\delta_a^*) \, dt = A e^{-k\delta_a^*} \, dt$. If hit, $q \to q - 1$, profit $\delta_a^*$ realized.
 3. At terminal, mark inventory to mid: terminal P&L = realized profit + $q_T \cdot S_T$.
 
-Run this for \10^4$-\10^5$ paths and you'll see all the AS predictions emerge: inventory mean-reverts to zero, the optimal spread is tight in low-vol regimes and wide in high-vol regimes, and the terminal P&L distribution is centered above zero (the maker is profitable in expectation) with a heavy left tail (occasional inventory blowups during volatile bursts).
+Run this for $10^4$–$10^5$ paths and you'll see all the AS predictions emerge: inventory mean-reverts to zero, the optimal spread is tight in low-vol regimes and wide in high-vol regimes, and the terminal P&L distribution is centered above zero (the maker is profitable in expectation) with a heavy left tail (occasional inventory blowups during volatile bursts).
 
 Several extensions are educational:
 - *Add jumps to the mid* (a Poisson process with magnitudes $\sim N(0, \sigma_J)$). Watch how the optimal spread widens to compensate for jump risk.
@@ -821,9 +821,9 @@ $$\boxed{n(t) = X \cdot \frac{\sinh(\kappa(T - t))}{\sinh(\kappa T)}, \qquad v(t
 
 **The efficient frontier.** Plotting $E[C]$ against $\sqrt{\text{Var}(C)}$ as $\lambda$ varies traces the **execution efficient frontier**. Each $\lambda$ value selects a point on this curve. The trader picks her $\lambda$ based on her tolerance for execution-cost variance — institutional traders running benchmarked accounts (VWAP-tracking) typically pick low $\lambda$ (linear schedule); risk-arb desks with hard hedge deadlines pick high $\lambda$ (front-loaded).
 
-**Worked example: liquidate 200,000 NVDA over 1 trading day.** Take $X = 200{,}000$ shares, $T = 1$ day = \.5$ hours. Estimate $\sigma = 3\%/\text{day}$ on price $\$150$, so $\sigma$ in dollars per share per $\sqrt{\text{day}} \approx 4.5$.
+**Worked example: liquidate 200,000 NVDA over 1 trading day.** Take $X = 200{,}000$ shares, $T = 1$ day = $6.5$ hours. Estimate $\sigma = 3\%/\text{day}$ on price $\$150$, so $\sigma$ in dollars per share per $\sqrt{\text{day}} \approx 4.5$.
 
-Calibrate $\eta$ from the empirical square-root law (Section 4): a naive linear-impact calibration matches the temporary impact of a *full-day* execution at full size. With $V \approx 250\text{M}$ shares ADV, \00\text{k}$ is \$0.08\%$ of ADV, predicted permanent impact $\approx Y \sigma \sqrt{Q/V} \approx 0.6 \cdot 0.03 \cdot \sqrt{0.0008} \approx 5$ bps $\approx \$0.075$ per share. So $\gamma \approx 0.075 / 200{,}000 \approx 3.75 \times 10^{-7}$ \$/share per share. For temporary impact, take $\eta$ such that $\eta / \tau$ at trading rate $X/T$ gives a similar magnitude — calibration details omitted.
+Calibrate $\eta$ from the empirical square-root law (Section 4): a naive linear-impact calibration matches the temporary impact of a *full-day* execution at full size. With $V \approx 250\text{M}$ shares ADV, $200\text{k}$ is $0.08\%$ of ADV, predicted permanent impact $\approx Y \sigma \sqrt{Q/V} \approx 0.6 \cdot 0.03 \cdot \sqrt{0.0008} \approx 5$ bps $\approx \$0.075$ per share. So $\gamma \approx 0.075 / 200{,}000 \approx 3.75 \times 10^{-7}$ \$/share per share. For temporary impact, take $\eta$ such that $\eta / \tau$ at trading rate $X/T$ gives a similar magnitude — calibration details omitted.
 
 Take risk aversion $\lambda = 10^{-6}$ /\$. Then
 
@@ -852,7 +852,7 @@ For a swing trader the practical rule is to operate at the low-to-moderate end o
 
 ### A worked Almgren-Chriss numerical example
 
-Take a concrete liquidation. $X = 200{,}000$ shares of NVDA, $T = 6.5$ hours = \3{,}400$ seconds. Calibration: $\sigma = 0.02$ (per $\sqrt{\text{day}}$ in dollar terms on a $\$150$ stock), $\eta = 2.5 \times 10^{-7}$ (\$/share per share-per-second of trading rate), $\gamma = 5 \times 10^{-7}$ (\$/share permanent impact per share traded). Risk aversion $\lambda = 10^{-6}$ /\$.
+Take a concrete liquidation. $X = 200{,}000$ shares of NVDA, $T = 6.5$ hours = $23{,}400$ seconds. Calibration: $\sigma = 0.02$ (per $\sqrt{\text{day}}$ in dollar terms on a $\$150$ stock), $\eta = 2.5 \times 10^{-7}$ (\$/share per share-per-second of trading rate), $\gamma = 5 \times 10^{-7}$ (\$/share permanent impact per share traded). Risk aversion $\lambda = 10^{-6}$ /\$.
 
 Compute $\kappa$:
 
@@ -878,8 +878,8 @@ The Almgren-Chriss model's two impact parameters $\eta$ (temporary) and $\gamma$
 4. The slopes give per-name impact parameters. Aggregating across many names gives a *cross-sectional* model parameterized by name volatility and ADV.
 
 Empirical estimates for liquid US large-caps in the 2020s:
-- Permanent impact: \$0.3$-\$0.5 \times \sigma_{\text{daily}} \times \sqrt{Q/V}$.
-- Temporary impact (instantaneous): \$0.6$-\1.0 \times \sigma_{\text{daily}} \times (Q/V)^{0.6}$.
+- Permanent impact: $0.3$–$0.5 \times \sigma_{\text{daily}} \times \sqrt{Q/V}$.
+- Temporary impact (instantaneous): $0.6$–$1.0 \times \sigma_{\text{daily}} \times (Q/V)^{0.6}$.
 - Combined IS for a 1% of ADV trade executed over 1 day: $\sim$ 25-40 bps round-trip, of which 10-15 bps is permanent.
 
 These numbers are direct inputs to position sizing. If your alpha estimate on a typical trade is 200 bps, paying 25-40 bps on entry plus 25-40 bps on exit nets to 120-150 bps after impact — still healthy but a 25-40% haircut. If you're trading at 5% of ADV per leg, the haircut becomes 60-75% and the strategy's economics collapse.
@@ -975,7 +975,7 @@ Toth et al. (2011) give a clean heuristic. Suppose the *latent* (hidden + displa
 
 To execute a meta-order of size $Q$, the trader walks up the price ladder until cumulative available shares equal $Q$. If she walks up to $\Delta P^*$, then $Q = L \cdot \Delta P^*$ implies $\Delta P^* = Q / L$. *But* this is only the impact if she trades instantaneously — she does not.
 
-Now suppose she trades smoothly over time, and after each child trade the latent liquidity *partially replenishes* — fraction \1 - r$ of the consumed liquidity returns within the next time-step (resilience parameter $r$). Then the steady-state liquidity available at any instant is reduced by only the in-flight child orders, and the average impact across the meta-order scales as
+Now suppose she trades smoothly over time, and after each child trade the latent liquidity *partially replenishes* — fraction $1 - r$ of the consumed liquidity returns within the next time-step (resilience parameter $r$). Then the steady-state liquidity available at any instant is reduced by only the in-flight child orders, and the average impact across the meta-order scales as
 
 $$\text{average impact} \sim \sqrt{Q / L}.$$
 
@@ -1141,7 +1141,7 @@ The VPIN computation has a few non-obvious choices that materially affect the ou
 
 1. **Volume bucket size $V_b$.** Easley et al. recommend 1/50th of average daily volume (so 50 buckets per day). Larger buckets smooth the signal but reduce timeliness; smaller buckets are more reactive but noisier. For a name like SPY with $V \approx 90M$ shares, $V_b = 1.8M$ shares per bucket implies one bucket every $\sim\ minutes during normal hours.
 2. **Buy/sell classification.** Two methods:
-   - **Tick rule**: trade is buy if the price is above the previous trade, sell if below. Simple, works on tape data, but misclassifies $\sim\10-20% of trades on very-low-spread names.
+   - **Tick rule**: trade is buy if the price is above the previous trade, sell if below. Simple, works on tape data, but misclassifies $\sim 10$–$20\%$ of trades on very-low-spread names.
    - **Bulk Volume Classification (BVC)**: model price changes within the bucket as Gaussian; estimate the fraction of buys by inverting the standardized price change. More accurate (BVC misclassification is $\sim\-10%) but requires distributional assumptions.
 3. **Window for VPIN calculation $n$.** Typically 50 buckets (one trading day worth). Shorter windows give more reactive but noisier VPIN.
 
@@ -1184,7 +1184,7 @@ The mythology of "tape reading" suggests that a skilled trader watching Level 2 
 3. *"Refresh patterns."* You cannot reliably distinguish algo-refresh from genuine resting interest at retail data resolution. The same pattern can be either.
 
 **What DOES (sometimes) work at swing horizon.**
-1. *Detection of working icebergs at specific levels you care about.* If you have a thesis that a stock has resistance at \150.00 and you observe repeated trade prints exceeding displayed size at exactly \150.00 over an hour, you have evidence of a working seller. This is *execution-relevant* information (don't place a buy stop just above the iceberg) but not directional alpha.
+1. *Detection of working icebergs at specific levels you care about.* If you have a thesis that a stock has resistance at \$150.00 and you observe repeated trade prints exceeding displayed size at exactly \$150.00 over an hour, you have evidence of a working seller. This is *execution-relevant* information (don't place a buy stop just above the iceberg) but not directional alpha.
 2. *Sustained one-sided spread asymmetry.* Per the Cartea-Jaimungal extension, sustained widening of just one side of the spread (e.g., bid keeps dropping further while ask holds tight) is a flow-toxicity signal. If you observe this on a name across 20-30 minutes, the directional read (inform sell flow has been arriving) often persists for several more hours.
 3. *MOC imbalance at the close.* The published imbalance from 3:50 ET onward has mechanical predictive value for the 4:00 close, and weak but real value for next-morning open direction. Detail in [Module 1](/docs/market-structure-fundamentals).
 4. *Dark-pool print clustering.* Some data vendors (Trade Reporting Facility data, FINRA/Cboe via paid feeds) show off-exchange prints separately. Sustained large dark prints on one side over hours is genuine institutional flow signature. This is one of the few "tape" signals that survives at multi-hour horizon.
@@ -1261,7 +1261,7 @@ Option order books differ from equity order books in ways that materially change
 
 ### Quote width by moneyness on a typical SPY chain
 
-A snapshot from a typical mid-2026 trading session, SPY at $\sim$ \60$:
+A snapshot from a typical mid-2026 trading session, SPY at $\sim$ \$560:
 
 | Strike | Days to expiry | Bid | Ask | Spread | Spread / Mid |
 |---|---|---|---|---|---|
@@ -1304,7 +1304,7 @@ The Options Price Reporting Authority (**OPRA**) is the consolidated tape for US
 
 **Why options-tape reading is much harder than equity-tape reading.** Three structural problems:
 
-1. **Fragmentation.** A single option contract trades on 16 venues, each with its own queue, hidden liquidity, and PFOF arrangements. Reconstructing a coherent picture of "what is happening to liquidity at AAPL Sep 19 \00 calls" requires venue-by-venue book reconstruction beyond OPRA.
+1. **Fragmentation.** A single option contract trades on 16 venues, each with its own queue, hidden liquidity, and PFOF arrangements. Reconstructing a coherent picture of "what is happening to liquidity at AAPL Sep 19 \$200 calls" requires venue-by-venue book reconstruction beyond OPRA.
 2. **Cross-product hedging.** Every option print is the *output* of a multi-product decision (option + delta hedge in equity + volatility hedge in other options). The print on its own does not tell you the hedger's view; you would need to see the simultaneous equity and other-option flow, which is not feasible from OPRA alone.
 3. **Information content of pure flow vs. hedge flow.** On equities, an aggressive marketable order is informationally relevant — it expresses a view. On options, a large fraction of marketable activity is *delta-hedging* by dealers responding to customer flow already absorbed. Distinguishing customer alpha from dealer hedging is essentially impossible from the public tape.
 
@@ -1341,19 +1341,19 @@ Three concrete walk-throughs that pull together the entire module.
 
 **You want to buy 1,000 NVDA shares at market open on a typical mid-2026 trading day. Current pre-market price (8:30 ET) is ~\$150. What do you do?**
 
-**Step 1: Estimate impact.** \1{,}000$ shares on NVDA $V \approx 250\text{M}$ ADV is \ \times 10^{-6}$ of ADV — *deep in the noise*. By the square-root law, expected impact is $\sim 0.6 \cdot 0.03 \cdot \sqrt{4 \times 10^{-6}} \approx 4$ bps $\approx \$0.06$/share. Your sizing is fully micro relative to the name; impact is not a binding consideration.
+**Step 1: Estimate impact.** $1{,}000$ shares on NVDA $V \approx 250\text{M}$ ADV is $4 \times 10^{-6}$ of ADV — *deep in the noise*. By the square-root law, expected impact is $\sim 0.6 \cdot 0.03 \cdot \sqrt{4 \times 10^{-6}} \approx 4$ bps $\approx \$0.06$/share. Your sizing is fully micro relative to the name; impact is not a binding consideration.
 
 **Step 2: Decide on timing.** The opening auction (9:30 ET) is typically the highest-volume single moment of the morning. On NVDA the 9:30 print routinely consists of 500k-2M shares. Your 1,000 shares are negligible relative to this. Three timing options:
 
 - **MOO (market-on-open).** Submit a market order eligible for the opening auction. You are guaranteed to print at the 9:30 cross. *Pro:* deep liquidity, no spread pickup once the cross prints. *Con:* you lose price control — if the auction prints 1.5% above pre-market mid (news, gap), you take it.
-- **LOO (limit-on-open).** Submit a limit-on-open with a max price (\150.50, say). Participates in the auction only if the cross prints at or below your limit. *Pro:* price control. *Con:* no fill if the cross prints above your limit (and post-open price likely runs further).
+- **LOO (limit-on-open).** Submit a limit-on-open with a max price (\$150.50, say). Participates in the auction only if the cross prints at or below your limit. *Pro:* price control. *Con:* no fill if the cross prints above your limit (and post-open price likely runs further).
 - **Wait until 9:30:30 and use a marketable limit.** Let the opening dust settle (first 30 seconds are noisy), then send a limit at the inside ask + 1 cent for guaranteed fill. *Pro:* you can see the post-open print and react. *Con:* if the open is strong, you pay 30-50 bps over the pre-market mid.
 
 For a 1,000-share NVDA position the *correct* default is option (3) for most names, but on news/earnings days option (2) (LOO with a sensible limit) protects against gap risk.
 
 **Step 3: Microprice check.** As soon as the book is up at 9:30:01, glance at the imbalance. If the inside is "bid 200 / ask 800" (negative imbalance), the next few seconds are likely down — wait. If "bid 1500 / ask 200" (positive imbalance), send aggressively.
 
-**Step 4: Algo selection (if size were larger).** Suppose instead you wanted to buy 100,000 NVDA — 0.04% of ADV. Now impact starts to matter ($\sim$ 12 bps expected). The standard answer is a **POV (participation-of-volume) algorithm at 5-8%**: the algo sends child orders sized at 5-8% of contemporaneous traded volume in 1-second windows. This roughly matches the Almgren-Chriss optimal schedule for moderate risk-aversion on a name with NVDA-style depth. Expected duration: \100{,}000 / (250{\text{M}}/{6.5\text{h}} \cdot 0.05) \approx 0.5$ hours.
+**Step 4: Algo selection (if size were larger).** Suppose instead you wanted to buy 100,000 NVDA — 0.04% of ADV. Now impact starts to matter ($\sim$ 12 bps expected). The standard answer is a **POV (participation-of-volume) algorithm at 5-8%**: the algo sends child orders sized at 5-8% of contemporaneous traded volume in 1-second windows. This roughly matches the Almgren-Chriss optimal schedule for moderate risk-aversion on a name with NVDA-style depth. Expected duration: $100{,}000 / (250\text{M}/6.5\text{h} \cdot 0.05) \approx 0.5$ hours.
 
 **Step 5: Expected implementation shortfall.** For the original 1,000-share order:
 
@@ -1377,9 +1377,9 @@ The general rule: **at swing horizon, opportunity cost of missing an entry usual
 
 ### Case B: Mid-size institutional order on a mid-cap
 
-**Your fund needs to liquidate 50,000 shares of MU (Micron) over 1 trading day. MU price ~\110, $V \approx 30M shares ADV, daily $\sigma \approx 3\%$. What do you do?**
+**Your fund needs to liquidate 50,000 shares of MU (Micron) over 1 trading day. MU price ~\$110, $V \approx 30\text{M}$ shares ADV, daily $\sigma \approx 3\%$. What do you do?**
 
-**Step 1: Estimate impact.** \0{,}000 / 30{,}000{,}000 = 0.17\%$ of ADV. By the square-root law:
+**Step 1: Estimate impact.** $50{,}000 / 30{,}000{,}000 = 0.17\%$ of ADV. By the square-root law:
 
 $$\Delta P_{\text{perm}} / P \approx 0.6 \cdot 0.03 \cdot \sqrt{0.0017} \approx 7 \text{ bps}.$$
 
@@ -1391,7 +1391,7 @@ Temporary impact on a one-day execution at constant rate is typically 2-3x perma
 - **VWAP**: weight child orders by historical volume profile (heavier in first 30 min and last 30 min, light midday). Pro: matches institutional benchmark, exploits natural liquidity. Con: predictable schedule, can be detected and front-run.
 - **POV (participation-of-volume) at 8%**: child orders sized at 8% of trailing 1-min volume. Pro: adapts to actual liquidity, opportunistic. Con: variable completion time (might finish early or late), harder to benchmark.
 
-For a sell of this size on MU, the right answer is **POV at 6-8%** — the schedule adapts to actual volume rather than forecast, and the participation rate is conservative enough to avoid material impact. Expected duration: \0{,}000 / (30\text{M}/6.5\text{h} \cdot 0.07) \approx 2.5$ hours.
+For a sell of this size on MU, the right answer is **POV at 6-8%** — the schedule adapts to actual volume rather than forecast, and the participation rate is conservative enough to avoid material impact. Expected duration: $50{,}000 / (30\text{M}/6.5\text{h} \cdot 0.07) \approx 2.5$ hours.
 
 **Step 3: Venue routing.** A modern SOR will:
 - First route 30-50% of each child order to dark pools (UBS PIN, MS Pool, IEX D-Peg) at the midpoint, looking for natural counterparty interest. Fill rates here vary 20-50% per attempt; unfilled portion routes onward.
@@ -1409,20 +1409,20 @@ The dark-pool routing is the largest impact-saver on mid-cap names. Empirically 
 
 ### Case C: Options entry into a multi-leg position
 
-**You want to put on a long IWM Sep 19 230/240 call spread for a tactical 4-week thesis. Current IWM ~\25. The 230 call is bid \.50/ask \.70 (display 30/40); the 240 call is bid \1.80/ask \1.95 (display 50/30). You want 100 spreads (= long 100 230 calls, short 100 240 calls).**
+**You want to put on a long IWM Sep 19 230/240 call spread for a tactical 4-week thesis. Current IWM ~\$225. The 230 call is bid \$2.50/ask \$2.70 (display 30/40); the 240 call is bid \$1.80/ask \$1.95 (display 50/30). You want 100 spreads (= long 100 230 calls, short 100 240 calls).**
 
-**Step 1: Compute the natural prices.** Net debit at the natural (buy ask, sell bid) = \.70 - \1.80 = \.90. Net debit at the mid = (\.60) - (\1.875) = \.725. The "fair" mid-debit is \.725; aggressive execution costs you \$0.175 per spread = \17.50 per spread, \1750 across 100.
+**Step 1: Compute the natural prices.** Net debit at the natural (buy ask, sell bid) = \$2.70 − \$1.80 = \$0.90. Net debit at the mid = (\$2.60) − (\$1.875) = \$0.725. The "fair" mid-debit is \$0.725; aggressive execution costs you \$0.175 per spread = \$17.50 per spread, \$1{,}750 across 100.
 
 **Step 2: Decide on leg-vs-spread execution.** Two routes:
 
-- **Spread order** (combo, "complex order book"). Submit a single limit order for the spread at a target debit (e.g., \.80). The exchange's complex order book matches it against opposite spread interest or against synthetic legs. Pro: avoids leg risk (one side filling and other not). Con: typically wider effective spread; spreads in the COB are less liquid than the underlying legs.
+- **Spread order** (combo, "complex order book"). Submit a single limit order for the spread at a target debit (e.g., \$0.80). The exchange's complex order book matches it against opposite spread interest or against synthetic legs. Pro: avoids leg risk (one side filling and other not). Con: typically wider effective spread; spreads in the COB are less liquid than the underlying legs.
 - **Legged execution.** Buy the 230 calls and sell the 240 calls separately, perhaps simultaneously through your platform's "leg trade" function. Pro: each leg can be price-improved; you might fill at the natural mid on each. Con: real risk of one leg filling while the other doesn't, leaving you with naked long calls.
 
-For a 100-spread order on a moderately liquid options chain, the right default is the **spread order at a target between mid and natural**. Start at \.78 (just inside the implied mid); if no fill in 30-60 seconds, increase to \.82, then \.85. Avoid hitting the full natural except when forced by alpha decay.
+For a 100-spread order on a moderately liquid options chain, the right default is the **spread order at a target between mid and natural**. Start at \$0.78 (just inside the implied mid); if no fill in 30-60 seconds, increase to \$0.82, then \$0.85. Avoid hitting the full natural except when forced by alpha decay.
 
 **Step 3: Microstructure checks before sending.** On options:
 
-- Check *Bid-Ask spread as a percentage of premium*: (\.70 - \.50)/\.60 = 4.3% on the long leg, (\1.95 - \1.80)/\1.875 = 8% on the short leg. Combined, the spread cost is meaningful; expect to pay roughly the half-spread of the wider leg per round-trip on the spread.
+- Check *Bid-Ask spread as a percentage of premium*: (\$2.70 − \$2.50)/\$2.60 = 4.3% on the long leg, (\$1.95 − \$1.80)/\$1.875 = 8% on the short leg. Combined, the spread cost is meaningful; expect to pay roughly the half-spread of the wider leg per round-trip on the spread.
 - Check *Display sizes vs. likely fill size*. Display is 30 long calls and 50 short calls — your 100-spread order will exceed displayed size on both legs, requiring book-walking or price-improvement-via-liquidity-providers.
 - Check *Open interest*: typical 230 calls might have OI 10,000+, 240 calls OI 5,000+. Your 100-spread order is small relative to OI; no thesis-leak risk.
 
@@ -1434,19 +1434,19 @@ For a 100-spread order on a moderately liquid options chain, the right default i
 There is no operational downside for retail in this routing — you get a better fill than crossing the displayed NBBO. But understand that you are *not* receiving "the best possible price"; you are receiving a price slightly better than NBBO that the wholesaler is happy to execute against.
 
 **Step 5: Expected IS.** Total round-trip cost on the spread:
-- Entry: pay \$0.05-\$0.08 above mid per spread = \-\ per spread = \00-\00 total.
+- Entry: pay \$0.05–\$0.08 above mid per spread = \$5–\$8 per spread = \$500–\$800 total.
 - Exit: similar magnitude, possibly worse if the spread has gone OTM and the bid-ask widens further.
-- **Round-trip IS: \1,000-\1,800 on a \7,250 entry — 3.7-6.6% of position cost.**
+- **Round-trip IS: \$1{,}000–\$1{,}800 on a \$7{,}250 entry — 3.7–6.6% of position cost.**
 
-Compare to expected return. If your thesis is for the spread to expand from \.75 entry to \.00 by expiry (75% gain), the IS is 5-10% of expected return. Acceptable. If your thesis is for a 25% gain (mid to \.40), the IS is 15-25% of expected return — you should reconsider the trade or use cheaper instruments (just buy the underlying).
+Compare to expected return. If your thesis is for the spread to expand from \$0.75 entry to \$3.00 by expiry (75% gain on the underlying converting to the full spread width), the IS is 5–10% of expected return. Acceptable. If your thesis is for a 25% gain (mid to \$1.40), the IS is 15–25% of expected return — you should reconsider the trade or use cheaper instruments (just buy the underlying).
 
 ### Case D (cautionary): When microstructure says "do not trade"
 
-**You read on social media that "$XYZ has unusual options activity" and you decide to enter a 200-contract long call position. XYZ is a \1.2B-cap small-cap with $V \approx 800k shares ADV. The current ATM call has bid \$0.85/ask \1.15 with display 5/8 contracts. What do you do?**
+**You read on social media that "$XYZ has unusual options activity" and you decide to enter a 200-contract long call position. XYZ is a \$1.2B-cap small-cap with $V \approx 800\text{k}$ shares ADV. The current ATM call has bid \$0.85/ask \$1.15 with display 5/8 contracts. What do you do?**
 
 Microstructure tells you to *stop*.
 
-- **Spread cost.** (\1.15 - \$0.85)/\1.00 = 30% of premium. Round-trip you will pay 50-60% of the option's value just in spread.
+- **Spread cost.** (\$1.15 − \$0.85)/\$1.00 = 30% of premium. Round-trip you will pay 50-60% of the option's value just in spread.
 - **Display sizes.** 5 and 8 contracts; you want 200. You will walk the book aggressively, and the next levels are likely \$0.20-\$0.50 wider.
 - **Open interest check.** If OI is, say, 250 contracts, your 200-contract position is approaching the entire OI on the strike — you are essentially the market in this option.
 - **Liquidity provider economics.** With per-name volume that low, the only liquidity providers are CBOE designated market makers fulfilling quote obligations under wide-margin terms. There is no natural counterparty supply.
@@ -1471,7 +1471,7 @@ Before the verdict table, a list of practical errors that recur in retail and sm
 
 2. **Using market orders on options.** Options spreads are 5-15% of premium even on liquid names. Crossing a market order pays the full spread; using a limit at the mid often saves 50-80% of that. The cost of a one-second delay in execution is essentially zero relative to the savings. Always use limit orders on options.
 
-3. **Sizing into mid-cap names like they were liquid large-caps.** A 5,000-share position is rounding error on NVDA but is 1% of ADV on a \1B-cap. Impact on entry plus exit can be 100+ bps round-trip. Most retail position sizing decisions ignore this and over-size in the long tail of mid- and small-caps.
+3. **Sizing into mid-cap names like they were liquid large-caps.** A 5,000-share position is rounding error on NVDA but is 1% of ADV on a \$1B-cap. Impact on entry plus exit can be 100+ bps round-trip. Most retail position sizing decisions ignore this and over-size in the long tail of mid- and small-caps.
 
 4. **Treating Level 2 as alpha rather than execution information.** Watching the bid stack on AAPL for 30 minutes will not give you directional alpha; it will eat 30 minutes of your attention and produce overconfident readings. The book is informative for *execution timing* (microprice imbalance, queue dynamics) and almost nothing else at swing horizon.
 
@@ -1522,7 +1522,7 @@ Three meta-points to internalize:
 Before clicking "send" on any non-trivial order, run through this checklist (it takes 30 seconds once internalized):
 
 1. *Sizing relative to ADV.* What fraction of the name's daily volume is your position? If under 0.1%, ignore the rest of microstructure. If 0.1-1%, expect 5-25 bps round-trip IS. If 1-5%, plan an algo, not a market order. If above 5%, reconsider sizing.
-2. *Spread as a percentage of premium / price.* On stocks: $\sim 0.01\%$ on liquid large-caps, \$0.05$-\$0.5\%$ on small-caps. On options: \$-\15\%$ on liquid strikes, \0$-\0\%$ on illiquid strikes. The spread is the floor on round-trip cost.
+2. *Spread as a percentage of premium / price.* On stocks: $\sim 0.01\%$ on liquid large-caps, $0.05\%$–$0.5\%$ on small-caps. On options: $5\%$–$15\%$ on liquid strikes, $20\%$–$50\%$ on illiquid strikes. The spread is the floor on round-trip cost.
 3. *Imbalance check (microprice).* If you are about to cross a spread, glance at the inside imbalance. If it's strongly against you ($I < 0.3$ for a buy), wait 10 seconds. If it's strongly with you ($I > 0.7$ for a buy), execute now.
 4. *Time-of-day check.* Avoid the first 30 seconds of the open and the last 30 seconds before the close. Avoid the 5-15 minutes before pre-announced events (FOMC, NFP, earnings).
 5. *Spread-widening regime check.* If the spread on the name is currently >50% above its median, treat it as a VPIN-style toxic-flow signal and wait for normalization, or reduce size.

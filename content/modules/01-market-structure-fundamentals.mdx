@@ -967,6 +967,74 @@ The EU and UK have committed to T+1 in October 2027. The technical issues are si
 
 For US-based traders holding European ADRs or UCITS funds, the transition will close one of the small remaining basis-dislocation channels. Until then, expect continued small effects.
 
+## 9.5 Reg SHO, locate, hard-to-borrow, and the short-sale restriction (SSR)
+
+Short-side mechanics are a near-daily concern for any trader who shorts equities, and they are governed by an interlocking set of rules — Reg SHO, the locate requirement, the borrow market, and Rule 201's short-sale restriction. Getting these wrong is one of the most common operational errors for retail traders moving into shorts.
+
+### 9.5.1 Reg SHO — what it requires
+
+The SEC's Regulation SHO (effective 2005, amended several times since) is the framework for short-selling rules in US equities. The core requirements:
+
+- **Locate requirement (Rule 203(b)(1))**: before submitting a short-sale order, the broker must have either (a) borrowed the security, (b) entered into a bona-fide arrangement to borrow it, or (c) reasonable grounds to believe the security can be borrowed by the settlement date. The "reasonable grounds" prong is satisfied via a broker's borrow-easy list — a daily-updated list of securities that the broker's stock loan desk has confirmed as borrowable in the requested quantity.
+- **Close-out requirement (Rule 204)**: if a short sale fails to deliver by T+1 (post-T+1), the broker must close out the position by buying-in the security or borrowing it before the next morning's open. Persistent fails put the security on the **threshold securities list**.
+- **Marking requirement (Rule 200)**: orders must be marked "long," "short," or "short exempt." This is what enables the short-volume reporting used in DIX and other dealer-flow indicators.
+
+### 9.5.2 The locate process
+
+When you place a short-sale order on a retail platform, the platform handles the locate:
+
+1. **Easy-to-borrow (ETB)**: the security is on the broker's daily ETB list (typically all S&P 500 names plus most major non-S&P names). Locate is automatic; no extra fee. The vast majority of short orders on liquid names are ETB.
+2. **Hard-to-borrow (HTB)**: the security is not on the ETB list. The broker must explicitly source borrow from the stock loan market. The borrow rate is quoted as an annualized percentage and varies by name and by daily availability. The retail platform may charge a borrow fee passed through to the customer.
+3. **Not-borrowable (NTB)**: no borrow available at any rate. Short order is rejected.
+
+Borrow rates on HTB names range from ~25 bp annualized (mildly tight) to 50%+ annualized (extreme tightness, near-squeeze conditions). For a meaningful short position, the borrow cost is real money — a 100% annualized borrow rate on a $100k short position costs $274/day in borrow.
+
+### 9.5.3 The borrow market — how rates are set
+
+The stock loan market is institutional and OTC. Lenders are pension funds, mutual funds (which lend out their long holdings to earn additional yield), and broker-dealers' inventory; borrowers are short-sellers (mostly hedge funds, prop traders, and broker-dealer market makers hedging derivatives positions). Rates are set by daily auction-style negotiation between borrowing brokers and lending agents (Goldman Stock Loan, JPM Securities Lending, BNY Mellon, etc.).
+
+The key dynamics:
+- **Supply scarcity drives rates higher**: when lendable supply is exhausted (because long holders aren't lending or because too many shorts have already borrowed), new borrows command higher rates. Borrow can spike from 1% to 50%+ in days during squeeze setups.
+- **Recall risk**: if a long holder unexpectedly sells (or recalls), their lender breaks the loan. The borrower (short-seller) has typically 1–3 days to source replacement borrow or be force-bought-in. **Recall risk is highest during catalyst events** (earnings, ex-dividend dates, takeover announcements) when long holders are most likely to unwind.
+- **Quarter-end balance sheet effects**: some lenders pull supply at quarter-end for balance-sheet windowing, tightening supply and pushing rates up briefly.
+
+For a retail trader, the practical signature: a name that has been ETB on your platform for months can suddenly become HTB or unavailable on a single day. The trigger is usually a catalyst event that pulled long-holder supply or attracted short-seller demand. **Always check borrow availability before assuming a short position can be re-entered**.
+
+### 9.5.4 Threshold securities and fail-to-deliver dynamics
+
+When persistent fails-to-deliver (FTDs) accumulate on a security, it lands on the **threshold securities list** maintained by SROs (NYSE, Nasdaq). Threshold listing triggers stricter close-out requirements:
+
+- Each clearing broker must close out FTDs aged 13+ consecutive settlement days by purchasing the security (mandatory buy-in).
+- New short sales by participants with existing FTDs face additional restrictions.
+
+The threshold list is publicly available and updated daily; persistent listings (10+ days on the list) typically signal extreme borrow scarcity and are precursors to forced buy-in cycles. The 2021 GME episode produced threshold listings for GME and AMC for extended periods, contributing to the squeeze dynamics.
+
+### 9.5.5 Rule 201 — the short-sale restriction (SSR)
+
+Rule 201 (the "alternative uptick rule") is triggered when a security has declined **10% or more** from the prior day's close. Once triggered, the SSR applies for the rest of the trading day **and** the following trading day. While in effect:
+
+- Short sales can only be executed at a price **above** the current national best bid (the "uptick" requirement, with displayed prices as the reference).
+- Short-exempt orders (e.g., market-maker bona-fide hedging) are allowed below the bid.
+
+The SSR is a near-daily phenomenon on small/mid-caps and earnings-disappointment names. For a swing trader who shorts, the operational implications:
+
+1. **Short orders that would normally fill at market may be rejected or queued waiting for an uptick**. This is the most common "why didn't my short go through?" experience.
+2. **Existing short positions are not affected** — only new short orders.
+3. **The 10% trigger is intraday** — so a name can be -8% at midday, recover to -5%, then drop -12% in the afternoon, triggering SSR mid-session.
+4. **The next-day extension** means a name that triggers SSR on Thursday is restricted Thursday and Friday.
+
+The cleanest tape signal: when SSR triggers intraday on a name in active downtrend, the implied selling pressure is so strong that the regulator wants to interrupt the cascade. Empirically, names that trigger SSR have a modestly positive 1–3 day forward return on average — the SSR triggers near local capitulations, not at the start of new downtrends. This effect is small (~50–100 bp) and high-variance, not a tradeable signal on its own, but a useful prior when assessing whether to fade an SSR-triggered selloff.
+
+### 9.5.6 Operational rules for retail short-sellers
+
+Three rules a retail trader who shorts should internalize:
+
+1. **Lock in borrow at the start of the trade, not when you need to re-enter**. If the borrow disappears between your initial entry and a subsequent add, your add gets rejected at the worst possible moment.
+2. **Check threshold list and SSR status on watchlist names daily**. A name on the threshold list with elevated borrow rates is in a squeeze setup; a name in SSR is in a possible local-capitulation setup. Both warrant size adjustments.
+3. **Borrow rate is a P&L line item**. A 20% annualized borrow on a 6-week trade is ~2.3% drag — meaningful relative to the typical 5–10% target return on a thesis-driven swing trade. Build it into the expected-return calculation.
+
+The free data: FINRA publishes daily short-volume data (with the same caveats as DIX); broker locate availability is exposed via your platform's order entry; threshold securities list is on each SRO's website.
+
 ## 10. Opening and closing auctions — full mechanics
 
 Auction prints concentrate the largest single liquidity events of the day. Both the open and close use a **call-auction algorithm**: collect orders during a pre-auction window, compute a single clearing price that maximizes matched volume, and print one trade.

@@ -1745,6 +1745,95 @@ Some greeks can be hedged with stock (delta only). The rest must be hedged with 
 
 Read this module's §8 and §9 carefully; that's the math base for all of it.
 
+## P&L attribution — the canonical framework
+
+Greeks are partial derivatives. The P&L attribution framework converts them into the language dealers and risk managers actually speak: a decomposition of period P&L into contributions from each risk factor. This is the bridge between "greeks as math objects" and "greeks as a portfolio's risk vectors."
+
+### The Taylor expansion
+
+For an option position with value $V(S, t, \sigma)$, the change in value over a small interval $(t, t+dt)$ when the underlying moves $dS$ and IV moves $d\sigma$ is, by Taylor:
+
+$$dV \;=\; \underbrace{\Delta \cdot dS}_{\text{delta P\&L}} \;+\; \underbrace{\tfrac{1}{2}\Gamma \cdot (dS)^2}_{\text{gamma P\&L}} \;+\; \underbrace{\Theta \cdot dt}_{\text{theta P\&L}} \;+\; \underbrace{\nu \cdot d\sigma}_{\text{vega P\&L}} \;+\; \underbrace{\text{vanna} \cdot dS \cdot d\sigma}_{\text{vanna P\&L}} \;+\; \underbrace{\tfrac{1}{2}\text{volga} \cdot (d\sigma)^2}_{\text{volga P\&L}} \;+\; \text{higher order}$$
+
+Each term has a name and a story:
+
+- **Delta P&L**: linear sensitivity to spot move. For a delta-hedged position, this term is offset by the stock-hedge P&L and net to zero by construction.
+- **Gamma P&L**: quadratic in spot move. *This is the core dealer P&L.* Long gamma → positive contribution to P&L on any spot move. Short gamma → negative contribution.
+- **Theta P&L**: time decay. Negative for long options, positive for short.
+- **Vega P&L**: linear in IV change. Long vega → gain on rising IV.
+- **Vanna P&L**: cross term. Matters when spot and IV move in correlated ways (which they typically do — see [Module 4 §Skew](/docs/sentiment-positioning)).
+- **Volga P&L**: quadratic in IV change. Long volga → gain on large IV moves in either direction.
+
+### The dealer attribution
+
+A dealer who is delta-hedged (so delta P&L = 0) and gamma-positive earns approximately:
+
+$$\text{Daily P\&L} \;\approx\; \tfrac{1}{2}\Gamma S^2 \cdot \sigma_R^2 \cdot dt \;+\; \Theta \cdot dt$$
+
+The first term is gamma harvesting; the second is the theta paid (negative for long options). This is exactly the breakeven condition derived in [§14 below](#hedging-and-replication-intuition): dealer breaks even when realized vol equals implied vol. **Realized vol > implied vol → long-gamma loses (even though delta-hedged); short-gamma wins.** The dealer-flow signature in this module's later sections is exactly this attribution applied to the aggregate dealer book.
+
+### Worked attribution — a 5-day P&L decomposition
+
+Take a long 30-day SPX 5050 call from §8 worked example: $S_0 = 5000$, $K = 5050$, $\sigma_0 = 0.16$, position size = 100 contracts.
+
+**Day 1**: $S$ goes 5000 → 5040, $\sigma$ goes 0.16 → 0.155.
+- Delta P&L: $0.443 \cdot 40 \cdot 100 \cdot 100 = +\$177{,}200$
+- Gamma P&L: $\tfrac{1}{2} \cdot 0.00172 \cdot 40^2 \cdot 100 \cdot 100 = +\$13{,}760$
+- Theta P&L (per day): $-1.68 \cdot 100 \cdot 100 = -\$16{,}800$
+- Vega P&L: $565 \cdot (-0.005) \cdot 100 \cdot 100 = -\$28{,}250$ (per-vol-point vega × Δσ in vol points × multiplier × contracts)
+- **Net Day 1 P&L**: $\approx +\$145{,}900$
+
+**Day 2**: $S$ goes 5040 → 5005, $\sigma$ goes 0.155 → 0.165.
+- Delta P&L (using updated delta ≈ 0.50): $0.50 \cdot (-35) \cdot 100 \cdot 100 = -\$175{,}000$
+- Gamma P&L: $\tfrac{1}{2} \cdot 0.00172 \cdot 35^2 \cdot 100 \cdot 100 = +\$10{,}535$
+- Theta: $-\$16{,}800$
+- Vega P&L: $570 \cdot (+0.010) \cdot 100 \cdot 100 = +\$57{,}000$
+- **Net Day 2 P&L**: $\approx -\$124{,}265$
+
+The **delta** column dominates the daily move; the **gamma**, **theta**, and **vega** columns sum into the structural P&L the dealer thinks in. A dealer who is delta-hedging zeroes the delta column and reads the residual: gamma + theta + vega + cross-terms = the actual edge they're harvesting.
+
+For a swing-to-options trader, doing this decomposition on your *own* positions weekly — even approximately — converts "I made/lost \$X" into "the spot move contributed \$Y, the vol move contributed \$Z, time decay was \$W." The diagnostic is invaluable: it tells you whether your edge came from your thesis (spot move) or from the structural carry of the trade (vol/time). Many "winning" trades are actually negative-edge positions that won despite themselves on a spot move that hindsight makes look obvious.
+
+## Margin, SPAN, and portfolio margin
+
+Option strategies that are mathematically equivalent can require very different capital under different margin regimes. Margin choice is a first-order determinant of which strategies are operationally viable for a swing trader.
+
+### Reg-T margin — the retail default
+
+For a standard retail margin account (Reg-T), the SEC's margin rules (Regulation T, Rule 4210 of FINRA) specify minimum margin requirements per strategy. The relevant ones:
+
+- **Long calls or long puts**: 100% of premium (i.e., you pay the full price; no margin extension).
+- **Short uncovered calls**: greater of (a) 20% of underlying value − OTM amount + premium, or (b) 10% of underlying value + premium. So a short uncovered call on a $100 stock at $110 strike requires roughly $20 − $10 + $1 = $11 per share margin = $1{,}100 per contract.
+- **Short uncovered puts**: greater of (a) 20% of underlying value − OTM amount + premium, or (b) 10% of strike value + premium. So a cash-secured put effectively requires the strike value (a "cash-secured" put fully reserves the strike-times-100 in cash).
+- **Verticals (defined-risk spreads)**: max-loss collateral. A $5-wide bull put spread (sell higher strike put, buy lower strike put) requires $500 per spread (the max loss), because the lower-strike long put limits the downside.
+- **Iron condors**: max-loss collateral on the worse of the two wings.
+
+The Reg-T regime treats each leg conservatively. A **defined-risk strategy** (verticals, iron condors, butterflies) requires capital equal to the max loss; an **undefined-risk strategy** (naked short puts, naked short calls) requires the larger of two formulas that are designed to cover a 1-standard-deviation adverse move.
+
+### Portfolio margin (PM) — the institutional unlock
+
+Portfolio margin (PM) is an alternative regime that requires margin based on the *worst-case loss* of the entire portfolio under stress scenarios, rather than per-position. Eligibility requires a $125,000 minimum equity balance and broker approval; once enabled, PM typically reduces required margin on option strategies by 30–80% relative to Reg-T.
+
+The mechanism: PM stress-tests the portfolio across a grid of underlying-price moves (typically ±15% on broad-based indices, ±20% on single names, with some additional vol-shift scenarios) and requires margin equal to the largest loss in that grid. For a portfolio that is genuinely hedged across positions (e.g., long stock + short calls + long puts as a collar), PM recognizes the offsets that Reg-T treats as separate positions; the margin requirement collapses dramatically.
+
+For a swing-to-options trader, PM is the operational unlock for any strategy that requires multiple legs across strikes or expirations (calendar spreads, dispersion structures, multi-leg vol structures). At Reg-T, these strategies often require capital far in excess of their max risk; at PM, they require capital approximately equal to actual max risk.
+
+### SPAN — the futures and futures-options regime
+
+For futures and futures options (ES, NQ, /MES, /MNQ, etc.), CME and other futures exchanges use **SPAN** (Standard Portfolio Analysis of Risk), a scenario-based margin system developed in 1988. SPAN computes margin by running the portfolio through ~16 scenarios that simulate adverse market moves (combinations of underlying price changes and vol changes) and requiring margin equal to the worst-case scenario loss.
+
+SPAN is conceptually similar to PM but applied at the futures/futures-options level. SPAN margin requirements are typically much lower than Reg-T equivalents for equivalent equity strategies, which is one reason ES futures and ES options are popular vehicles for vol traders — the capital efficiency relative to SPY is meaningful.
+
+### The practical implications for strategy choice
+
+Three operational rules:
+
+1. **At Reg-T, prefer defined-risk strategies for any sizable position**. Naked short puts and short calls are not just risky — they're capital-intensive. A bull put spread requires the same margin as a slightly out-of-the-money cash-secured put but caps the downside at the spread width.
+2. **At PM, multi-leg vol structures (calendars, ratios, dispersion) become viable**. Run the same strategy at Reg-T and PM to see the capital difference; many strategies that are uneconomic at Reg-T are highly attractive at PM.
+3. **For pure index vol exposure, futures-options on ES (under SPAN) can be 3–5× more capital-efficient than equivalent SPY options at Reg-T**. The trade-off is the smaller multiplier (50× ES vs 100× SPY) requires bigger position sizes for equivalent dollar exposure.
+
+The capital regime is not a footnote — it determines which strategies you can actually run. A trader who learns options under Reg-T and then upgrades to PM frequently discovers that the "boring" strategies they previously avoided as too capital-heavy are exactly the structurally positive-edge trades they should have been doing all along.
+
 ## Multi-leg structures and combined greeks
 
 Most non-trivial option positions are *combinations* of vanilla calls and puts. Their greeks are the sum (signed) of the constituent greeks. This section enumerates the structures you'll meet most often in the rest of the guide and gives their characteristic greek profile.

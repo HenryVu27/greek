@@ -251,6 +251,51 @@ NYSE half-day sessions (typically the day before Thanksgiving, Christmas Eve, an
 
 For an ETF or options trader, half-day sessions are operationally inconvenient. Avoid initiating new positions on half-days; rely on the next full session if possible.
 
+## The JPMorgan Hedged Equity Fund collar (JHEQX) — the most-watched quarterly options-flow event
+
+The JPMorgan Hedged Equity Fund (ticker **JHEQX**, with sister funds JHQDX, JHQTX, and JHQAX representing different distribution classes) runs the single most-discussed quarterly options-flow event on SPX. The fund holds long SPX exposure plus a structured collar that resets every quarter on the **last business day of March, June, September, and December**. The collar's strikes are public (disclosed in the fund's prospectus and quarterly fact sheets), the AUM is publicly reported (~\$20B as of late 2025), and the roll dates are calendar-fixed — making this one of the few large mechanical options flows that is **fully observable in advance**.
+
+### What the collar does
+
+Each quarter, the fund holds:
+- Long SPX exposure (~100% of NAV)
+- **Long an SPX put**, struck approximately 5% below spot at the time of the prior quarter's roll
+- **Short an SPX put**, struck approximately 20% below the long put (forming a put-spread tail hedge)
+- **Short an SPX call**, struck approximately 5% above spot at roll time (the call sale partially funds the put-spread)
+
+The result is a "zero-cost" or near-zero-cost structure: a put-spread cushion against the next 5–20% of downside, capped upside at +5%, financed by selling the call. The collar resets each quarterly roll to re-anchor at the new spot.
+
+### Why the strikes matter for the rest of the market
+
+Because the strikes are public, dealers know exactly which SPX strikes JHEQX is structurally **long** (the long put) and **short** (the short put and short call). The dealer counterparties to JHEQX (Goldman Sachs and a rotating panel of others, per JPM disclosures) **must hedge** these positions, and the hedging shows up as:
+
+- **A persistent gamma "wall" at the long-put strike** (typically ~5% below spot at the start of the quarter, drifting in moneyness as spot moves). Dealers are short this put → hedged short stock → as spot approaches the strike from above, the dealer's hedge requirement rises (delta becoming more negative), creating mechanical buying as spot falls into the wall.
+- **A symmetric repeller at the short-call strike** (~5% above spot at roll). Dealers are long the call → as spot rises into the strike, dealer delta rises → dealers sell stock to maintain hedge.
+- **The short put-spread bottom** (~20% below spot at roll) creates a discontinuity in dealer gamma exposure if SPX ever falls that far — beyond that strike, the dealer position is no longer hedging.
+
+The combined effect: JHEQX positioning creates a structural **5% trading range** between the long-put strike and the short-call strike that anchors a meaningful share of dealer gamma exposure for the quarter. SPX dealer-flow forecasts that ignore JHEQX miss this anchor.
+
+### The roll mechanics
+
+On the last business day of each quarterly month (March 31, June 30, September 30, December 31, or the prior business day if those fall on a weekend), JHEQX rolls the entire collar:
+
+1. **Closes the existing collar** at end-of-day prices
+2. **Opens new collar** with strikes set 5% above and below the current spot
+
+The roll is executed by JPM's options desk, primarily via **block trades on Cboe** (the SPX options exchange). The block prints typically clear in the 3:00–4:00 PM ET window of the roll day. Vendors and observers track the announced strikes within hours of the roll.
+
+**The pre-roll positioning effect**: in the 2–3 sessions before the roll, dealers anticipate the new strikes and may begin pre-positioning hedges, especially if the roll moves the strikes meaningfully (e.g., after a strong quarter that pushes the new long-put strike well above the prior one). The post-roll vol curve frequently shows a small but persistent IV concentration at the new strikes within hours of the roll print.
+
+### How to trade it
+
+For a swing trader, JHEQX is information, not an alpha source per se. Three operational uses:
+
+1. **Calibrate dealer-gamma-flip strike forecasts** by including JHEQX positioning in your GEX estimation. The JPM long-put strike is a structural floor below which dealer gamma turns sharply more negative.
+2. **Identify pinning candidates** for the 1–3 days before the quarterly roll. Spot tends to anchor near the prior quarter's short-call strike as the roll approaches and dealer hedging unwinds.
+3. **Avoid fighting the roll-day flow**. The roll prints can move SPX 0.3–0.6% intraday in directions that *seem* counter-intuitive (e.g., SPX selling on a roll day even when the broader tape is bid). The mechanism is dealer hedging unwind on the closed collar, not a directional view.
+
+JHEQX's strikes are reported on most dealer-flow vendor dashboards (SpotGamma, MenthorQ, Convex Maven). The fund's quarterly fact sheet (JPM's own publication) is the primary source.
+
 ## VIX options expiry — the misplaced Wednesday
 
 VIX options and futures **do not** expire with the 3rd-Friday OPEX cycle. They have their own settlement schedule, and getting this wrong is one of the most common mistakes in retail vol trading.
@@ -696,6 +741,88 @@ ETF holders receive dividends on the standard ex-div schedule of the underlying 
 - **DIA**: ex-div *monthly* (Dow Jones component dividends pass through more frequently).
 
 For single-name option holders the ETF ex-div dates are not directly relevant. For ETF option holders the same early-exercise math applies and should be checked, particularly for SPY deep-ITM short calls into the quarterly ex-div date.
+
+## Leveraged and inverse ETF rebalancing — the daily near-close mechanical flow
+
+A subtle but persistent mechanical flow that doesn't fit the calendar-event framework: leveraged and inverse ETFs **rebalance daily** to maintain their stated leverage ratio. The flow is small per name but concentrates in the final 10–15 minutes of trading, where it can move single-stock and sector prices materially on volatile days.
+
+### The mechanic
+
+A 3× leveraged long ETF (TQQQ, SPXL, SOXL, FAS) holds futures or swap exposure equal to **3× current NAV** at the close. After a day's underlying move, the leverage ratio drifts:
+
+- Underlying up 2% → 3× ETF up ~6% → NAV grew, but futures position is now only $\frac{3 \cdot \text{old NAV}}{\text{new NAV}} = \frac{3 \cdot 1.0}{1.06} \approx 2.83\times$ levered. Fund must **buy more futures** to restore the 3× target.
+- Underlying down 2% → 3× ETF down ~6% → futures position is now $\frac{3 \cdot 1.0}{0.94} \approx 3.19\times$ levered. Fund must **sell futures** to reduce leverage.
+
+The general rule: **leveraged ETFs always trade in the same direction as the day's underlying move at the rebalance**. They buy the day's winners and sell the day's losers. Inverse ETFs do the same in the opposite direction, but inverse ETFs are smaller AUM in aggregate.
+
+### The flow magnitude
+
+Aggregate AUM in 2× and 3× leveraged ETFs on US equity exposure was approximately **\$80–\$100B** in 2024–2026, with the largest funds being TQQQ (~\$30B), SOXL (~\$15B), SPXL (~\$10B), TNA (~\$3B), plus a long tail.
+
+The rebalance flow per ETF on a given day:
+
+$$\text{Rebalance flow} \approx (\text{leverage} - 1) \times \text{NAV} \times \text{daily underlying return}$$
+
+So on a 3% NDX up-day, TQQQ's required buy is approximately $2 \times \$30\text{B} \times 0.03 = \$1.8\text{B}$ of NDX-equivalent futures purchased near the close. SOXL on a 5% SOX-up day requires $2 \times \$15\text{B} \times 0.05 = \$1.5\text{B}$ of SOX-component buying. On a coordinated tech-up day with SOX +5%, NDX +3%, NVDA +6%, the combined leveraged-ETF rebalance flow approaches **\$3–\$5B of mechanical near-close buying**, concentrated in the 3:50–4:00 PM ET window.
+
+### Interaction with dealer flow
+
+Leveraged ETF rebalancing is **directionally aligned with the day's move** — same direction as a typical short-gamma dealer book on a directional day. The flows are mechanically additive:
+
+- Day SPX is up 3%: dealers (typically short gamma at a structural strike) are forced buyers; vol-target funds may be buyers (low realized vol); leveraged ETFs are mechanical buyers at close. Combined: amplified close-side rally.
+- Day SPX is down 3%: dealers (same short-gamma) are forced sellers; vol-target funds become sellers (vol-spike trigger); leveraged ETFs are mechanical sellers at close. Combined: amplified close-side decline.
+
+The empirical signature: on directional days with SPX or NDX moves of >2%, the **last 15 minutes** systematically extend the day's move by an additional 30–80bps in the same direction, with the largest extensions on tech-up days when leveraged-ETF concentration is highest. This is well-documented in academic work (Cheng-Madhavan 2009, Tuzun 2014) and is consistent across post-2010 data.
+
+### Single-name effects
+
+The most acute leveraged-ETF rebalancing pressure shows up in single-name semiconductor and tech ETFs (SOXL, TQQQ holdings). On a +6% NVDA day, NVDA-component rebalance flow from SOXL alone can be \$200–\$500M in the closing print, on top of the broad leveraged-ETF rebalance. NVDA closing-auction prints on directional days routinely exceed 5x trailing average closing-volume — leveraged ETFs are a meaningful fraction of that excess.
+
+For a swing trader: avoid market-on-close orders in semis on >3% directional days unless you intend to participate in the leveraged-ETF rebalance flow. Limit orders at the inside before 3:45 ET typically execute at better prices than MOC fills on those days.
+
+## Buyback execution windows, 10b5-1 plans, and lockup expirations — the supply-event calendar
+
+Three categories of mechanical *supply-side* flows that follow corporate-action calendars rather than the index/options calendar. These are smaller per-event than dealer flows but have very different signatures and cumulate to material aggregate flows.
+
+### Buyback execution windows and Rule 10b-18 safe harbor
+
+The SEC's Rule 10b-18 provides a "safe harbor" for corporate buybacks — if the company executes within specific limits (volume, timing, price, single broker), it is presumptively shielded from market-manipulation claims. The relevant constraints:
+
+- **Volume limit**: cannot exceed 25% of the security's ADV in any single day.
+- **Timing**: cannot trade in the opening price formation period (the first 10 minutes), and on most exchanges cannot trade in the last 10 minutes if average volume is below \$1M ADV.
+- **Price**: must be at or below the highest current independent bid or last reported trade.
+- **Single broker per day**: must use one broker for the entire day's program.
+
+**The blackout window**: companies typically suspend buyback execution from approximately **two weeks before earnings through two trading days after** the earnings release, to avoid trading while in possession of material non-public information. The exact window varies by company policy; some use 30-day pre-earnings windows. The aggregate effect across the S&P 500 is that **roughly 50–60% of S&P 500 names are in earnings-blackout simultaneously** in the heavy weeks of any earnings season.
+
+The flow signature: in non-blackout windows, buyback bid is a structural floor. In blackout windows (especially mid-October, mid-January, mid-April, mid-July), the bid is meaningfully reduced. The **post-earnings buyback restart** typically resumes 2–3 sessions after the print, often producing a delayed bid in the affected name.
+
+### 10b5-1 plans — and the December 2022 / February 2023 rule changes
+
+Rule 10b5-1 plans are pre-arranged trading schedules that allow corporate insiders (officers, directors, major shareholders) to trade during what would otherwise be blackout windows. The rule's logic: trades made under a pre-arranged plan, established when the insider didn't possess material non-public information, are presumptively legal.
+
+**The pre-2023 problem**: the rule had no mandatory cooling-off period, no public disclosure of plan adoption, and no limits on plan modifications. Insiders could establish a plan in the morning and begin selling that afternoon. Studies showed insider 10b5-1 sales systematically outperformed simple calendar-time strategies, suggesting plan timing was being chosen with informational advantage.
+
+**The Dec 2022 SEC amendments (effective Feb 27, 2023) introduced**:
+- **Cooling-off period**: officers and directors must wait at least **90 days** (or two business days after the next quarterly earnings release, whichever is later) between adopting a plan and the first trade under it.
+- **Single-trade plans**: only one single-trade plan per 12-month period for officers/directors.
+- **Form 4 disclosure**: trades made under 10b5-1 plans must be flagged on Form 4 with a checkbox.
+- **Quarterly disclosure**: companies must disclose in their quarterly filings (10-Q) whether officers/directors adopted, modified, or terminated 10b5-1 plans.
+- **Officer/director certification**: the insider must certify they don't possess MNPI when adopting the plan.
+
+**The flow consequence**: post-2023, insider sale execution is more *predictable* (90-day-ahead disclosed schedules) and somewhat *reduced* in flexibility (no last-minute plans). For a swing trader watching insider activity on watchlist names, the new disclosure regime makes 10b5-1-driven supply more readable but also less informative as an alpha signal — the market sees the schedule when you do.
+
+### Lockup expirations
+
+For IPO-issued shares, employee/founder/early-investor stakes are typically locked up for **180 days** post-IPO (the standard lockup; some VC-backed names use 365-day lockups, a few use shorter). On the lockup expiration date, billions of dollars of previously-illiquid shares become tradeable.
+
+The empirical pattern: post-2010, lockup expirations on large IPOs produce a **5–15% downside event** in the 1–2 weeks around the expiration, with most of the move happening in the **5 days after** the expiration as locked-up holders begin selling. The signal is most pronounced for IPOs that have rallied substantially in the post-IPO window (more profit-taking pressure) and for names with high insider ownership (more potential supply).
+
+For SPAC mergers, the lockup is typically **365 days post-merger close**, with phased-in releases. Post-2021 SPAC liquidity has been thin enough that even small lockup releases produced material price impact.
+
+The flow timing: vendors maintain calendars of approaching lockup expirations (Renaissance Capital, Refinitiv). For a swing trader, the operational rule: avoid long positions in IPO names approaching the 6-month lockup window unless the thesis specifically accommodates the supply pressure.
+
+
 
 ### Special dividends and lumpy distributions
 
@@ -1738,6 +1865,85 @@ The Treasury auction calendar, the Quarterly Refunding announcements, the FOMC s
 ### To Module 7 (honest verdicts)
 
 The verdict table in this module feeds the consolidated verdict view in Module 7. Specifically, the calendar-flow verdicts here are aggregated with verdicts from other modules to produce an integrated view of which signals are tradeable at which horizon with what edge magnitude.
+
+## The 2026 trader's calendar — single-page reference
+
+Print this. Pin it to the monitor. Cross-reference against your position sizing every Sunday.
+
+| Month | Date | Event | Type | What to watch |
+|---|---|---|---|---|
+| Jan | Wed Jan 21 | VIX expiry | Vol | VIX cash settlement on AM print |
+| Jan | Wed Jan 28 | FOMC rate decision (no SEP) | Macro | Pre-FOMC drift; vanna rally on resolution |
+| Jan | Fri Jan 16 | Monthly OPEX | Options | Charm flow week |
+| Jan | Wed Jan 21–Fri Jan 23 | Q4 earnings cluster begins | Single-name | Vol crush; buyback blackout begins for reporters |
+| Feb | Wed Feb 4 | Quarterly Refunding (Treasury) | Macro | Issuance mix surprise; 10y/30y duration impact |
+| Feb | Wed Feb 18 | VIX expiry | Vol | |
+| Feb | Fri Feb 20 | Monthly OPEX | Options | |
+| Feb | (mid-month) | Insider 10b5-1 plan window opens (90 days post-Q4 earnings) | Supply | Form 4 watch on watchlist names |
+| Mar | Wed Mar 18 | FOMC + SEP + dot plot | Macro | Largest pre-FOMC drift event; SEP regime shift risk |
+| Mar | Wed Mar 18 | VIX expiry | Vol | Wednesday before quarterly OPEX |
+| Mar | Fri Mar 20 | **Quarterly triple-witch OPEX + S&P share/IWF rebalance** | Options + Index | Largest single-day MOC volume of Q1 |
+| Mar | Tue Mar 31 | **EOQ pension rebalance** + **JHEQX collar roll** | Pension + Options | Last-day MOC imbalance; new JPM strikes published |
+| Apr | (mid-month) | Q1 earnings season begins | Single-name | Buyback blackouts cluster |
+| Apr | Wed Apr 15 | VIX expiry | Vol | |
+| Apr | Fri Apr 17 | Monthly OPEX | Options | |
+| Apr | Wed Apr 29 | FOMC (no SEP) | Macro | |
+| Apr | Thu Apr 30 | **Russell rank day** (preliminary lists begin May 22) | Index | Pre-effective accumulation begins |
+| May | Wed May 6 | Quarterly Refunding | Macro | |
+| May | Wed May 20 | VIX expiry | Vol | |
+| May | Fri May 22 | Monthly OPEX + Russell preliminary list publication | Options + Index | Russell front-running window opens |
+| May | Last business day | MSCI Semi-Annual Index Review (SAIR) effective | Index | EAFE/EM weight changes |
+| Jun | Mon Jun 8 | Russell lock-down begins | Index | Front-running heat builds |
+| Jun | Wed Jun 17 | FOMC + SEP + dot plot | Macro | |
+| Jun | Wed Jun 17 | VIX expiry | Vol | |
+| Jun | Fri Jun 19 | **Quarterly triple-witch OPEX + S&P share/IWF rebalance** | Options + Index | |
+| Jun | Mon Jun 22 | First-ever Nasdaq-100 quarterly review effective | Index | NEW for 2026 — front-running uncertain |
+| Jun | Fri Jun 26 | **Russell reconstitution effective close** + JHEQX collar roll (Jun 30 settlement) | Index + Options | Largest US single-day MOC of the year |
+| Jun | Tue Jun 30 | EOQ pension rebalance + JHEQX collar roll | Pension + Options | |
+| Jul | Wed Jul 15 | VIX expiry | Vol | |
+| Jul | Fri Jul 17 | Monthly OPEX | Options | |
+| Jul | Wed Jul 29 | FOMC (no SEP) | Macro | |
+| Jul | (mid-month) | Q2 earnings season begins | Single-name | |
+| Aug | Wed Aug 5 | Quarterly Refunding | Macro | |
+| Aug | Wed Aug 19 | VIX expiry | Vol | |
+| Aug | Fri Aug 21 | Monthly OPEX | Options | |
+| Aug | Last business day | MSCI Quarterly Index Review | Index | |
+| Aug | (Wed–Sat) Late August | Jackson Hole symposium | Macro | Powell speech regime-shift risk |
+| Sep | Mon Sep 14 | Nasdaq-100 quarterly review effective | Index | Second under new methodology |
+| Sep | Wed Sep 16 | FOMC + SEP + dot plot | Macro | |
+| Sep | Wed Sep 16 | VIX expiry | Vol | |
+| Sep | Fri Sep 18 | **Quarterly triple-witch OPEX + S&P share/IWF rebalance** | Options + Index | |
+| Sep | Wed Sep 30 | EOQ pension rebalance + JHEQX collar roll | Pension + Options | Quarter-end balance-sheet effect on dealer capacity |
+| Oct | (mid-month) | Q3 earnings season begins | Single-name | Heavy buyback blackout cluster |
+| Oct | Wed Oct 21 | VIX expiry | Vol | |
+| Oct | Fri Oct 16 | Monthly OPEX | Options | |
+| Oct | Wed Oct 28 | FOMC (no SEP) | Macro | |
+| Oct | Fri Oct 30 | Russell December rank day | Index | NEW for 2026 — first December reconstitution prep |
+| Nov | Wed Nov 4 | Quarterly Refunding | Macro | |
+| Nov | Wed Nov 18 | VIX expiry | Vol | |
+| Nov | Fri Nov 20 | Monthly OPEX | Options | |
+| Nov | Last business day | MSCI Semi-Annual Index Review (SAIR) effective | Index | |
+| Dec | Mon Dec 7–Wed Dec 9 | Russell December preliminary list + front-running | Index | NEW EVENT — uncertain magnitude |
+| Dec | Wed Dec 9 or Dec 16 | FOMC + SEP + dot plot (verify date) | Macro | |
+| Dec | Thu Dec 10–Fri Dec 11 | **Russell December lockdown + first-ever December reconstitution close** | Index | Massive MOC volume; NEW EVENT |
+| Dec | Wed Dec 16 | VIX expiry | Vol | |
+| Dec | Fri Dec 18 | **Quarterly triple-witch OPEX + S&P quarterly rebalance + Nasdaq-100 annual reconstitution MOC** | Options + Index ×2 | **Largest concentrated calendar-flow event of 2026** |
+| Dec | Mon Dec 21 | Nasdaq-100 reconstitution effective open | Index | |
+| Dec | Tue Dec 22–Wed Dec 31 | Holiday-thin liquidity + tax-loss-selling window | Multi | Year-end positioning |
+| Dec | Wed Dec 31 | EOQ pension rebalance + JHEQX collar roll (final 2026) | Pension + Options | |
+
+**Color-coding rule for your printed copy** (use highlighters):
+- **RED**: triple-witch OPEX + Russell + JHEQX (largest concentrated MOC events)
+- **YELLOW**: FOMC weeks (pre-FOMC drift + post-FOMC vanna rally)
+- **GREEN**: monthly OPEX (charm flow + post-OPEX vol expansion)
+- **BLUE**: VIX expiry Wednesdays (intraday vol-of-vol)
+- **GREY**: Treasury auction days, Refunding announcements, MSCI rebalances (smaller but observable)
+
+Two operational rules a calendar-aware trader should apply each Sunday:
+1. **Identify the next 14 days of marked events**. Adjust position sizing on any names with thesis exposure to those events.
+2. **Identify the 7-day windows immediately after each event**. Size up trade ideas that benefit from post-event vol crush, post-OPEX vol expansion, or post-FOMC vanna rally — these are the windows when the calendar produces directional tailwind.
+
+The calendar is not alpha. It is **negative-space discipline**: it tells you when *not* to fight a flow you don't have an edge against. Most retail returns improve from removing bad trades around calendar events, not from adding good trades on them.
 
 ## A final operational synthesis
 

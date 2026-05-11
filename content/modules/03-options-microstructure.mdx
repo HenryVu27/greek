@@ -389,6 +389,32 @@ The takeaway: **net gamma is a sign-sensitive quantity that depends on the OI di
 
 GEX is the most-cited derived quantity in dealer-flow analysis. It is also the most misunderstood. We give the full derivation, then the three conventions in commercial use, then the worked computation, then an honest assessment of the edge.
 
+### Canonical sign-convention table — read before everything else
+
+Every dealer-flow disagreement in this module (and in every public vendor feed) traces back to the same eight-row table. Pin it to your monitor. Most reader confusion in the GEX/VEX/CEX sections comes from forgetting which row of this table the current discussion assumes.
+
+The table assumes the **option's own** gamma/vanna/charm — the values you'd compute from Black-Scholes for the contract itself, irrespective of who holds it. The dealer's **position** value flips sign when the dealer is short, which is what the `sign` column in the GEX/VEX/CEX formulas captures.
+
+| Position | Option Γ | Position Γ | Hedge on ΔS > 0 | Hedge on Δσ > 0 (vanna) | Hedge on Δt > 0 (charm) |
+|---|---|---|---|---|---|
+| Long call | + | + | sell stock (sell rallies) | wing-side: see vanna sign rule | OTM call: buy stock as Δ → 0 |
+| Short call | + | − | buy stock (buy rallies) | wing-side: opposite of long call | OTM call: sell stock as Δ → 0 |
+| Long put | + | + | sell stock (sell rallies) | wing-side: see vanna sign rule | OTM put: sell stock as &#124;Δ&#124; → 0 |
+| Short put | + | − | buy stock (buy rallies) | wing-side: opposite of long put | OTM put: buy stock as &#124;Δ&#124; → 0 |
+| Long stock | n/a | n/a | n/a (already linear) | n/a | n/a |
+| Short stock | n/a | n/a | n/a | n/a | n/a |
+| Long underlying-future | n/a | n/a | n/a | n/a | n/a |
+| Short underlying-future | n/a | n/a | n/a | n/a | n/a |
+
+**Vanna sign rule** (used in both vanna columns above): vanna of the *option* is $-e^{-q\tau}\phi(d_1)\,d_2/\sigma$, so it is **positive on the high-strike side** (K > S, where d₂ < 0) and **negative on the low-strike side** (K < S, where d₂ > 0). For a dealer position, multiply by −1 if dealer is short.
+
+**Convention pairings** (which row applies when computing aggregate dealer flow):
+- **SqueezeMetrics convention** (default for retail-dominated single names like NVDA, TSLA, meme stocks): assume dealer is **long all puts** and **short all calls**. End-users buy upside calls; some sell puts to collect premium that dealers absorb on the long side.
+- **Hedger convention** (default for index products like SPX, SPY, RUT): assume dealer is **short index puts** (institutional hedgers buy protection from dealers) and **long index calls** (overwriting and structured-product flow leaves dealers long upside).
+- **Mixed empirical convention** (used by some practitioner shops): infer the dealer side per-strike from observed open-interest *changes* over the past N days — calls bought heavily by retail = dealer short; puts bought heavily by institutions = dealer short. More accurate but requires daily OI-change data.
+
+Below, every section that talks about flow direction will name the convention it's using. If you are reading a vendor feed and disagree with our conclusions, the disagreement is almost certainly a convention difference — find which row of this table the vendor is using before assuming an error.
+
 ### Definition (SqueezeMetrics convention)
 
 For a single underlying with spot $S$, dealer gamma exposure at strike $K$ is:
@@ -402,7 +428,7 @@ $$\text{GEX}_{\text{total}} \;=\; \sum_{K} \text{GEX}(K)$$
 **Term-by-term:**
 
 - $m$ = contract multiplier (100 for SPX/SPY/single-name US options; 1000 for some futures options; check the underlying).
-- $S^2$ = spot squared. The $S$ converts gamma-per-share to gamma-per-1%-move (since \1\% = 0.01 \cdot S$); the second $S$ converts *delta* to *dollar delta*. So the product $S^2 \cdot 0.01 \cdot \Gamma$ is in units of *dollars of delta change per 1% move in spot*.
+- $S^2$ = spot squared. The $S$ converts gamma-per-share to gamma-per-1%-move (since $1\% = 0.01 \cdot S$); the second $S$ converts *delta* to *dollar delta*. So the product $S^2 \cdot 0.01 \cdot \Gamma$ is in units of *dollars of delta change per 1% move in spot*.
 - $\Gamma$ = Black-Scholes gamma per share at strike $K$, time $\tau_i$, vol $\sigma_i$. Use the actual market IV at the strike (skew-adjusted).
 - $\text{OI}_i$ = open interest in contract $i$.
 - $\text{sign}_i$ = $+1$ if dealers are *long* the contract, $-1$ if *short*. The SqueezeMetrics convention sets $\text{sign} = -1$ for all calls and $+1$ for all puts.
@@ -669,14 +695,14 @@ For each strike $K$: flow per option = $-1 \times m \times \text{Vanna} \times \
 - $K = 4700$: per option = $-(-1)(100)(-0.020)(-0.01) = +0.020$ shares
 - $K = 4800$: per option = $+0.027$ shares
 - $K = 4900$: per option = $+0.018$ shares
-- $K = 5000$: per option = \/tmp/esc.pl$
+- $K = 5000$: per option $\approx 0$ shares (ATM: $d_2 \approx 0$, so vanna $\approx 0$)
 
 **Per 3-vol-point drop**: multiply by 3.
 
 - $K = 4700$: per option = $+0.060$ shares; for 80k OI = $+4{,}800$ shares
 - $K = 4800$: per option = $+0.081$ shares; for 120k OI = $+9{,}720$ shares
 - $K = 4900$: per option = $+0.054$ shares; for 150k OI = $+8{,}100$ shares
-- $K = 5000$: \/tmp/esc.pl$
+- $K = 5000$: per option $\approx 0$; ATM contributes negligibly to vanna flow
 
 **Total flow**: $\approx +22{,}600$ SPX-equivalent shares to *buy* across the book on this stylized OI for a 3pt vol drop. At $S = 5{,}000$, that is **$\approx \$113\text{M}$ of mechanical dealer buying** in the 30–60 minutes following the vol-crush event.
 
@@ -829,6 +855,28 @@ IV varies across expiries at any fixed moneyness. The two regimes:
 
 VIX (30-day SPX implied vol) vs VIX3M (3-month) is the most-watched ratio. **VIX/VIX3M > 1.0 = backwardation = stress regime.** Below 0.85 = strong contango = complacent regime. Most of the time the ratio sits in $[0.85, 1.0]$.
 
+### Forward implied vol — what the term structure actually trades
+
+A common confusion: VIX3M is *not* "the market's expectation of vol from month 1 to month 3." It is the implied vol of a 3-month variance swap, which prices the *full* variance from now to 3 months out. To extract what the market is actually pricing for the period *between* two future dates, you need to compute **forward implied variance**.
+
+Given two expiries $\tau_1 < \tau_2$ at the same strike (or for VIX-style indices, two same-strike-equivalent term-structure points), the forward variance $\sigma_{\text{fwd}}^2$ from $\tau_1$ to $\tau_2$ satisfies:
+
+$$\sigma_{\text{fwd}}^2 \cdot (\tau_2 - \tau_1) \;=\; \sigma_2^2 \cdot \tau_2 \;-\; \sigma_1^2 \cdot \tau_1$$
+
+So:
+
+$$\sigma_{\text{fwd}}^2 \;=\; \frac{\sigma_2^2 \tau_2 - \sigma_1^2 \tau_1}{\tau_2 - \tau_1}$$
+
+**Worked example.** SPX 30-day IV (≈ VIX) = 16%; 90-day IV (≈ VIX3M) = 18%. Forward variance from day 30 to day 90 (60-day period):
+
+$$\sigma_{\text{fwd}}^2 = \frac{0.18^2 \cdot 90/365 - 0.16^2 \cdot 30/365}{60/365} = \frac{0.00799 - 0.00210}{0.1644} = 0.0358$$
+
+So $\sigma_{\text{fwd}} \approx 18.9\%$ — the market is pricing roughly 19% vol for the period 30 to 90 days out. That's higher than the front-month 16%, telling you the term structure is upward-sloping (contango) and the market expects vol to *rise* between months 1 and 3.
+
+**Why this matters operationally.** Calendar spreads (long a longer-dated option, short a shorter-dated option at the same strike) are essentially a trade on forward vol — you make money if realized vol from now-to-near-expiry is *lower* than the front-month IV implies, and the longer-dated leg holds its forward-vol pricing. Dealers think in forward variance, not in spot IV; vendor headlines that say "VIX3M too high vs VIX, so calendar spreads are attractive" are translating this exact computation.
+
+**The flat-curve illusion.** When VIX = VIX3M = 16%, naive intuition says "forward vol = 16%." But this is only true if the curve is *exactly* flat. If VIX = 16.0% and VIX3M = 16.5%, the forward 30-90 day vol is ≈ 16.7% — meaningfully higher than VIX3M itself, because the front 30 days (priced at the lower VIX) absorbs more of the 90-day variance than the back 60 days. Always compute the forward; do not eyeball it.
+
 ### The full surface and SVI parameterization
 
 The complete IV surface $\sigma(K, \tau)$ is a 2D function. Dealers fit parameterized models for tractability and arbitrage-free interpolation. The Stochastic Volatility Inspired (SVI) parameterization (Gatheral 2004) is the most widely used for a single-expiry slice:
@@ -951,6 +999,62 @@ The single-expiry formula above is the *building block*: the full Cboe VIX metho
 
 The trader implication: **VIX is a wing-weighted measure**. Watching VIX without watching the ATM IV separately misses the structure of vol moves. Pre-2018 these moved together; post-2018 (and especially post-2022 with 0DTE), they decouple regularly.
 
+### Static variance-swap replication — why the wing weighting
+
+Promised above: a 30-second derivation of why the VIX formula has the form it has. The result (Carr-Madan 1998, Demeterfi-Derman-Kamal-Zou 1999) is that the *fair value of a variance swap* equals a continuum-strike portfolio of OTM options with weighting $1/K^2$ — exactly the kernel the VIX uses.
+
+**Setup.** A variance swap pays $\sigma_R^2 - K_{\text{var}}$ at expiry, where $\sigma_R^2$ is realized variance over the swap's life and $K_{\text{var}}$ is the agreed strike. To price the swap fairly we need to replicate $\sigma_R^2$ statically using vanilla options.
+
+**The replication identity.** For a payoff $f(S_T)$ that is twice-differentiable in $S$, integration by parts twice yields
+
+$$f(S_T) \;=\; f(S_0) + f'(S_0)(S_T - S_0) + \int_0^{S_0} f''(K) (K - S_T)^+ dK + \int_{S_0}^\infty f''(K) (S_T - K)^+ dK$$
+
+That is: any twice-differentiable terminal payoff equals a constant + a linear stock position + a portfolio of OTM puts (struck below $S_0$) and OTM calls (struck above $S_0$), each weighted by the *second derivative* of the payoff at that strike. This is the **Carr-Madan static replication formula**.
+
+**Apply to the log payoff.** For a continuously-monitored variance swap, the log-payoff $f(S_T) = -\ln(S_T/S_0)$ has $f''(K) = 1/K^2$. So replicating the log-payoff requires options weighted by $1/K^2$. The swap-fair-value computation then telescopes (using Itō to convert log-payoff variance into integrated $\int_0^T \sigma_t^2 \, dt$), giving the variance-swap fair value as a $1/K^2$-weighted integral over OTM option prices.
+
+The VIX formula is the discretized, time-weighted-to-30-day version of this same integral. The wing-weighted shape isn't a heuristic — it's the unique kernel that makes the static-replication math work out for the log-payoff, and the log-payoff is what links option prices to realized variance via Itō.
+
+**Why this matters operationally.** Three implications:
+1. The VIX is a *replicable* number — there is an actual portfolio of SPX options that, if held to expiry and dynamically delta-hedged in the underlying, returns close to (1/τ) × ∫σ² dt. This is what variance-swap dealers actually trade.
+2. The wing options dominate the VIX even though they have small Black-Scholes vega individually. Move a 5%-OTM strike's IV by 1 vol point on the 30-day SPX chain and you move VIX by ~5–10× more than moving an ATM strike's IV by the same 1 vol point.
+3. The discrepancy between VIX² and the true variance-swap fair value (the convexity adjustment, ~0.5–1.0 vol points in normal regimes) is the well-known **VIX-vs-variance-swap basis** that some volatility-arb desks trade.
+
+## Index option settlement — AM/PM, exercise, and the SPX-vs-SPY tax wedge
+
+Settlement mechanics determine *who actually pays whom and when* on expiry. For a swing trader, three distinctions matter: AM vs PM settlement, cash vs physical settlement, and the Section 1256 tax wedge that explains why institutional flow concentrates in SPX over SPY.
+
+### AM-settled vs PM-settled SPX
+
+SPX has two parallel settlement regimes, and getting them mixed up is the most common operational error in retail vol trading.
+
+- **AM-settled SPX** (the original "monthly" SPX): expires on the third Friday of the month, but the **last trading day is the prior Thursday close**. Settlement value is the **SET print** computed Friday morning from the opening prices of all S&P 500 constituent stocks (the "Special Opening Quotation"). The SET print is a calculated number, not a tradeable price — it can deviate materially from Friday's regular open, especially on imbalance-driven days. SPX monthly options use this convention.
+- **PM-settled SPX** (introduced for weeklies and 0DTEs): expires at the regular Friday (or Monday/Tuesday/Wednesday/Thursday) cash close, settled on the closing print. SPXW (weeklies) and all 0DTE SPX options are PM-settled.
+
+**Why this matters.** On the third Friday of every month, you have the AM-settled monthly chain *and* the PM-settled weekly chain expiring on the same nominal date but with **different settlement values**. A trader who buys an AM-settled put thinking they have downside protection through Friday's close is wrong — protection ends at Thursday's close, and the SET print on Friday morning could move materially against them with no opportunity to react.
+
+The Thursday-night gap risk on AM-settled options is a real phenomenon: dealers hedge AM-settled positions through Thursday close, then face the Friday-morning SET print as an unhedgeable jump risk overnight. This shows up empirically as an elevated Wednesday-Thursday vol-of-vol around monthly OPEX as dealers re-hedge the position they cannot maintain overnight.
+
+### SPX vs SPY — settlement and tax differences
+
+Both products track the S&P 500, but they differ on three dimensions that drive who trades which.
+
+| Dimension | SPX | SPY |
+|---|---|---|
+| Style | European (no early exercise) | American (early exercise possible) |
+| Settlement | Cash | Physical (deliver/receive 100 shares of SPY) |
+| Multiplier | 100 × index | 100 × ETF price (~10× smaller notional) |
+| Tax (US) | Section 1256: 60% LTCG / 40% STCG regardless of holding period | Standard equity options: holding period determines LTCG/STCG |
+| Settlement timing | AM (monthlies) or PM (weeklies/0DTEs) | PM only |
+| Early-exercise risk | None | Real — short calls assigned overnight if dividend-bearing day approaches |
+| Pin risk | Standard (cash-settled at one price) | Higher — assignment of physical shares creates next-day delta exposure |
+
+**The Section 1256 tax wedge** is the single biggest reason institutional vol flow concentrates in SPX over SPY. A high-frequency vol seller running 200 round-trips per year on SPY pays short-term capital gains on essentially all P&L (any loss-side carry is also short-term). The same trader running SPX gets the 60/40 blend by statute. On a million-dollar P&L year, the after-tax difference can exceed $100k.
+
+**The early-exercise risk on SPY** is the operational reason retail vol traders prefer SPX. Short SPY calls going into ex-dividend dates can be assigned overnight (a rational counterparty exercises early to capture the dividend), leaving you short stock the next morning instead of long an option position. SPX cannot be assigned this way — European style means exercise only at expiry.
+
+For a swing-to-options trader, the practical implication: prefer SPX for index vol expressions if your account tier and cash-settlement preferences allow it; use SPY only when the smaller notional matches your sizing.
+
 ## 0DTE — the post-2022 regime change
 
 Zero-day-to-expiry options on SPX/SPY have transformed market structure in ways that compound everything else in this module. We give the timeline, the math of why 0DTE is mechanically different, the empirical evidence, and the implications for swing trading.
@@ -984,7 +1088,7 @@ $$\Gamma(S, K=S, \tau, \sigma) \;=\; \frac{e^{-q\tau}\,\phi(0)}{S\,\sigma\,\sqrt
 
 As $\tau \to 0$, $\Gamma \to \infty$. A 0DTE ATM SPX call has gamma 5–10× larger than a 7-day ATM call at the same strike, and 30–50× larger than a 30-day ATM call.
 
-**Reason 2 — Charm diverges as \1/\tau$ near ATM at expiry.**
+**Reason 2 — Charm diverges as $1/\tau$ near ATM at expiry.**
 
 For a 0DTE option in the morning, charm flow can be the largest source of dealer hedging activity that day. The integrated charm flow over a single 0DTE session can dwarf the integrated 7-day charm flow over a week.
 
@@ -1104,13 +1208,13 @@ Three reasons:
 
 **Setup**: NVDA monthly OPEX. Spot $S = \$1{,}450$. OI distribution shows a massive concentration at $K = \$1{,}500$ (450k call OI from a recent earnings-call buying spree, much of which is retail-bought from dealers via PFOF). Other OI is spread thinly across 1300, 1400, 1500, 1600.
 
-**Dealer position assumption**: short the \1500 calls (retail bought from dealers). Dealer is **short gamma at \1500**.
+**Dealer position assumption**: short the \$1{,}500 calls (retail bought from dealers). Dealer is **short gamma at \$1{,}500**.
 
-Wait — this is the *opposite* of the canonical pinning setup. Short gamma at the strike means dealer hedging is *destabilizing* near the strike, not stabilizing. As spot approaches \1500 from below, dealer needs to *buy* (they're short calls; deltas rising; need more long hedge); spot accelerates upward. If spot pierces \1500 and starts to fall back, dealer needs to *sell* (deltas falling; reduce hedge); spot accelerates downward.
+Wait — this is the *opposite* of the canonical pinning setup. Short gamma at the strike means dealer hedging is *destabilizing* near the strike, not stabilizing. As spot approaches \$1{,}500 from below, dealer needs to *buy* (they're short calls; deltas rising; need more long hedge); spot accelerates upward. If spot pierces \$1{,}500 and starts to fall back, dealer needs to *sell* (deltas falling; reduce hedge); spot accelerates downward.
 
-So in this configuration, the "pinning" narrative *reverses* — the high-OI strike becomes a *repeller*, not an attractor. NVDA can *gap through* the \1500 strike because dealer hedging amplifies rather than dampens.
+So in this configuration, the "pinning" narrative *reverses* — the high-OI strike becomes a *repeller*, not an attractor. NVDA can *gap through* the \$1{,}500 strike because dealer hedging amplifies rather than dampens.
 
-**Contrast**: if instead the \1500 OI were dealer-long (say 450k put OI from institutional hedging), dealer is long gamma → buys dips, sells rallies → spot anchored to \1500. This is the classic pinning.
+**Contrast**: if instead the \$1{,}500 OI were dealer-long (say 450k put OI from institutional hedging), dealer is long gamma → buys dips, sells rallies → spot anchored to \$1{,}500. This is the classic pinning.
 
 **The lesson**: pinning vs anti-pinning depends on the *sign* of dealer gamma at the strike, which in turn depends on who's holding the OI (institutional hedgers vs retail speculators). The "high OI strike → pinning" rule is too coarse; you need to know the *position* of the dealer at the strike.
 
@@ -1226,7 +1330,7 @@ Why wholesalers compete fiercely for retail PFOF flow despite the rebates they p
 | Hedging cost (estimated) | \$0.02–\$0.08 |
 | **Wholesaler's net P&L per contract** | \$0.03–\$0.20 |
 
-On 1M contracts/day average for a major wholesaler, the per-contract margin compounds to \0K–\00K/day for that single product line. Annualized across the full options PFOF business, the major wholesalers each earn \00M–\00M/year from options PFOF specifically. This is why PFOF is structurally durable — it's profitable even with the broker rebates priced in.
+On 1M contracts/day average for a major wholesaler, the per-contract margin compounds to \$30K–\$200K/day for that single product line. Annualized across the full options PFOF business, the major wholesalers each earn \$100M–\$500M/year from options PFOF specifically. This is why PFOF is structurally durable — it's profitable even with the broker rebates priced in.
 
 ### The 2024–2025 PFOF rule changes
 
@@ -1359,6 +1463,53 @@ If realized correlation < implied correlation, dispersion profits. The expected 
 The 2024–2025 underperformance is the structural story. Several large dispersion books either restructured (reweighting toward equal-weight rather than market-cap-weight) or shut down (some prop desks).
 
 {/* CHART_NEEDED: name="Implied correlation COR3M time series 2020-2025", description="Line chart of Cboe COR3M with overlay of dispersion trade hypothetical P&L, showing 2024-2025 P&L crash", inputs="Cboe COR3M historical, single-name vs index variance decomposition" */}
+
+## CTA, vol-target, and risk-parity flows — the non-dealer flow that interacts with dealer hedging
+
+Dealer hedging is the largest *option-driven* flow on US equities, but it is not the largest mechanical flow overall. A trio of systematic-allocation strategies — **CTA momentum**, **vol-target funds**, and **risk-parity** — collectively run several hundred billion dollars in equity exposure and rebalance mechanically in response to realized vol, price momentum, and cross-asset volatility. Their flows are not gamma-driven, but they correlate with dealer flow in ways that **amplify or offset** the dealer signal — sometimes catastrophically. Understanding them is essential for reading the dealer-flow framework correctly in stressed regimes.
+
+### Vol-target funds — the mechanical-leverage feedback loop
+
+A vol-target fund holds a fixed *vol budget* and varies its equity exposure to hit that budget. The rule is mechanical:
+
+$$\text{Equity allocation}_t = \text{base exposure} \times \frac{\sigma_{\text{target}}}{\sigma_{\text{realized}, t}}$$
+
+So if a fund targets 10% annualized vol on its equity sleeve, and trailing 20-day realized vol on SPX is 10%, allocation = 100%. If realized vol rises to 15%, allocation drops to 67% — the fund **mechanically sells equity** to reduce risk. If vol drops to 7%, allocation rises to 143% (using futures or borrowing) — the fund **buys**.
+
+Industry estimates (JP Morgan QDS, Goldman GMS) put vol-target AUM in 2024–2026 at **\$300–\$500B** in equity exposure. The full allocation typically rebalances over 5–10 sessions for institutional smoothing, but the *direction* of the flow is mechanically determined by realized vol changes.
+
+**The feedback loop with dealers**: when SPX has a large down day, realized vol spikes, vol-target funds sell. Their selling adds to negative-GEX dealer amplification (dealers were already selling to hedge short-gamma positions). The combined flow is mutually reinforcing — vol up → vol-target sells → spot down → dealer sells more → vol up further. This is the **vol-target / dealer-flow doom loop** that drove the August 5, 2024 yen-carry-unwind cascade and parts of the February 2018 Volmageddon episode.
+
+The same loop runs in reverse on rallies: realized vol drops, vol-target buys, dealer-long-gamma sells, but dealer selling is muted by long-gamma absorption, so the buying dominates and the rally accelerates. This is part of the "everything melts up on quiet days" phenomenon.
+
+### CTA momentum — the trend-following flow
+
+Trend-following CTAs run roughly **\$300–\$400B** in global futures, with 30–50% typically in equity index futures (mostly ES, but also Nikkei, Euro Stoxx). Position sizing is signal-strength-weighted: when SPX is in a strong upward trend, CTAs are long ES near their position limits; when SPX trend signals reverse, CTAs unwind and short.
+
+The flow is **not strictly mechanical** — different CTA shops use different lookback windows (typically a blend of 1m/3m/12m momentum signals) — but the *aggregate* CTA position is highly inferable from publicly available trend metrics. Goldman GS Macro Hedge tracking and Société Générale's CTA Trend Index publish proxy CTA-position estimates daily; these are reasonably well-correlated with the actual aggregate position.
+
+**The interaction with dealer flow**: in extended low-vol uptrends, CTAs and vol-target funds are *both* long and dealers are typically long-gamma (positive GEX), so dealer flow stabilizes and CTA/vol-target flow accelerates the trend. This is the typical 2017 / mid-2021 / late-2024 melt-up regime.
+
+The **break** comes when realized vol spikes from a benign level: CTAs hit stop-loss thresholds and unwind, vol-target funds reduce on the realized-vol jump, and dealer-long-gamma absorption may not be enough to offset the combined selling. The transition from a stable +GEX low-vol regime to a -GEX high-vol regime can be near-instantaneous if all three pools flip simultaneously.
+
+### Risk-parity — the cross-asset multiplier
+
+Risk-parity funds (Bridgewater All Weather and analogues, plus a long tail of replicators) target *equal risk contribution* from equities, bonds, commodities, and inflation-linked assets. When **cross-asset correlations** rise (e.g., bonds and equities both selling off, as in 2022), risk-parity total risk rises, and the funds reduce leverage across all asset classes simultaneously. AUM in pure risk-parity is ~\$200–\$300B but the framework influences another \$500B+ of "risk-parity-like" allocations.
+
+The flow that matters for equity: risk-parity *deleveraging events* (vol regime shifts that breach risk budgets) produce simultaneous selling in equity, bond, and commodity futures. The Q1 2018 unwind, the March 2020 COVID liquidation, and the September 2022 gilt episode all featured risk-parity deleveraging as a contributing flow.
+
+**For a swing trader reading dealer flow**: in normal regimes, risk-parity is a quiet long-only investor whose flow is dwarfed by dealer hedging and direct asset-allocation flow. In *deleveraging* regimes (rare — every 2–4 years on average), risk-parity becomes a dominant sell flow that overwhelms dealer signal entirely. The diagnostic: if VIX is rising *and* MOVE (rates vol) is rising *and* USD is bid, risk-parity is likely in or near a deleveraging window, and dealer-flow forecasts should be discounted.
+
+### Putting it together — the four-flow framework
+
+The complete intraday flow picture for SPX includes:
+
+1. **Dealer gamma/vanna/charm hedging** (the main subject of this module)
+2. **Vol-target rebalancing** (responsive to realized vol)
+3. **CTA momentum positioning** (responsive to trend signals)
+4. **Risk-parity allocation** (responsive to cross-asset vol regime)
+
+In normal regimes (1) dominates intraday and (2)–(4) contribute background. In stress regimes (1) can be overwhelmed by (2)–(4) acting together. The dealer-flow framework forecasts well in normal regimes and poorly in stress; the diagnostic for "are we in a stress regime?" is the joint behavior of equity vol, rate vol, and FX, not the dealer-flow inputs alone.
 
 ## Cross-product flow propagation
 
@@ -1720,7 +1871,7 @@ The opposite mistake. Trader buys SPX puts as a "tail hedge" or speculation in (
 - Low IV regime means VRP is extracting maximum premium; long vol is paying the premium with nothing to harvest.
 - Charm and theta accelerate the bleed; over a 30-day hold the long-vol position can lose 60-80% even with no spot move.
 
-**Concrete example**: trader buys 100 SPX 30-day puts at $K=4{,}900$ for $\$15$ each, total cost $\$15{,}000$. Spot is \{,}000$, IV $= 14\%$. Over 30 days in a (+gamma, low vol) regime, spot drifts to \{,}050$, IV drops to \12\%$. Put value drops to $\sim \$4$, total $\$4{,}000$. Loss = $\$11{,}000$ on a $\$15{,}000$ position = -73%.
+**Concrete example**: trader buys 100 SPX 30-day puts at $K=4{,}900$ for $\$15$ each, total cost $\$15{,}000$. Spot is $5{,}000$, IV $= 14\%$. Over 30 days in a (+gamma, low vol) regime, spot drifts to $5{,}050$, IV drops to $12\%$. Put value drops to $\sim \$4$, total $\$4{,}000$. Loss = $\$11{,}000$ on a $\$15{,}000$ position = -73%.
 
 Repeat 4× a year as "tail insurance" and the bleed compounds to $\sim 90\%$ of capital allocated to the hedge over a year. The "insurance" pays out only on rare regime transitions; in steady state it's negative carry.
 

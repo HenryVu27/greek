@@ -146,9 +146,56 @@ As of May 8, 2026: 10y TIPS at 1.90%, 10y breakeven near 2.4%, 5y5y forward infl
 The discipline: pull 10y TIPS yield, 2y nominal yield, 5y5y forward inflation breakeven, and the SOFR forward curve every Sunday. Compute the change vs prior week, vs one month ago, vs three months ago. Look for acceleration in any direction. **The change of the change matters more than the level.** A 10y TIPS that goes from 1.90% to 2.00% in a week is a regime-shift candidate; a 10y TIPS at 2.00% that has been there for two months is the prevailing regime.
 </Callout>
 
-### The yield curve as a recession signal
+### The post-LIBOR rate corridor — SOFR, IORB, ON RRP, and the Discount Window
+
+The Fed steers short-term rates within a corridor defined by four administered rates. Understanding this corridor is essential for reading any short-rate signal in 2024–2026.
+
+- **IORB (Interest On Reserve Balances)**: rate the Fed pays banks on reserves held at the Fed. Acts as the **soft floor** on bank-to-bank rates — no bank should lend reserves below IORB because they could earn IORB risk-free at the Fed. As of May 2026: IORB = 3.40%.
+- **ON RRP (Overnight Reverse Repo)**: rate the Fed pays *non-bank* counterparties (money market funds especially) for parking cash overnight. Acts as a **soft floor** on money-market rates. Set ~10bp below IORB. As of May 2026: ON RRP = 3.30%.
+- **Fed funds target range (DFEDTARU upper bound, DFEDTARL lower bound)**: the explicit policy target. The Fed manages other tools to keep the effective fed funds rate inside this range. As of May 2026: 3.50%–3.75%.
+- **Primary credit (discount window)**: the **soft ceiling** — banks borrowing from the Fed via the discount window pay this rate; sets a ceiling on bank-funding costs. As of May 2026: 3.75% (= top of fed funds range, post-2022 reform; was previously 50bp above).
+
+**Where SOFR sits in this corridor**: SOFR (Secured Overnight Financing Rate) is the secured-rate-market overnight rate, computed as the volume-weighted median of repo transactions on the prior business day. SOFR is technically *not* the policy rate, but it is the de facto benchmark for derivatives and floating-rate notes post-LIBOR. SOFR typically trades within a few basis points of IORB.
+
+**The regime signals from the corridor**:
+- SOFR > IORB by > 5bp persistently → **reserve scarcity**. The system is short reserves; QT may have run too far. Fed has historically responded with ad-hoc repo operations (Sep 2019) or balance-sheet expansion. Watch for; rare but consequential.
+- ON RRP take-up dropping toward zero → reserves are draining; QT may need to slow. The Fed has been carefully managing this through 2024–2026 by reducing the QT cap.
+- Fed funds effective rate *outside* the target range → policy implementation breakdown. Vanishingly rare; would be major news.
+
+**Why this matters for swing trading**: in a normal regime the corridor is a background detail. In a stress regime the corridor inverts (SOFR > IORB) and signals an imminent Fed response. The 2019 repo blowup, the March 2020 funding stress, and several quarter-end stress windows in 2018–2019 all showed up first in the corridor. **Add SOFR-IORB spread to your weekly Sunday macro check** alongside the FedWatch curve.
+
+**Free data**: all four rates publish daily on the New York Fed's website at `https://www.newyorkfed.org/markets/desk-operations/`. Historical series available on FRED: `IORB`, `RRPONTSYD` (volume), `SOFR`, `DFEDTARU`, `DFEDTARL`, `DPCREDIT`.
+
+### Yield curve recession signals — 2s10s, 3m10y, and the Sahm rule
 
 The 2y/10y nominal Treasury yield curve is the most-cited recession indicator in financial markets. The empirical regularity: when 2y > 10y (the curve inverts), a recession typically follows 6-24 months later. The 2007-2009 recession was preceded by inversion in mid-2006; the 2020 recession was preceded by inversion in mid-2019; the much-anticipated 2023-2024 recession after the 2022-2023 inversion **did not arrive** — the soft landing.
+
+**The 3m10y curve — the NY Fed's preferred indicator.** Estrella-Mishkin (the foundational work on yield-curve recession prediction) found the **3m10y spread** (10-year Treasury yield minus 3-month bill yield) to be a *better* recession predictor than 2s10s. The mechanism: 3m more directly reflects current Fed stance (no term premium); 10y reflects long-run expectations. When 10y < 3m, the bond market is pricing meaningful Fed cuts (= bond market expects a recession), which is exactly the signal you want.
+
+NY Fed publishes a **recession probability model** based on the 3m10y curve at `https://www.newyorkfed.org/research/capital_markets/ycfaq`. As of early 2026: the model probability is approximately 25%, down from peaks above 60% in late 2023.
+
+**The Sahm rule.** The Sahm rule (Claudia Sahm, 2019) is a labor-market recession indicator that triggered in 2024 and produced a brief 2024 recession scare. The rule:
+
+> **Triggers when the 3-month moving average of the unemployment rate rises 0.50 percentage points above its trailing 12-month low.**
+
+The Sahm rule has perfect historical accuracy (no false positives in US data since 1948). It triggered in July 2024 (3m-MA hit 4.13% vs trailing 12m low of 3.50%, a +0.63 spread), but the recession indication did *not* materialize — the labor market softened without recessing, partly attributed to immigration-driven labor supply rather than job loss.
+
+**Sahm herself has noted the 2024 trigger may have been a false positive due to supply-side labor shifts**. The rule's reliability post-COVID is contested. Treat current Sahm-rule readings with caveats: a fresh re-trigger after a release would still warrant attention; the existing 2024 trigger has been partially "revoked" by subsequent labor-market resilience.
+
+**Free data**: Sahm rule is published as FRED series `SAHMREALTIME` (real-time, vintage-aware) and `SAHMCURRENT` (current-vintage).
+
+### ISM, claims, and the Conference Board LEI
+
+Three other widely-followed labor and activity indicators:
+
+- **ISM Manufacturing PMI** (released first business day of each month, 10:00 ET): diffusion index of US manufacturing activity. Above 50 = expansion; below 50 = contraction. **Below 47 for 3+ months historically presages recession** (with exceptions in 2015–2016 and 2024 manufacturing slumps that didn't translate to broad recession).
+- **ISM Services PMI** (third business day): same construction for services. Services is ~70% of US GDP, so Services PMI is more important than Manufacturing for recession indication. Below 50 for 2+ months is a serious warning.
+- **Initial unemployment claims** (Thursday, 8:30 ET): weekly count of new unemployment insurance filings. Trend rising above 250k = labor softening; sustained above 300k = recession-consistent.
+- **Conference Board Leading Economic Index (LEI)**: composite of 10 leading indicators. **Six consecutive months of decline** has historically signaled recession with ~12-month lead. The LEI declined for 22 months from mid-2022 through early 2024 without recession — the longest false signal in the index's history, attributed to atypical post-COVID dynamics.
+
+**For 2026**: the ISM Services has been hovering 50–52 (modest expansion); claims have been 220–240k (normal); LEI resumed declines in mid-2025 (mixed signal). None is screaming recession; none is convincingly clear of recession risk. Triangulate across all four for the cleanest read.
+
+**Free data**: ISM publishes via subscription but headline numbers free at release. Claims at FRED `ICSA`. LEI from Conference Board (subscription) but headline free at release.
 
 For the May 2026 regime: the 2y/10y is approximately +30 to +50 bp (positive slope), having steepened back from the deep inversion of 2022-2024. The bear-steepening (long end rising faster than short end) and bull-steepening (short end falling faster than long end) regimes have alternated through 2025-2026.
 
@@ -243,6 +290,40 @@ The link to credit is therefore mostly through **risk regime, not direct funding
 <Callout variant="verdict" title="Credit spreads as a leading indicator">
 HY OAS in its top quartile (above ~5.5%) is one of the highest-information macro warnings for equity drawdowns. **The signal is most actionable for de-grossing into a known stress regime, less actionable for re-entering** — credit can stay tight while equity makes new highs for years. Use credit weakness to defend your book; do not use credit tightness as confirmation to add risk.
 </Callout>
+
+### Sub-baskets — CCC vs BB, distress ratio, CDX HY/IG basis
+
+Aggregate HY OAS hides important within-credit detail. Three sub-basket signals carry information beyond the headline spread:
+
+- **CCC vs BB ratio**: within HY, CCC is the lowest-rated tier; BB is the highest. Their *spread ratio* (CCC OAS / BB OAS) widening signals stress is pricing through quality tiers — credit investors are demanding more compensation per unit of risk on the riskier names. CCC/BB ratio above 3.5–4× has historically marked credit-cycle inflections.
+
+- **Distress ratio**: % of the HY universe trading at OAS > 1000bp ("distressed"). Above 5% = stress regime starting; above 10% = severe stress; above 20% = systemic credit-cycle inflection (March 2020 reached 30%+ briefly). The distress ratio leads ratings downgrades by 3–6 months, providing a forward view on the credit cycle.
+
+- **CDX HY vs IG basis**: the CDX HY index (5-year credit-default-swap basket) and CDX IG index trade actively. The *ratio* of HY-index spread to IG-index spread is normally 6–10×. When the ratio compresses (HY rising less than IG would suggest, or vice versa), it indicates positioning crowding in one of the indices — often pre-stress signal that institutions are over-positioned.
+
+- **CDX-cash basis**: CDX index spread vs the average single-name CDS spread of the underlying basket. Persistent positive basis (CDX trading wide of underlying) indicates demand for index-instrument hedging exceeding underlying-name hedging — a sign of broad-based macro hedging pressure.
+
+**Free data**: 
+- CCC and BB OAS series at FRED: `BAMLH0A3HYC` (CCC) and `BAMLH0A1HYBB` (BB).
+- Distress ratio: not directly published; computable from S&P or Bloomberg HY OAS distribution data; some practitioner research (JPM, GS, BAML) publishes it monthly.
+- CDX HY/IG levels: free with Markit registration; visible via tracker ETFs.
+
+**Operational rule**: cross-reference HY OAS headline against CCC/BB ratio and distress ratio at every weekly macro check. If headline HY OAS is calm but CCC is widening and distress ratio is rising, the headline is masking a deteriorating sub-cycle. Conversely, if HY OAS rises but CCC and distress are stable, the move is technical (positioning unwind, fund redemptions) not fundamental.
+
+### MOVE — Treasury rate volatility
+
+The **MOVE Index** (ICE BofA MOVE) measures implied volatility of 1-month Treasury options weighted across the 2/5/10/30-year curve — the bond-market analog of VIX. Unlike VIX, MOVE has no large futures market and minimal hedging-flow distortion, making it a cleaner read on actual rate uncertainty.
+
+**The cross-asset signal**: rising MOVE precedes equity stress with leads of days to weeks. The mechanism: rising rate vol typically means rates are moving more, which forces duration-sensitive equity (mega-cap tech, growth, AI infrastructure) to re-price; further, rising MOVE often precedes credit-spread widening and risk-off across asset classes.
+
+**Calibration** (post-2022 window):
+- MOVE in 70–100: normal regime; equity vol typically calm.
+- MOVE in 100–130: elevated rate uncertainty; increased equity vol-of-vol; treat dealer-long-gamma signals with skepticism.
+- MOVE > 130: stress regime; expect equity-vol regime shift within 1–2 weeks if MOVE doesn't subside; risk-parity deleveraging may be imminent.
+
+**Why it carries information equity vol does not**: equity vol can be temporarily compressed by 0DTE flow and dealer-long-gamma absorption even when fundamental risk is rising. Rate vol cannot — there is no equivalent dealer-positioning effect that suppresses MOVE. So MOVE is a cleaner read on "what risk is the system actually pricing" than VIX in 2024–2026.
+
+The 2022 inflation shock peaked MOVE at ~160; the 2023 SVB / regional-bank stress at ~190 (briefly the highest reading ever). The structural shift in Treasury volatility post-2022 has elevated the MOVE baseline by roughly 25–30 points vs the pre-2022 norm, so calibration thresholds should be adjusted upward when comparing to long-run averages.
 
 {/* CHART_NEEDED: name="hy-oas-spx-leadlag", description="HY OAS vs SPX 2018-2026 with shaded periods showing spread regime (tight/normal/warning/stress) and SPX drawdown periods", inputs="FRED BAMLH0A0HYM2 daily series; SPX daily closes" */}
 

@@ -532,6 +532,210 @@ Free-tier sources first, then paid. The free set is sufficient for almost all da
 
 ---
 
+## 6.5 Working with the data — file formats, schemas, and code patterns
+
+The data sources above are listed by name. This appendix shows you what they actually look like — file formats, key columns, code snippets — so you can pull and parse them yourself rather than relying on vendor dashboards. Most of what's here is free to use; the time investment is one-time setup.
+
+### CFTC Commitments of Traders (COT) — file format
+
+The CFTC publishes COT files at `https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalCompressed/index.htm`. Three formats exist; **use the "Long Format"** for cleanest parsing.
+
+**File**: `f_year.zip` for the legacy COT, `tff_year.zip` for Traders in Financial Futures, `dea_meso_text_year.zip` for Disaggregated. Each ZIP contains an annual text file with one row per contract per Tuesday-snapshot date.
+
+**Key columns (TFF Long Format)**:
+
+| Column name | Description |
+|---|---|
+| `Report_Date_as_YYYY_MM_DD` | Tuesday snapshot date |
+| `CFTC_Contract_Market_Code` | Unique contract identifier (verify current code from CFTC's reference) |
+| `Market_and_Exchange_Names` | Human-readable contract name |
+| `Open_Interest_All` | Total open interest |
+| `Dealer_Positions_Long_All` | Dealer/Intermediary long positions |
+| `Dealer_Positions_Short_All` | Dealer/Intermediary short positions |
+| `Asset_Mgr_Positions_Long_All` | Asset Manager long positions |
+| `Asset_Mgr_Positions_Short_All` | Asset Manager short positions |
+| `Lev_Money_Positions_Long_All` | Leveraged Funds long positions |
+| `Lev_Money_Positions_Short_All` | Leveraged Funds short positions |
+| `Other_Rept_Positions_Long_All` | Other Reportables long positions |
+| `Other_Rept_Positions_Short_All` | Other Reportables short positions |
+
+**One-time setup (Python)**:
+
+```python
+import pandas as pd
+import urllib.request, zipfile, io
+
+# Pull and parse a year of TFF data
+year = 2025
+url = f"https://www.cftc.gov/files/dea/history/fut_fin_txt_{year}.zip"
+with urllib.request.urlopen(url) as r:
+    z = zipfile.ZipFile(io.BytesIO(r.read()))
+    df = pd.read_csv(z.open(z.namelist()[0]), low_memory=False)
+
+# Filter to ES (verify current contract code)
+es_code = "13874A"  # confirm at https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm
+es = df[df["CFTC_Contract_Market_Code"] == es_code].copy()
+
+# Compute Leveraged Funds net positioning
+es["LF_net"] = es["Lev_Money_Positions_Long_All"] - es["Lev_Money_Positions_Short_All"]
+
+# Trailing 156-week (3-year) percentile rank — the regime-comparable statistic
+es["LF_net_pct_3y"] = es["LF_net"].rolling(156).rank(pct=True)
+```
+
+**Critical look-ahead-bias note**: snapshot date is Tuesday; release is Friday 3:30pm ET. When backtesting, use the **Friday release date** as the data-availability moment, not the Tuesday snapshot date. Many academic backtests embed a 3-day look-ahead by aligning to the snapshot date.
+
+### OCC weekly options volume reports
+
+The Options Clearing Corporation publishes daily volume by exchange, by product, by series — free at `https://www.theocc.com/Market-Data/Market-Data-Reports/Volume-and-Open-Interest`.
+
+**Useful files**:
+- **OPRA Daily Cleared Volume Report**: total options volume by exchange and by product class for each trading day. Use this to compute your own PC ratios that are exchange-agnostic.
+- **Series-level OI**: weekly OI by exchange, by product, by series. The data underlying any GEX computation.
+
+**File format**: CSV/TXT downloads with one row per (date, exchange, product, series). Columns include OI, volume, contracts traded, opening transactions, closing transactions.
+
+**Key derived quantity — exchange-agnostic PC ratio**:
+
+```python
+# Pull OCC daily volume CSV (URL varies by date; navigate from theocc.com)
+df = pd.read_csv("OCC_daily_volume.csv")
+
+# Filter to equity options (exclude index)
+equity = df[df["product_class"] == "Equity"]
+
+# Compute PC ratio across all exchanges
+puts = equity[equity["call_put"] == "P"]["volume"].sum()
+calls = equity[equity["call_put"] == "C"]["volume"].sum()
+pc_ratio = puts / calls
+```
+
+This ratio, computed daily, is the OCC-wide PC analog to the Cboe-only equity PC. The OCC version is broader (captures all OCC-cleared exchanges, including newer venues that have grown share since 2015).
+
+### FINRA TRF prints — for the sub-penny retail-flow proxy
+
+FINRA publishes TRF (Trade Reporting Facility) prints at `https://www.finra.org/finra-data/transparency-services/historical-data`. End-of-day files include all off-exchange-reported trades with **sub-penny precision**.
+
+**File format**: daily CSV with millions of rows. Columns include execution time, symbol, price, size, exchange code (TRF identifier), and trade modifier flags.
+
+**Sub-penny retail-flow classification (Boehmer-Jones-Zhang algorithm, simplified)**:
+
+```python
+df = pd.read_csv("FINRA_TRF_2026_05_08.csv")
+
+# Filter to a single name
+aapl = df[df["symbol"] == "AAPL"].copy()
+aapl["fractional_cent"] = (aapl["price"] * 100) % 1  # cents past the penny
+
+# BJZ rule: trades with sub-penny improvement < 0.4¢ are retail
+aapl["is_retail"] = aapl["fractional_cent"].between(0.001, 0.399, inclusive="both") | \
+                    aapl["fractional_cent"].between(0.601, 0.999, inclusive="both")
+
+# Side classification (simplified — full BJZ uses contextual rules):
+# Trades just above the round penny are wholesaler-bought-from-customer (customer SELL)
+# Trades just below the round penny + 1 are wholesaler-sold-to-customer (customer BUY)
+aapl["retail_side"] = "unclassified"
+aapl.loc[aapl["fractional_cent"].between(0.001, 0.399), "retail_side"] = "buy"
+aapl.loc[aapl["fractional_cent"].between(0.601, 0.999), "retail_side"] = "sell"
+
+# Daily retail imbalance
+retail_buys = aapl[(aapl["retail_side"] == "buy") & aapl["is_retail"]]["size"].sum()
+retail_sells = aapl[(aapl["retail_side"] == "sell") & aapl["is_retail"]]["size"].sum()
+retail_imbalance = (retail_buys - retail_sells) / (retail_buys + retail_sells)
+```
+
+The full BJZ algorithm uses additional contextual rules (NBBO at execution, midpoint reference) that produce cleaner classification. The simplified version above captures the bulk of the signal and is a reasonable starting point.
+
+### FRED — the macro-data series cheat sheet
+
+FRED API access (free) is at `https://fred.stlouisfed.org/docs/api/fred/`. The `fredapi` Python package wraps it conveniently:
+
+```python
+from fredapi import Fred
+fred = Fred(api_key="your_free_api_key")
+ten_year_real = fred.get_series("DFII10")  # 10y TIPS yield
+```
+
+**The 30 FRED series the macro-overlay module uses most often** — these are the codes to memorize:
+
+| Code | Description |
+|---|---|
+| `DGS10` | 10-year Treasury yield (nominal) |
+| `DGS2` | 2-year Treasury yield (nominal) |
+| `DFII10` | 10-year TIPS yield (real) |
+| `T10YIE` | 10-year breakeven inflation (= DGS10 − DFII10) |
+| `T5YIFR` | 5-year, 5-year forward inflation expectation |
+| `T10Y2Y` | 10y-2y yield curve spread |
+| `T10Y3M` | 10y-3m yield curve spread (NY Fed's preferred recession indicator) |
+| `BAMLH0A0HYM2` | ICE BofA US High Yield Index OAS |
+| `BAMLC0A0CM` | ICE BofA US Corporate Index OAS (Investment Grade) |
+| `BAMLH0A3HYC` | ICE BofA US HY CCC OAS (lowest tier) |
+| `BAMLH0A1HYBB` | ICE BofA US HY BB OAS (highest HY tier) |
+| `NFCI` | Chicago Fed National Financial Conditions Index |
+| `ANFCI` | Adjusted NFCI (controlled for current macro) |
+| `STLFSI4` | St. Louis Fed Financial Stress Index |
+| `DCOILWTICO` | WTI crude spot |
+| `DCOILBRENTEU` | Brent crude spot |
+| `DTWEXBGS` | Trade-weighted USD index (broad) |
+| `DEXJPUS` | USD/JPY exchange rate |
+| `DEXUSEU` | EUR/USD exchange rate |
+| `GOLDPMGBD228NLBM` | Gold London PM fix |
+| `ICSA` | Initial unemployment claims (weekly) |
+| `UNRATE` | Unemployment rate |
+| `PAYEMS` | Total nonfarm payrolls |
+| `CPIAUCSL` | CPI all items, urban consumers |
+| `CPILFESL` | CPI core (ex food & energy) |
+| `GDPC1` | Real GDP |
+| `USREC` | NBER recession indicator |
+| `DFEDTARU` / `DFEDTARL` | Fed funds target range upper / lower bound |
+| `IORB` | Interest on reserve balances |
+| `SOFR` | Secured Overnight Financing Rate |
+| `RRPONTSYD` | ON RRP take-up (volume) |
+| `WALCL` | Fed total assets |
+| `WTREGEN` | Treasury General Account balance |
+| `SAHMREALTIME` | Sahm rule (real-time vintage) |
+
+**Sunday-morning macro check workflow** (5 minutes once you have the API set up):
+
+```python
+codes = ["DGS10", "DGS2", "DFII10", "T10Y3M", "BAMLH0A0HYM2",
+         "DTWEXBGS", "DEXJPUS", "ANFCI", "SOFR", "IORB"]
+data = {c: fred.get_series(c) for c in codes}
+df = pd.DataFrame(data)
+print(df.tail(5))                              # current levels
+print(df.diff(5).tail(1))                      # 1-week changes
+print(df.iloc[-1] / df.iloc[-30] - 1)          # 1-month % changes
+```
+
+The output gives you in 5 lines what the macro-overlay module spends 50 pages defining. The discipline is to do this every Sunday and look for **acceleration in any series** as the regime-shift signal.
+
+### NYSE Imbalance Feed and Nasdaq NOII
+
+**Auction imbalance feeds** are real-time during the closing-auction window. The retail-accessible interfaces:
+- **TOS / thinkorswim**: shows MOC imbalance for major names from ~3:50 ET on.
+- **Interactive Brokers TWS**: exposes raw NOII (Net Order Imbalance Indicator) data via the API.
+- **Bloomberg `IMBM <equity> <Go>`**: institutional-grade real-time imbalance feed.
+
+**NOII fields per symbol per refresh** (every ~1 second from 3:50 ET):
+- Paired shares (matched at the indicative price)
+- Imbalance shares (unmatched on the larger side)
+- Imbalance side (buy or sell)
+- Indicative price (current expected cross price)
+- Far price, near price (auction reference prices)
+
+The data is most useful in the 3:50–4:00 ET window. Imbalance >$50M on SPY-like names typically moves the close print 10–40bp in the imbalance direction.
+
+### Cboe DataShop free files
+
+Cboe publishes select free historical files at `https://www.cboe.com/us/options/market_statistics/`:
+- **Daily volume by series** (last 30 days, free; deeper history is paid).
+- **Daily PC ratios** (equity, index, total), going back to 2003 — free CSV.
+- **VIX components and weights** (the SPX option chain weights used to compute VIX).
+
+These are sufficient for any retail-scale backtest of PC ratios, VIX-component analysis, or volume-share studies. The paid DataShop tier adds tick-level OPRA data; only worth it for research that needs sub-second granularity.
+
+---
+
 ## 7. Macro and credit
 
 The macro-overlay module leans on a small number of frameworks: Damodaran for valuation discounting, FRED for the time series, BIS for FX positioning, Obstfeld for the carry-trade theory, and Minsky for credit-cycle staging. All listed here.
